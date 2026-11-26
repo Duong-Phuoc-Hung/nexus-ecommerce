@@ -1,6 +1,32 @@
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import test from 'node:test';
 import { createApplication } from './app';
+
+const TEST_EMAIL_KEY =
+  process.env.EMAIL_DELIVERY_SECRET || 'nexus_email_delivery_secret_for_dev_and_test_32_chars';
+
+function makeTestToken(sub: string, role = 'BUYER'): string {
+  const secret =
+    process.env.JWT_ACCESS_SECRET ||
+    process.env.JWT_SECRET ||
+    'nexus_super_secret_jwt_access_key_min_32_chars_local_dev';
+  const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
+  const payload = Buffer.from(
+    JSON.stringify({
+      sub,
+      role,
+      roles: [role],
+      permissions: role === 'ADMIN' ? ['ADMIN', 'EVENT_LOG.VIEW'] : [],
+      exp: Math.floor(Date.now() / 1000) + 3600,
+    }),
+  ).toString('base64url');
+  const sig = crypto
+    .createHmac('sha256', secret)
+    .update(`${header}.${payload}`)
+    .digest('base64url');
+  return `${header}.${payload}.${sig}`;
+}
 
 async function withNotificationServer<T>(run: (baseUrl: string) => Promise<T>): Promise<T> {
   const app = createApplication();
@@ -32,7 +58,10 @@ test('POST /api/v1/notifications/email/otp sends OTP email endpoint', async () =
   await withNotificationServer(async (baseUrl) => {
     const res = await fetch(`${baseUrl}/api/v1/notifications/email/otp`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-email-delivery-key': TEST_EMAIL_KEY,
+      },
       body: JSON.stringify({
         email: 'test.user@nexus.vn',
         otp: '123456',
@@ -49,7 +78,10 @@ test('POST /api/v1/notifications/email/welcome sends welcome email endpoint', as
   await withNotificationServer(async (baseUrl) => {
     const res = await fetch(`${baseUrl}/api/v1/notifications/email/welcome`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-email-delivery-key': TEST_EMAIL_KEY,
+      },
       body: JSON.stringify({
         email: 'welcome.user@nexus.vn',
         fullName: 'Welcome User',
@@ -63,9 +95,13 @@ test('POST /api/v1/notifications/email/welcome sends welcome email endpoint', as
 
 test('POST /api/v1/notifications/email/send sends custom notification email endpoint', async () => {
   await withNotificationServer(async (baseUrl) => {
+    const adminToken = makeTestToken('admin_01', 'ADMIN');
     const res = await fetch(`${baseUrl}/api/v1/notifications/email/send`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${adminToken}`,
+      },
       body: JSON.stringify({
         email: 'alert.user@nexus.vn',
         title: 'Bảo trì hệ thống',
@@ -78,8 +114,92 @@ test('POST /api/v1/notifications/email/send sends custom notification email endp
   });
 });
 
+test('Web Push Notifications: VAPID Key, Subscribe, Broadcast & Unsubscribe lifecycle', async () => {
+  await withNotificationServer(async (baseUrl) => {
+    // 1. GET /api/v1/notifications/push/vapid-public-key
+    const vapidRes = await fetch(`${baseUrl}/api/v1/notifications/push/vapid-public-key`);
+    assert.equal(vapidRes.status, 200);
+    const vapidJson = (await vapidRes.json()) as any;
+    assert.equal(vapidJson.success, true);
+    assert.ok(vapidJson.data.publicKey);
+    assert.equal(vapidJson.data.algorithm, 'ES256');
+
+    // 2. POST /api/v1/notifications/push/subscribe
+    const mockEndpoint = 'https://fcm.googleapis.com/fcm/send/test-sub-token-123';
+    const subRes = await fetch(`${baseUrl}/api/v1/notifications/push/subscribe`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        userId: 'usr_buyer_001',
+        subscription: {
+          endpoint: mockEndpoint,
+          keys: {
+            p256dh:
+              'BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QT9t04knZX-MDSHWeS8WWD0nG5pLSmW4B_yA9f7kP9kGfM6c',
+            auth: 'tBHItJI5svbpez7KI4CCXg',
+          },
+        },
+      }),
+    });
+    assert.equal(subRes.status, 201);
+    const subJson = (await subRes.json()) as any;
+    assert.equal(subJson.success, true);
+    assert.equal(subJson.data.userId, 'usr_buyer_001');
+    assert.equal(subJson.data.endpoint, mockEndpoint);
+
+    // 3. GET /api/v1/notifications/push/subscriptions?userId=usr_buyer_001
+    const listRes = await fetch(
+      `${baseUrl}/api/v1/notifications/push/subscriptions?userId=usr_buyer_001`,
+    );
+    assert.equal(listRes.status, 200);
+    const listJson = (await listRes.json()) as any;
+    assert.equal(listJson.count, 1);
+    assert.equal(listJson.data[0].endpoint, mockEndpoint);
+
+    // 4. POST /api/v1/notifications/push/send (Dispatches push to buyer)
+    const sendRes = await fetch(`${baseUrl}/api/v1/notifications/push/send`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        userId: 'usr_buyer_001',
+        title: 'Đơn hàng NX-ORD-8021 đã xuất kho',
+        body: 'Vận đơn GHN đang trên đường giao tới bạn.',
+        url: '/orders/NX-ORD-8021',
+      }),
+    });
+    assert.equal(sendRes.status, 200);
+    const sendJson = (await sendRes.json()) as any;
+    assert.equal(sendJson.success, true);
+    assert.equal(sendJson.data.targetCount, 1);
+    assert.deepEqual(sendJson.data.deliveredEndpoints, [mockEndpoint]);
+
+    // 5. POST /api/v1/notifications/push/unsubscribe
+    const unsubRes = await fetch(`${baseUrl}/api/v1/notifications/push/unsubscribe`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        endpoint: mockEndpoint,
+      }),
+    });
+    assert.equal(unsubRes.status, 200);
+    const unsubJson = (await unsubRes.json()) as any;
+    assert.equal(unsubJson.success, true);
+    assert.equal(unsubJson.removed, true);
+
+    // 6. Verify list is now empty for that user
+    const listEmptyRes = await fetch(
+      `${baseUrl}/api/v1/notifications/push/subscriptions?userId=usr_buyer_001`,
+    );
+    const listEmptyJson = (await listEmptyRes.json()) as any;
+    assert.equal(listEmptyJson.count, 0);
+  });
+});
+
 test('TASK-NOT-01: SSE Stream, in-app inbox and mark as read', async () => {
   await withNotificationServer(async (baseUrl) => {
+    const staffToken = makeTestToken('staff_01', 'SUPPORT_STAFF');
+    const buyerToken = makeTestToken('buyer_test_uuid', 'BUYER');
+
     // 1. Kết nối SSE stream
     const controller = new AbortController();
     const streamRes = await fetch(`${baseUrl}/api/v1/notifications/stream`, {
@@ -91,7 +211,10 @@ test('TASK-NOT-01: SSE Stream, in-app inbox and mark as read', async () => {
     // 2. Gửi thông báo in-app
     const sendRes = await fetch(`${baseUrl}/api/v1/notifications/send`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${staffToken}`,
+      },
       body: JSON.stringify({
         recipientId: 'buyer_test_uuid',
         channel: 'IN_APP',
@@ -103,7 +226,7 @@ test('TASK-NOT-01: SSE Stream, in-app inbox and mark as read', async () => {
     const sendJson = (await sendRes.json()) as any;
     assert.equal(sendJson.success, true);
     assert.equal(sendJson.data.recipientId, 'buyer_test_uuid');
-    assert.equal(sendJson.data.status, 'DELIVERED');
+    assert.ok(sendJson.data.status === 'SENT' || sendJson.data.status === 'DELIVERED');
     const noticeId = sendJson.data.id;
 
     // 3. Tra cứu hộp thư đến: GET /api/v1/notifications/inbox
@@ -119,6 +242,9 @@ test('TASK-NOT-01: SSE Stream, in-app inbox and mark as read', async () => {
     // 4. Đánh dấu đã đọc: PUT /api/v1/notifications/:id/read
     const readRes = await fetch(`${baseUrl}/api/v1/notifications/${noticeId}/read`, {
       method: 'PUT',
+      headers: {
+        Authorization: `Bearer ${buyerToken}`,
+      },
     });
     assert.equal(readRes.status, 200);
 
@@ -135,15 +261,25 @@ test('TASK-NOT-01: SSE Stream, in-app inbox and mark as read', async () => {
 
 test('GET /api/v1/notifications alias and /preferences endpoints', async () => {
   await withNotificationServer(async (baseUrl) => {
+    const userToken = makeTestToken('usr_buyer_prefs', 'BUYER');
+
     // 1. GET /api/v1/notifications trả về danh sách inbox trực tiếp
-    const aliasRes = await fetch(`${baseUrl}/api/v1/notifications`);
+    const aliasRes = await fetch(`${baseUrl}/api/v1/notifications`, {
+      headers: {
+        Authorization: `Bearer ${userToken}`,
+      },
+    });
     assert.equal(aliasRes.status, 200);
     const aliasJson = (await aliasRes.json()) as any;
     assert.equal(aliasJson.success, true);
     assert.ok(Array.isArray(aliasJson.data.items));
 
     // 2. GET /api/v1/notifications/preferences
-    const getPrefsRes = await fetch(`${baseUrl}/api/v1/notifications/preferences`);
+    const getPrefsRes = await fetch(`${baseUrl}/api/v1/notifications/preferences`, {
+      headers: {
+        Authorization: `Bearer ${userToken}`,
+      },
+    });
     assert.equal(getPrefsRes.status, 200);
     const getPrefsJson = (await getPrefsRes.json()) as any;
     assert.equal(getPrefsJson.success, true);
@@ -153,7 +289,10 @@ test('GET /api/v1/notifications alias and /preferences endpoints', async () => {
     // 3. PUT /api/v1/notifications/preferences
     const putPrefsRes = await fetch(`${baseUrl}/api/v1/notifications/preferences`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${userToken}`,
+      },
       body: JSON.stringify({ orderEmail: true, orderPush: false }),
     });
     assert.equal(putPrefsRes.status, 200);

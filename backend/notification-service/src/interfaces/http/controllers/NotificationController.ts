@@ -9,6 +9,7 @@ import {
 import { NotificationNotFoundException } from '../../../domain/exceptions/NotificationNotFoundException';
 import { INotificationRepository } from '../../../domain/repositories/INotificationRepository';
 import { EmailService } from '../../../infrastructure/email/EmailService';
+import { WebPushService } from '../../../application/services/WebPushService';
 import { PostgresNotificationRepository } from '../../../infrastructure/repositories/PostgresNotificationRepository';
 import { RabbitMqEventPublisher } from '../../../infrastructure/messaging/RabbitMqEventPublisher';
 import { AuthRequest, isInternalServiceRequest, isStaffOrAdmin } from '../middleware/auth';
@@ -32,6 +33,7 @@ const DEFAULT_PREFERENCES: NotificationPreferencesDto = {
 };
 
 export class NotificationController {
+  private readonly webPushService: WebPushService;
   private readonly sseClients: Set<Response> = new Set();
   private readonly inAppNotifications: Array<{
     id: string;
@@ -51,7 +53,10 @@ export class NotificationController {
     private readonly emailService?: EmailService,
     private readonly notificationRepository?: INotificationRepository,
     private readonly eventPublisher?: RabbitMqEventPublisher,
-  ) {}
+    webPushService?: WebPushService,
+  ) {
+    this.webPushService = webPushService || new WebPushService();
+  }
 
   /**
    * GET /api/v1/notifications/stream
@@ -280,6 +285,12 @@ export class NotificationController {
 
       notification.markAsRead();
       await this.notificationRepository.update(notification);
+
+      const foundInMem = this.inAppNotifications.find((n) => n.id === id);
+      if (foundInMem) {
+        foundInMem.read = true;
+      }
+
       res.status(200).json({
         success: true,
         data: notification.toJSON(),
@@ -301,6 +312,12 @@ export class NotificationController {
       if (!authUser) {
         res.status(401).json({ success: false, error: 'Authentication required.' });
         return;
+      }
+
+      for (const item of this.inAppNotifications) {
+        if (item.recipientId === authUser.sub || item.recipientId === 'ALL') {
+          item.read = true;
+        }
       }
       if (!this.notificationRepository) {
         res.status(200).json({ success: true, data: { updatedCount: 0 } });
@@ -420,6 +437,17 @@ export class NotificationController {
         await this.notificationRepository.save(entity);
       }
 
+      this.inAppNotifications.push({
+        id,
+        recipientId: resolvedRecipient,
+        channel: resolvedChannel,
+        title: title || 'Thông báo từ Nexus',
+        body: body || 'Bạn có cập nhật mới từ hệ thống.',
+        data: req.body?.data,
+        read: false,
+        createdAt: now,
+      });
+
       if (this.eventPublisher) {
         await this.eventPublisher.publish(
           'NotificationDispatched',
@@ -439,6 +467,7 @@ export class NotificationController {
         success: true,
         message: 'Notification queued for delivery',
         data: {
+          id,
           notificationId: id,
           recipientId: resolvedRecipient,
           channel: resolvedChannel,
@@ -674,6 +703,85 @@ export class NotificationController {
         .json({ success, message: success ? 'Email thông báo đã gửi.' : 'Gửi email thất bại.' });
     } catch (error: any) {
       res.status(500).json({ success: false, error: error.message || 'Internal Server Error' });
+    }
+  }
+
+  /**
+   * GET /api/v1/notifications/push/vapid-public-key
+   */
+  public async getVapidPublicKey(_req: Request, res: Response): Promise<void> {
+    try {
+      const data = this.webPushService.getVapidPublicKey();
+      res.status(200).json({ success: true, data });
+    } catch (error: any) {
+      res.status(500).json({ success: false, error: error.message || 'Internal Server Error' });
+    }
+  }
+
+  /**
+   * POST /api/v1/notifications/push/subscribe
+   */
+  public async subscribeWebPush(req: Request, res: Response): Promise<void> {
+    try {
+      const { userId, subscription } = req.body;
+      const record = this.webPushService.registerSubscription(userId, subscription);
+      res.status(201).json({
+        success: true,
+        message: 'Đăng ký nhận thông báo Web Push thành công.',
+        data: record,
+      });
+    } catch (error: any) {
+      res.status(400).json({ success: false, error: error.message || 'Bad Request' });
+    }
+  }
+
+  /**
+   * POST /api/v1/notifications/push/unsubscribe
+   */
+  public async unsubscribeWebPush(req: Request, res: Response): Promise<void> {
+    try {
+      const { endpoint } = req.body;
+      if (!endpoint) {
+        res.status(400).json({ success: false, error: 'Endpoint is required to unsubscribe.' });
+        return;
+      }
+      const removed = this.webPushService.unregisterSubscription(endpoint);
+      res.status(200).json({
+        success: true,
+        message: removed ? 'Đã hủy đăng ký Web Push.' : 'Subscription không tồn tại.',
+        removed,
+      });
+    } catch (error: any) {
+      res.status(500).json({ success: false, error: error.message || 'Internal Server Error' });
+    }
+  }
+
+  /**
+   * GET /api/v1/notifications/push/subscriptions
+   */
+  public async getSubscriptions(req: Request, res: Response): Promise<void> {
+    try {
+      const userId = req.query.userId as string | undefined;
+      const list = this.webPushService.getSubscriptions(userId);
+      res.status(200).json({ success: true, data: list, count: list.length });
+    } catch (error: any) {
+      res.status(500).json({ success: false, error: error.message || 'Internal Server Error' });
+    }
+  }
+
+  /**
+   * POST /api/v1/notifications/push/send
+   */
+  public async sendWebPush(req: Request, res: Response): Promise<void> {
+    try {
+      const result = await this.webPushService.sendPushNotification(req.body);
+      res.status(200).json({
+        success: true,
+        message: `Đã gửi thông báo đẩy tới ${result.targetCount} thiết bị.`,
+        data: result,
+      });
+    } catch (error: any) {
+      res.status(400).json({ success: false, error: error.message || 'Bad Request' });
     }
   }
 }

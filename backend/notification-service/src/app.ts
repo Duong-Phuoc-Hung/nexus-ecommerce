@@ -15,6 +15,7 @@ import { EventLogController } from './interfaces/http/controllers/EventLogContro
 import { createEventLogRoutes } from './interfaces/http/routes/EventLogRoutes';
 import { GlobalEventAuditSubscriber } from './application/listeners/GlobalEventAuditSubscriber';
 import { EmailService } from './infrastructure/email/EmailService';
+import { WebPushService } from './application/services/WebPushService';
 import { RabbitMqEventPublisher } from './infrastructure/messaging/RabbitMqEventPublisher';
 import { getNotificationPool } from './infrastructure/database/pgPool';
 
@@ -23,6 +24,7 @@ export interface AppDependencies {
   notificationRepository?: INotificationRepository;
   eventPublisher?: RabbitMqEventPublisher;
   emailService?: EmailService;
+  webPushService?: WebPushService;
   databasePool?: Pool;
   useInMemory?: boolean;
 }
@@ -67,6 +69,7 @@ export function createApplication(deps?: AppDependencies): Application {
 
   // Email & Notifications (persisted to PostgreSQL by default)
   const emailService = deps?.emailService || new EmailService();
+  const webPushService = deps?.webPushService || new WebPushService();
   const notificationRepository: INotificationRepository =
     deps?.notificationRepository ||
     (pool ? new PostgresNotificationRepository(pool) : new InMemoryNotificationRepository());
@@ -76,6 +79,7 @@ export function createApplication(deps?: AppDependencies): Application {
     emailService,
     notificationRepository,
     eventPublisher,
+    webPushService,
   );
   app.use('/api/v1/notifications', createNotificationRoutes(notificationController));
 

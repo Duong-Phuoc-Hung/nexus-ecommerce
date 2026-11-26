@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import {
   CartLineInput,
+  CatalogProduct,
   CheckoutError,
   ICatalogClient,
   ICheckoutRepository,
@@ -107,6 +108,8 @@ export function parseShippingAddress(body: unknown): ShippingAddress {
 }
 
 export class CheckoutService {
+  private readonly completedPostPaymentOrderIds = new Set<string>();
+
   constructor(
     private readonly repository: ICheckoutRepository,
     private readonly catalog: ICatalogClient,
@@ -174,10 +177,12 @@ export class CheckoutService {
       (isRecord(body) &&
         (body.isAuction === true || body.source === 'AUCTION' || Boolean(body.auctionId)));
     const targetSellerId =
-      isRecord(body) && typeof body.sellerId === 'string' && body.sellerId.trim()
-        ? body.sellerId.trim()
-        : undefined;
-    const priced = await this.priceCart(buyerId, lines, address, targetSellerId, isAuction);
+      isRecord(body) && typeof body.targetSellerId === 'string' && body.targetSellerId.trim()
+        ? String(body.targetSellerId).trim()
+        : isRecord(body) && typeof body.sellerId === 'string' && body.sellerId.trim()
+          ? String(body.sellerId).trim()
+          : undefined;
+    const priced = await this.priceCart(buyerId, lines, address, { targetSellerId, isAuction });
 
     const shippingOptions = this.buildShippingOptions(priced.shippingFee, priced.subtotal);
     const requestedOptionId =
@@ -297,9 +302,11 @@ export class CheckoutService {
         : undefined;
 
     const targetSellerId =
-      isRecord(body) && typeof body.sellerId === 'string' && body.sellerId.trim()
-        ? body.sellerId.trim()
-        : undefined;
+      isRecord(body) && typeof body.targetSellerId === 'string' && body.targetSellerId.trim()
+        ? String(body.targetSellerId).trim()
+        : isRecord(body) && typeof body.sellerId === 'string' && body.sellerId.trim()
+          ? String(body.sellerId).trim()
+          : undefined;
 
     const requestedOptionId =
       isRecord(body) && typeof body.shippingOptionId === 'string' && body.shippingOptionId.trim()
@@ -356,7 +363,7 @@ export class CheckoutService {
       Boolean(idempotencyKey?.startsWith('auc-'));
     const orderType: 'AUCTION' | 'STANDARD' = isAuction ? 'AUCTION' : 'STANDARD';
 
-    const priced = await this.priceCart(buyerId, lines, address, targetSellerId, isAuction);
+    const priced = await this.priceCart(buyerId, lines, address, { targetSellerId, isAuction });
 
     let finalShippingFee = priced.shippingFee;
     let finalDiscountAmount = 0;
@@ -620,7 +627,7 @@ export class CheckoutService {
               success: true,
               raw: remote,
             });
-            if (reconcileOutcome === 'PAID') {
+            if (reconcileOutcome === 'PAID' || reconcileOutcome === 'DUPLICATE') {
               await this.runPostPaymentEffects(order, latest.amount);
             }
             throw new CheckoutError(409, 'ORDER_ALREADY_PAID', 'Đơn hàng đã được thanh toán.');
@@ -674,21 +681,19 @@ export class CheckoutService {
     }
     const outcome = await this.repository.applyPaymentResult(webhook);
 
-    // Tự động kích hoạt trừ tồn kho phía Catalog và gửi thông báo khi thanh toán PayOS thành công (PAID)
-    if (outcome === 'PAID' && this.repository.findOrderByPayosCode) {
-      this.repository
-        .findOrderByPayosCode(webhook.orderCode)
-        .then((order) => {
-          if (order) {
-            void this.runPostPaymentEffects(order, webhook.amount);
-          }
-        })
-        .catch((err: any) => {
-          console.warn(
-            `[CheckoutService] Error finding order for stock deduction / notification:`,
-            err?.message,
-          );
-        });
+    // Tự động kích hoạt trừ tồn kho phía Catalog và gửi thông báo khi thanh toán PayOS thành công (PAID hoặc DUPLICATE)
+    if ((outcome === 'PAID' || outcome === 'DUPLICATE') && this.repository.findOrderByPayosCode) {
+      try {
+        const order = await this.repository.findOrderByPayosCode(webhook.orderCode);
+        if (order) {
+          await this.runPostPaymentEffects(order, webhook.amount);
+        }
+      } catch (err: any) {
+        console.warn(
+          `[CheckoutService] Error finding order for stock deduction / notification in webhook:`,
+          err?.message || err,
+        );
+      }
     }
 
     return outcome;
@@ -704,14 +709,33 @@ export class CheckoutService {
     },
     amount?: number,
   ): Promise<void> {
-    if (this.catalog.deductStock) {
-      for (const item of order.items || []) {
-        this.catalog.deductStock(item.productId, item.quantity, order.id).catch((err: any) => {
+    if (!order?.id || this.completedPostPaymentOrderIds.has(order.id)) {
+      return;
+    }
+    this.completedPostPaymentOrderIds.add(order.id);
+
+    let items = order.items;
+    if ((!items || items.length === 0) && this.repository.findOrder) {
+      try {
+        const fullOrder = await this.repository.findOrder(order.id);
+        if (fullOrder?.items && fullOrder.items.length > 0) {
+          items = fullOrder.items;
+        }
+      } catch {
+        // Fallback giữ nguyên
+      }
+    }
+
+    if (this.catalog.deductStock && items && items.length > 0) {
+      for (const item of items) {
+        try {
+          await this.catalog.deductStock(item.productId, item.quantity, order.id);
+        } catch (err: any) {
           console.warn(
             `[CheckoutService] Deduct stock failed for product ${item.productId}:`,
-            err?.message,
+            err?.message || err,
           );
-        });
+        }
       }
     }
     if (this.notificationClient && order.buyerId) {
@@ -719,15 +743,17 @@ export class CheckoutService {
       const formattedAmount = new Intl.NumberFormat('vi-VN').format(
         amount ?? order.totalAmount ?? 0,
       );
-      this.notificationClient
-        .sendInAppNotification({
+      try {
+        await this.notificationClient.sendInAppNotification({
           recipientId: order.buyerId,
           channel: 'IN_APP',
           title: `Xác nhận thanh toán thành công #${orderCode}`,
           body: `Đơn hàng #${orderCode} đã thanh toán thành công qua PayOS (${formattedAmount} ₫). Đơn hàng đang được chuẩn bị để giao tới bạn.`,
           data: { orderId: order.id, orderCode, status: 'PAID' },
-        })
-        .catch(() => {});
+        });
+      } catch {
+        // Safe non-blocking
+      }
     }
   }
 
@@ -761,7 +787,7 @@ export class CheckoutService {
             order.status = updatedOrder.status;
           }
           // GAP-LOG-01: Đối soát PayOS qua polling cũng kích hoạt trừ kho & thông báo (idempotent)
-          if (pollOutcome === 'PAID' && updatedOrder) {
+          if ((pollOutcome === 'PAID' || pollOutcome === 'DUPLICATE') && updatedOrder) {
             await this.runPostPaymentEffects(updatedOrder, payment?.amount);
           }
         } else if (remoteStatus === 'CANCELLED' || remoteStatus === 'EXPIRED') {
@@ -894,13 +920,13 @@ export class CheckoutService {
     buyerId: string,
     lines: CartLineInput[],
     address: ShippingAddress,
-    targetSellerId?: string,
-    isAuction?: boolean,
+    options?: { targetSellerId?: string; isAuction?: boolean },
   ) {
     const items: PricedLine[] = [];
     const sellers = new Set<string>();
     const stockByProduct: Record<string, number> = {};
 
+    const allProducts = new Map<string, CatalogProduct>();
     for (const line of lines) {
       const product = await this.catalog.findProduct(line.productId);
       if (!product) {
@@ -931,13 +957,29 @@ export class CheckoutService {
           'Không thể mua sản phẩm của chính mình.',
         );
       }
+      allProducts.set(line.productId, product);
       sellers.add(product.sellerId);
+    }
 
-      // Task 12: Hỗ trợ tách đơn đa người bán (Selective checkout theo từng Seller)
-      if (targetSellerId && product.sellerId !== targetSellerId) {
-        continue;
-      }
+    // Nếu chỉ định targetSellerId -> Lọc chỉ các sản phẩm của Seller đó để tách đơn
+    const targetSellerId = options?.targetSellerId;
+    const activeLines = targetSellerId
+      ? lines.filter((l) => allProducts.get(l.productId)?.sellerId === targetSellerId)
+      : lines;
 
+    if (targetSellerId && activeLines.length === 0) {
+      throw new CheckoutError(
+        404,
+        'SELLER_PRODUCTS_NOT_FOUND',
+        `Không tìm thấy sản phẩm của Seller ${targetSellerId} trong giỏ hàng.`,
+        { availableSellerIds: Array.from(sellers) },
+      );
+    }
+
+    const activeSellers = new Set<string>();
+    for (const line of activeLines) {
+      const product = allProducts.get(line.productId)!;
+      activeSellers.add(product.sellerId);
       stockByProduct[product.id] = product.stockQuantity;
       const unitPrice = product.price;
       if (
@@ -960,27 +1002,16 @@ export class CheckoutService {
       });
     }
 
-    if (targetSellerId && items.length === 0) {
-      throw new CheckoutError(
-        400,
-        'VALIDATION_ERROR',
-        `Không có sản phẩm nào thuộc người bán ${targetSellerId} trong giỏ hàng.`,
-      );
-    }
-
-    if (!targetSellerId && sellers.size > 1) {
+    if (activeSellers.size > 1) {
       throw new CheckoutError(
         422,
         'MIXED_SELLERS_NOT_SUPPORTED',
-        'Giỏ hàng có sản phẩm từ nhiều người bán khác nhau. Vui lòng chọn sellerId để đặt hàng theo từng shop riêng biệt.',
-        { availableSellerIds: Array.from(sellers) },
+        'Mỗi đơn hàng chỉ được chứa sản phẩm của một Seller. Vui lòng chọn Shop cần thanh toán (targetSellerId).',
+        { availableSellerIds: Array.from(activeSellers) },
       );
     }
 
-    const shipping = await this.shipping.quote(
-      address,
-      lines.map(({ productId, quantity }) => ({ productId, quantity })),
-    );
+    const shipping = await this.shipping.quote(address, activeLines);
     if (!shipping.supported || !Number.isFinite(shipping.fee) || shipping.fee < 0) {
       throw new CheckoutError(
         422,
@@ -990,19 +1021,21 @@ export class CheckoutService {
     }
 
     const subtotal = items.reduce((sum, item) => sum + item.subtotal, 0);
-    // Task 13: Miễn phí vận chuyển tự động khi đơn hàng bán lẻ >= 500.000 VND (SRS 3.4.1)
-    const isFreeShipping = !isAuction && subtotal >= FREE_SHIPPING_THRESHOLD;
-    const shippingFee = isFreeShipping ? 0 : shipping.fee;
+
+    // Tự động miễn phí vận chuyển cho đơn hàng từ 500.000đ trở lên (không áp dụng cho đấu giá)
+    const isFreeShipping = !options?.isAuction && subtotal >= FREE_SHIPPING_THRESHOLD;
+    const finalShippingFee = isFreeShipping ? 0 : shipping.fee;
 
     return {
-      sellerId: targetSellerId || Array.from(sellers)[0],
+      sellerId: Array.from(activeSellers)[0],
       items,
       stockByProduct,
       subtotal,
       rawShippingFee: shipping.fee,
-      shippingFee,
+      shippingFee: finalShippingFee,
       isFreeShipping,
-      total: subtotal + shippingFee,
+      total: subtotal + finalShippingFee,
+      availableSellerIds: Array.from(sellers),
     };
   }
 }
