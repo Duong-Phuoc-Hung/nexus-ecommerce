@@ -15,6 +15,7 @@ export function SupportOrderDetailPage({ orderId }: { orderId: string }) {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [acting, setActing] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   // Modal dialog state for Cancel / Refund actions
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -32,10 +33,34 @@ export function SupportOrderDetailPage({ orderId }: { orderId: string }) {
   useEffect(() => {
     const controller = new AbortController();
     setError('');
+    let retryTimer: NodeJS.Timeout | null = null;
+
     ordersApi
       .getById(orderId, controller.signal)
       .then(setOrder)
-      .catch((err) => !controller.signal.aborted && setError(userMessage(err)));
+      .catch((err) => {
+        if (controller.signal.aborted) return;
+        const msg = userMessage(err);
+        // Tự động thử lại 1 lần sau 1.2s nếu service đang khởi động lại hoặc mạng bận tạm thời (502 / unavailable)
+        if (
+          msg.includes('unavailable') ||
+          msg.includes('chưa được bật') ||
+          msg.includes('Chưa kết nối')
+        ) {
+          retryTimer = setTimeout(() => {
+            if (!controller.signal.aborted) {
+              ordersApi
+                .getById(orderId, controller.signal)
+                .then(setOrder)
+                .catch((retryErr) => {
+                  if (!controller.signal.aborted) setError(userMessage(retryErr));
+                });
+            }
+          }, 1200);
+        } else {
+          setError(msg);
+        }
+      });
 
     // Ưu tiên nạp phán quyết từ localStorage nếu có
     if (typeof window !== 'undefined') {
@@ -115,8 +140,11 @@ export function SupportOrderDetailPage({ orderId }: { orderId: string }) {
         }
       });
 
-    return () => controller.abort();
-  }, [orderId]);
+    return () => {
+      controller.abort();
+      if (retryTimer) clearTimeout(retryTimer);
+    };
+  }, [orderId, reloadKey]);
 
   const isCancelled = order?.status === 'CANCELLED' || order?.status === 'ĐÃ_HỦY';
   const isRefunded = order?.status === 'REFUNDED' || order?.status === 'ĐÃ_HOÀN_TIỀN';
@@ -256,7 +284,46 @@ export function SupportOrderDetailPage({ orderId }: { orderId: string }) {
       />
       <DemoBanner message="Chi tiết và thao tác đơn hàng được xử lý trực tiếp qua Commerce API." />
       {error ? (
-        <div className="support-empty">{error}</div>
+        <div
+          className="support-empty"
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '36px 20px',
+            gap: '12px',
+          }}
+        >
+          <div style={{ fontSize: '1.8rem', lineHeight: 1 }}>⚠️</div>
+          <p style={{ margin: 0, color: '#dc2626', fontWeight: 600, textAlign: 'center' }}>
+            {error}
+          </p>
+          <p style={{ margin: 0, fontSize: '0.8rem', color: '#64748b', textAlign: 'center' }}>
+            Dịch vụ vừa hoàn tất cập nhật. Bạn có thể nhấn nút bên dưới để tải lại dữ liệu đơn hàng
+            ngay.
+          </p>
+          <button
+            type="button"
+            className="support-secondary-button"
+            style={{
+              padding: '6px 16px',
+              fontSize: '0.82rem',
+              fontWeight: 600,
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              marginTop: '4px',
+            }}
+            onClick={() => {
+              setError('');
+              setReloadKey((k) => k + 1);
+            }}
+          >
+            🔄 Tải lại dữ liệu
+          </button>
+        </div>
       ) : !order ? (
         <div className="support-empty">Đang tải thông tin đơn hàng…</div>
       ) : (
@@ -398,7 +465,14 @@ export function SupportOrderDetailPage({ orderId }: { orderId: string }) {
                   <h2>Lịch sử trạng thái</h2>
                 </div>
               </div>
-              <ol className="support-timeline">
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '10px',
+                  padding: '16px 20px',
+                }}
+              >
                 {(order.timeline && order.timeline.length > 0
                   ? order.timeline
                   : [
@@ -412,22 +486,114 @@ export function SupportOrderDetailPage({ orderId }: { orderId: string }) {
                         note: 'Đơn hàng đã được ghi nhận trên hệ thống và đang trong quá trình chuẩn bị hàng.',
                       },
                     ]
-                ).map((item, index, arr) => (
-                  <li
-                    className={index === arr.length - 1 ? 'current' : 'complete'}
-                    key={`${item.status}-${item.timestamp}-${index}`}
-                  >
-                    <span />
-                    <div>
-                      <strong>{item.title}</strong>
-                      <small>
-                        {new Date(item.timestamp).toLocaleString('vi-VN')}
-                        {item.note ? ` · ${item.note}` : ''}
-                      </small>
+                ).map((item, index, arr) => {
+                  const isLatest = index === arr.length - 1;
+                  return (
+                    <div
+                      key={`${item.status}-${item.timestamp}-${index}`}
+                      style={{
+                        borderRadius: '10px',
+                        border: isLatest ? '1.5px solid #38bdf8' : '1px solid #e2e8f0',
+                        background: isLatest ? '#f0f9ff' : '#ffffff',
+                        padding: '12px 14px',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '6px',
+                        boxShadow: isLatest ? '0 1px 4px rgba(56, 189, 248, 0.15)' : 'none',
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: '8px',
+                        }}
+                      >
+                        <span
+                          style={{
+                            fontSize: '0.68rem',
+                            fontFamily: 'monospace',
+                            fontWeight: 700,
+                            color: isLatest ? '#0284c7' : '#94a3b8',
+                          }}
+                        >
+                          MỐC #{index + 1}
+                        </span>
+                        {isLatest ? (
+                          <span
+                            style={{
+                              fontSize: '0.65rem',
+                              fontWeight: 700,
+                              padding: '2px 8px',
+                              borderRadius: '9999px',
+                              background: '#0284c7',
+                              color: '#ffffff',
+                              textTransform: 'uppercase',
+                              letterSpacing: '0.04em',
+                            }}
+                          >
+                            Mới nhất
+                          </span>
+                        ) : (
+                          <span
+                            style={{
+                              fontSize: '0.65rem',
+                              fontWeight: 600,
+                              padding: '2px 8px',
+                              borderRadius: '9999px',
+                              background: '#ecfdf5',
+                              color: '#047857',
+                            }}
+                          >
+                            Đã ghi nhận
+                          </span>
+                        )}
+                      </div>
+                      <strong
+                        style={{
+                          fontSize: '0.86rem',
+                          color: isLatest ? '#0c4a6e' : '#1e293b',
+                          fontWeight: 700,
+                          lineHeight: 1.35,
+                        }}
+                      >
+                        {item.title}
+                      </strong>
+                      <div
+                        style={{
+                          fontSize: '0.72rem',
+                          color: '#64748b',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                        }}
+                      >
+                        <span>🕒</span>
+                        <span style={{ fontFamily: 'monospace' }}>
+                          {new Date(item.timestamp).toLocaleString('vi-VN')}
+                        </span>
+                      </div>
+                      {item.note && (
+                        <p
+                          style={{
+                            margin: '4px 0 0 0',
+                            fontSize: '0.74rem',
+                            color: '#475569',
+                            background: isLatest ? 'rgba(255,255,255,0.7)' : '#f8fafc',
+                            padding: '6px 8px',
+                            borderRadius: '6px',
+                            border: '1px solid #f1f5f9',
+                            lineHeight: 1.4,
+                          }}
+                        >
+                          {item.note}
+                        </p>
+                      )}
                     </div>
-                  </li>
-                ))}
-              </ol>
+                  );
+                })}
+              </div>
             </section>
           </div>
           {order.items && order.items.length > 0 && (

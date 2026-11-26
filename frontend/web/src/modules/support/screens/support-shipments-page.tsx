@@ -106,6 +106,13 @@ export function SupportShipmentsPage() {
   const [returnCondition, setReturnCondition] = useState<'INTACT' | 'DAMAGED' | 'LOST'>('INTACT');
   const [returnedAt, setReturnedAt] = useState('');
 
+  // Đồng bộ dropdown trạng thái luôn khớp với vận đơn đang chọn
+  useEffect(() => {
+    if (selected) {
+      setNextStatus(selected.statusCode || selected.status);
+    }
+  }, [selected]);
+
   // Tự động nhận từ khóa tìm kiếm khi điều hướng từ trang Chi tiết đơn hàng (?q=GHN_...)
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -188,11 +195,25 @@ export function SupportShipmentsPage() {
         });
       }
 
+      if (nextStatus === 'DELIVERED') {
+        try {
+          await supportShipmentsApi.confirmCodPayment(selected.id, {
+            note: 'Cập nhật giao hàng thành công (DELIVERED) - Tự động ghi nhận thu tiền COD.',
+          });
+        } catch {
+          // Bỏ qua nếu đơn hàng không phải COD hoặc đã thanh toán trước
+        }
+      }
+
       const updated = await supportShipmentsApi.getById(selected.id);
       setSelected(updated);
       setNextStatus(updated.statusCode || nextStatus);
       setShipments((items) => items.map((item) => (item.id === updated.id ? updated : item)));
-      setNotice('Đã cập nhật trạng thái vận đơn qua Backend Carrier API thành công.');
+      setNotice(
+        nextStatus === 'DELIVERED'
+          ? '✓ Đã cập nhật giao hàng và tự động xác nhận thu tiền COD thành công!'
+          : 'Đã cập nhật trạng thái vận đơn qua Backend Carrier API thành công.',
+      );
     } catch (err) {
       setNotice(userMessage(err));
     } finally {
@@ -330,6 +351,27 @@ export function SupportShipmentsPage() {
       setSelected(updated);
       setShipments((items) => items.map((item) => (item.id === updated.id ? updated : item)));
       setNotice('Đã cập nhật trạng thái vận đơn sang: Giao hàng thất bại.');
+    } catch (err) {
+      setNotice(userMessage(err));
+    } finally {
+      setActing(false);
+    }
+  }
+
+  // Handler xác nhận đã thu tiền COD
+  async function handleConfirmCodPayment() {
+    if (!selected) return;
+    const targetOrderId = selected.orderId || selected.order || selected.code;
+    setActing(true);
+    setNotice('');
+    try {
+      await supportShipmentsApi.confirmCodPayment(selected.id, {
+        note: `Support Staff xác nhận đã thu tiền COD cho đơn hàng #${targetOrderId}`,
+      });
+      setNotice(`✓ Đã xác nhận thu tiền COD thành công cho đơn hàng #${targetOrderId}.`);
+      const updated = await supportShipmentsApi.getById(selected.id);
+      setSelected(updated);
+      setShipments((items) => items.map((item) => (item.id === updated.id ? updated : item)));
     } catch (err) {
       setNotice(userMessage(err));
     } finally {
@@ -816,8 +858,8 @@ export function SupportShipmentsPage() {
               >
                 💡 <strong>Nguyên tắc vận hành:</strong> Trong môi trường Production thực tế, tiến
                 trình vận chuyển được cập nhật <strong>tự động 100% qua Webhook</strong> từ đối tác
-                giao nhận (GHN / GHTK API). Cụm công cụ này dành cho môi trường phát triển & kiểm
-                thử đồ án nhằm mô phỏng các sự kiện Shipper bưu cục cập nhật hành trình.
+                giao nhận (GHN / GHTK API). Cụm công cụ này dành cho môi trường phát triển &amp;
+                kiểm thử đồ án nhằm mô phỏng các sự kiện Shipper bưu cục cập nhật hành trình.
               </p>
 
               <div className="support-action-buttons">
@@ -846,6 +888,28 @@ export function SupportShipmentsPage() {
                   onClick={handleOpenOverride}
                 >
                   Điều chỉnh khu vực
+                </button>
+                <button
+                  type="button"
+                  disabled={acting}
+                  onClick={handleConfirmCodPayment}
+                  title="Xác nhận đối tác giao nhận/shipper đã thu đủ tiền COD từ khách hàng"
+                  style={{
+                    backgroundColor: '#059669',
+                    color: '#ffffff',
+                    border: '1.5px solid #047857',
+                    borderRadius: '8px',
+                    padding: '8px 16px',
+                    fontSize: '0.75rem',
+                    fontWeight: 700,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    cursor: acting ? 'not-allowed' : 'pointer',
+                    boxShadow: '0 2px 5px rgba(5, 150, 105, 0.35)',
+                  }}
+                >
+                  💵 Xác nhận đã thanh toán COD
                 </button>
                 {selected.statusCode === 'FAILED' && (
                   <>
