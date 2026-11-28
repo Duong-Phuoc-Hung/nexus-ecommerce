@@ -11,7 +11,9 @@ export interface SkuInventoryDto {
   onHand: number;
   reserved: number;
   available: number;
-  unavailableQuantity: number;
+  quarantineQuantity?: number;
+  damagedQuantity?: number;
+  unavailableQuantity?: number;
   updatedAt: Date;
 }
 
@@ -26,8 +28,8 @@ export interface GetSkuInventoryResult {
 /**
  * UseCase: GetSkuInventoryUseCase
  * Tra cứu số lượng tồn kho theo chuẩn SKU cho Seller và Support Staff (SRS 2.6, 3.6.1)
- * Trả về: { sku, productName, warehouseId, warehouseName, onHand, reserved, available }
- * với available = onHand - reserved.
+ * Trả về: { sku, productName, warehouseId, warehouseName, onHand, reserved, available, quarantineQuantity, damagedQuantity }
+ * với available = Math.max(0, onHand - reserved - quarantineQuantity - damagedQuantity).
  */
 export class GetSkuInventoryUseCase {
   constructor(private readonly inventoryRepository: IInventoryRepository) {}

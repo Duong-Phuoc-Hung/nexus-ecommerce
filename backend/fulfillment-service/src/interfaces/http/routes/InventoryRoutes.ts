@@ -15,6 +15,11 @@ export function createInventoryRoutes(controller: InventoryController): Router {
     controller.listWarehouses(req, res),
   );
 
+  // 1.0.1 POST /api/v1/fulfillments/inventory/warehouses - Tạo thêm kho hàng mới
+  router.post('/warehouses', requireAuth, requireInventoryPermission('ADJUST'), (req, res) =>
+    controller.createWarehouse(req, res),
+  );
+
   // 1.1 GET /api/v1/fulfillments/inventory/:sku/ledger - Tra cứu sổ cái biến động kho
   router.get('/:sku/ledger', requireAuth, requireInventoryPermission('VIEW'), (req, res) =>
     controller.getSkuLedger(req, res),
