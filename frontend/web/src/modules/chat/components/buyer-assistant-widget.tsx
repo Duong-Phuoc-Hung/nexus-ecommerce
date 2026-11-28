@@ -951,7 +951,7 @@ export function BuyerAssistantWidget() {
               return;
             }
             appendAssistantMessage({
-              text: `Phiên "${auctionContext.title}" dự kiến kết thúc lúc ${endStr} (giờ Việt Nam). Sau khi có kết quả trúng, hệ thống áp dụng hạn thanh toán theo đơn hàng tạo ra (mặc định SRS là 24 giờ nếu phiên không có cấu hình khác).`,
+              text: `Phiên "${auctionContext.title}" dự kiến kết thúc lúc ${endStr} (giờ Việt Nam). Sau khi có kết quả trúng, hệ thống áp dụng hạn thanh toán theo đơn hàng tạo ra (1 giờ cho phiên mới).`,
             });
             return;
           }

@@ -31,7 +31,10 @@ import { AuctionCheckoutUseCase } from '../../../application/use-cases/AuctionCh
 import { SettleAuctionUseCase } from '../../../application/use-cases/SettleAuctionUseCase';
 import { getAuctionIO as getSocketServer } from '../../../infrastructure/websocket/socket';
 import { emitAuctionEvent } from '../../../infrastructure/websocket/socket';
-import { auctionRuntimeStore } from '../../../infrastructure/state/AuctionRuntimeStore';
+import {
+  auctionRuntimeStore,
+  PAYMENT_DEADLINE_MS,
+} from '../../../infrastructure/state/AuctionRuntimeStore';
 import { HttpUserReputationClient } from '../../../infrastructure/clients/HttpUserReputationClient';
 
 function sanitizeServerError(error: unknown, context: string): string {
@@ -479,7 +482,7 @@ export class AuctionController {
       const endAnchor = auction.actualEndTime || auction.endTime;
       const paymentDueAt = dbSettlement?.paymentDeadline
         ? dbSettlement.paymentDeadline.toISOString()
-        : new Date(endAnchor.getTime() + 24 * 60 * 60 * 1000).toISOString();
+        : new Date(endAnchor.getTime() + PAYMENT_DEADLINE_MS).toISOString();
 
       res.status(200).json({
         success: true,
@@ -1330,7 +1333,7 @@ export class AuctionController {
 
       res.status(200).json({
         success: true,
-        message: 'Đã tạo đơn trúng đấu giá. Vui lòng hoàn tất thanh toán trong 24 giờ.',
+        message: 'Đã tạo đơn trúng đấu giá. Vui lòng hoàn tất thanh toán trước hạn ghi trên đơn.',
         data: result,
       });
     } catch (error: any) {

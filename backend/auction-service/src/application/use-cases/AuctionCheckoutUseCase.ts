@@ -78,9 +78,7 @@ export class AuctionCheckoutUseCase {
 
     if (dbSettlement) {
       if (dbSettlement.status === 'TIMEOUT_PENALIZED') {
-        throw new Error(
-          'Phiên đã quá hạn thanh toán 24 giờ theo quy định SRS và không thể tạo đơn.',
-        );
+        throw new Error('Phiên đã quá hạn thanh toán và không thể tạo đơn.');
       }
     }
     const existingSettlement = auctionRuntimeStore.getSettlement(auctionId);

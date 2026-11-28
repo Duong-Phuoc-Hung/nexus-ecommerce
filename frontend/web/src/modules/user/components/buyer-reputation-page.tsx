@@ -24,7 +24,7 @@ import { userMessage } from '@/lib/axios/http';
 const RECOVERY_QUESTIONS = [
   {
     q: 'Khi bạn thắng một phiên đấu giá, hạn thanh toán đơn là bao lâu?',
-    options: ['24 giờ từ khi đơn sẵn sàng', '7 ngày tùy chọn', 'Không giới hạn'],
+    options: ['1 giờ từ khi phiên kết thúc', '7 ngày tùy chọn', 'Không giới hạn'],
     correct: 0,
   },
   {

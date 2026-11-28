@@ -131,6 +131,7 @@ async function fetchAuctionOrderStatus(
 
 export async function recordAuctionReputationEvent(params: {
   userId: string;
+  lateBuyNow?: boolean;
   ruleCode: 'AUCTION_PAYMENT_TIMEOUT' | 'AUCTION_PAID_ON_TIME';
   auctionId: string;
   reason: string;
@@ -159,6 +160,7 @@ export async function recordAuctionReputationEvent(params: {
         },
         body: JSON.stringify({
           ruleCode: params.ruleCode,
+          lateBuyNow: params.lateBuyNow,
           sourceId: `auction:${auctionId}`,
           reason: params.reason,
         }),
@@ -176,6 +178,7 @@ export async function dispatchAuctionTimeoutNotification(params: {
   auctionId: string;
   auctionTitle: string;
   winningAmount: number;
+  penaltyPoints: number;
 }): Promise<boolean> {
   const recipientId = String(params.recipientId || '').trim();
   const auctionId = String(params.auctionId || '').trim();
@@ -209,7 +212,7 @@ export async function dispatchAuctionTimeoutNotification(params: {
         channel: 'IN_APP',
         category: 'AUCTION',
         title: 'Quá hạn thanh toán phiên đấu giá thắng cuộc',
-        body: `Phiên "${params.auctionTitle}" (${formattedPrice} ₫) đã quá hạn thanh toán 24 giờ. Quyền mua đã đóng và hệ thống áp dụng trừ 10 điểm uy tín theo quy định.`,
+        body: `Phiên "${params.auctionTitle}" (${formattedPrice} ₫) đã quá hạn thanh toán. Quyền mua đã đóng và hệ thống áp dụng trừ ${params.penaltyPoints} điểm uy tín theo quy định.`,
         href: `/auctions/${encodeURIComponent(auctionId)}`,
       }),
       signal: AbortSignal.timeout(3000),

@@ -5,6 +5,7 @@ export type OrderSummary = {
   orderSource?: 'DIRECT' | 'AUCTION' | string;
   auctionId?: string | null;
   auctionWinningBid?: number | null;
+  paymentDeadline?: string | null;
   buyer: string;
   email: string;
   seller: string;

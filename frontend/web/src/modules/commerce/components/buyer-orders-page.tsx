@@ -21,6 +21,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { userMessage } from '@/lib/axios/http';
 import { useSession } from '@/modules/auth/hooks/use-session';
+import { useMyReputation } from '@/modules/user/hooks/use-my-reputation';
 import { commerceApi } from '../api/commerce.api';
 import { isAuctionOrder } from '../api/orders.api';
 import { AuctionOrderBadge } from './auction-order-badge';
@@ -126,13 +127,33 @@ export default function BuyerOrdersPage() {
     return () => c.abort();
   }, [loadOrders, retry]);
 
+  const { data: reputation } = useMyReputation(
+    user?.role === 'BUYER' && orders.some(isAuctionOrder),
+  );
+  const penalties = useMemo(() => {
+    const bySource = new Map<string, number>();
+    if (reputation && reputation.userId === user?.id) {
+      for (const entry of reputation.history) {
+        if (
+          entry.ruleCode === 'AUCTION_PAYMENT_TIMEOUT' &&
+          !entry.reversed &&
+          entry.appliedDelta < 0
+        ) {
+          bySource.set(entry.sourceId, -entry.appliedDelta);
+        }
+      }
+    }
+    return bySource;
+  }, [reputation, user?.id]);
+
   const enrichedOrders = useMemo(
     () =>
       orders.map((order) => ({
         order,
         view: getOrderPaymentPresentation(order),
+        penalty: order.auctionId ? penalties.get(`auction:${order.auctionId}`) : undefined,
       })),
-    [orders],
+    [orders, penalties],
   );
 
   // Bộ lọc status/search/fromDate/toDate đã được xử lý server-side trước phân trang (SRS B-F319-02)
@@ -338,7 +359,7 @@ export default function BuyerOrdersPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line">
-                    {filteredOrders.map(({ order, view }) => (
+                    {filteredOrders.map(({ order, view, penalty }) => (
                       <tr key={order.id} className="hover:bg-stone-50/50 transition-colors">
                         <td className="px-5 py-4 align-top">
                           <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs font-bold text-stone-900">
@@ -362,6 +383,11 @@ export default function BuyerOrdersPage() {
                           >
                             {view.orderStatusLabel}
                           </span>
+                          {penalty && (
+                            <p className="mt-1 text-xs font-semibold text-red-700">
+                              Đã trừ {penalty} điểm uy tín · Quá hạn thanh toán
+                            </p>
+                          )}
                         </td>
 
                         <td className="px-4 py-4 align-top">
@@ -443,7 +469,7 @@ export default function BuyerOrdersPage() {
 
               {/* Thẻ Mobile */}
               <div className="divide-y divide-line md:hidden">
-                {filteredOrders.map(({ order, view }) => (
+                {filteredOrders.map(({ order, view, penalty }) => (
                   <article key={order.id} className="p-4 space-y-3">
                     <div className="flex items-start justify-between gap-2">
                       <div>
@@ -460,6 +486,11 @@ export default function BuyerOrdersPage() {
                       </span>
                     </div>
 
+                    {penalty && (
+                      <p className="mt-1 text-xs font-semibold text-red-700">
+                        Đã trừ {penalty} điểm uy tín · Quá hạn thanh toán
+                      </p>
+                    )}
                     <div className="flex items-baseline justify-between gap-3">
                       <p className="text-sm font-medium text-stone-900 line-clamp-2">
                         {order.product}

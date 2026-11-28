@@ -1,9 +1,11 @@
 'use client';
 
 import Link from 'next/link';
+import { QRCodeSVG } from 'qrcode.react';
 import { useCallback, useEffect, useState } from 'react';
 import { StoreHeader } from '@/components/layout/store-header';
 import { Button } from '@/components/ui/button';
+import { isAuctionOrder } from '../api/orders.api';
 import { commerceApi } from '../api/commerce.api';
 import { catalogApi } from '@/modules/catalog/api/catalog.api';
 import type { OrderDetail } from '../types/order.types';
@@ -19,6 +21,7 @@ import { readAddresses } from '@/modules/user/utils/address-book';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { BuyerOrderConversationPanel } from './buyer-order-conversation-panel';
 import { BuyerOrderReviewCard } from './buyer-order-review-card';
+import { AuctionPaymentWindow } from './auction-payment-window';
 import { AuctionOrderSourceBanner } from './auction-order-badge';
 import {
   getOrderPaymentPresentation,
@@ -261,6 +264,9 @@ export default function BuyerOrderDetailPage({ orderId }: { orderId: string }) {
   const [returnNotice, setReturnNotice] = useState('');
   const [returnError, setReturnError] = useState('');
   const [retryingRefundCaseId, setRetryingRefundCaseId] = useState('');
+  const [auctionQr, setAuctionQr] = useState<Awaited<
+    ReturnType<typeof commerceApi.getPaymentLink>
+  > | null>(null);
   const [renewingPayosLink, setRenewingPayosLink] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
@@ -536,6 +542,14 @@ export default function BuyerOrderDetailPage({ orderId }: { orderId: string }) {
 
   const handlePayNowWithPayOs = async () => {
     if (!order || renewingPayosLink) return;
+    if (
+      isAuctionOrder(order) &&
+      order.paymentDeadline &&
+      Date.parse(order.paymentDeadline) <= Date.now()
+    ) {
+      setError('Đã hết hạn thanh toán đơn đấu giá.');
+      return;
+    }
     const targetOrderId = order.internalId || order.id;
     try {
       sessionStorage.setItem('nexus-pending-payos-order', targetOrderId);
@@ -547,7 +561,12 @@ export default function BuyerOrderDetailPage({ orderId }: { orderId: string }) {
     }
 
     const existingUrl = livePaymentStatus?.checkoutUrl?.trim();
-    if (existingUrl && /^https?:\/\//i.test(existingUrl)) {
+    if (
+      !isAuctionOrder(order) &&
+      !livePaymentStatus?.expired &&
+      existingUrl &&
+      /^https?:\/\//i.test(existingUrl)
+    ) {
       window.location.assign(existingUrl);
       return;
     }
@@ -556,6 +575,10 @@ export default function BuyerOrderDetailPage({ orderId }: { orderId: string }) {
     setError('');
     try {
       const linkRes = await commerceApi.getPaymentLink(targetOrderId, true);
+      if (isAuctionOrder(order) && linkRes.qrCode?.trim()) {
+        setAuctionQr({ ...linkRes, orderId: order.id });
+        return;
+      }
       if (linkRes?.checkoutUrl && /^https?:\/\//i.test(linkRes.checkoutUrl)) {
         window.location.assign(linkRes.checkoutUrl);
         return;
@@ -861,11 +884,18 @@ export default function BuyerOrderDetailPage({ orderId }: { orderId: string }) {
     }
   };
 
+  const auctionOrder = isAuctionOrder(order);
+  const receivedAuctionOrder = Boolean(order?.buyerReceivedAt) || order?.status === 'COMPLETED';
   const canCancel =
+    !auctionOrder &&
     user.role === 'BUYER' &&
     ['PENDING', 'PENDING_PAYMENT', 'CREATED', 'PLACED', 'PAID'].includes(order?.status ?? '');
-  const canOpenCase = user.role === 'BUYER' && isDelivered && !hasOpenComplaint;
-  const canRequestReturn = user.role === 'BUYER' && isDelivered && !hasOpenComplaint;
+  const canOpenCase =
+    user.role === 'BUYER' &&
+    isDelivered &&
+    (!auctionOrder || receivedAuctionOrder) &&
+    !hasOpenComplaint;
+  const canRequestReturn = canOpenCase;
   const buyerReceivedAt = order?.buyerReceivedAt ?? null;
   const canConfirmReceipt =
     user.role === 'BUYER' &&
@@ -1157,11 +1187,12 @@ export default function BuyerOrderDetailPage({ orderId }: { orderId: string }) {
                 </Button>
 
                 {/* 2. Hành động Thanh toán VietQR PayOS cho đơn đang chờ thanh toán */}
-                {user.role === 'BUYER' &&
-                  isPendingPayment &&
-                  !effectiveIsPaid &&
-                  !isCod &&
-                  !livePaymentStatus?.expired && (
+                {user.role === 'BUYER' && isPendingPayment && !effectiveIsPaid && !isCod && (
+                  <AuctionPaymentWindow
+                    auction={auctionOrder}
+                    deadline={order.paymentDeadline}
+                    paymentExpired={Boolean(livePaymentStatus?.expired)}
+                  >
                     <Button
                       type="button"
                       disabled={renewingPayosLink}
@@ -1171,7 +1202,8 @@ export default function BuyerOrderDetailPage({ orderId }: { orderId: string }) {
                       <CreditCard aria-hidden="true" className="mr-1.5 size-4" />
                       {renewingPayosLink ? 'Đang tạo mã QR PayOS…' : 'Thanh toán VietQR PayOS'}
                     </Button>
-                  )}
+                  </AuctionPaymentWindow>
+                )}
 
                 {/* 3. Hành động Hủy đơn (Chỉ mở khi đơn chưa bàn giao vận chuyển) */}
                 {canCancel && (
@@ -1282,15 +1314,17 @@ export default function BuyerOrderDetailPage({ orderId }: { orderId: string }) {
                   ? 'Đơn hàng đang có hồ sơ khiếu nại chờ phân xử.'
                   : isRefundApprovedPending
                     ? 'Đã duyệt hoàn tiền — chờ hệ thống cập nhật giao dịch hoàn.'
-                    : canCancel
-                      ? 'Đơn chưa bàn giao vận chuyển — bạn vẫn có thể yêu cầu hủy đơn.'
-                      : isDelivered
-                        ? buyerReceivedAt
-                          ? `Bạn đã xác nhận nhận hàng lúc ${new Date(buyerReceivedAt).toLocaleString('vi-VN')}.`
-                          : 'Vận đơn đã giao — vui lòng kiểm tra hàng và xác nhận Tôi đã nhận hàng.'
-                        : isShipped
-                          ? 'Đơn đang trên đường giao — chức năng tự hủy đã khóa.'
-                          : ''}
+                    : auctionOrder && !isCancelled && !isRefunded && !receivedAuctionOrder
+                      ? 'Bạn có thể báo cáo đơn đấu giá sau khi xác nhận đã nhận hàng.'
+                      : canCancel
+                        ? 'Đơn chưa bàn giao vận chuyển — bạn vẫn có thể yêu cầu hủy đơn.'
+                        : isDelivered
+                          ? buyerReceivedAt
+                            ? `Bạn đã xác nhận nhận hàng lúc ${new Date(buyerReceivedAt).toLocaleString('vi-VN')}.`
+                            : 'Vận đơn đã giao — vui lòng kiểm tra hàng và xác nhận Tôi đã nhận hàng.'
+                          : isShipped
+                            ? 'Đơn đang trên đường giao — chức năng tự hủy đã khóa.'
+                            : ''}
               </span>
             </div>
 
@@ -2263,6 +2297,67 @@ export default function BuyerOrderDetailPage({ orderId }: { orderId: string }) {
       </main>
 
       {/* HỘP THOẠI 1: XÁC NHẬN HỦY ĐƠN HÀNG (CÓ FE VALIDATION BẮT BUỘC CHỌN & NHẬP LÝ DO HỢP LỆ) */}
+      <Dialog
+        open={Boolean(
+          auctionQr && auctionQr.orderId === order?.id && isPendingPayment && !effectiveIsPaid,
+        )}
+        onOpenChange={(open) => {
+          if (!open) setAuctionQr(null);
+        }}
+      >
+        <DialogContent className="max-h-[90dvh] overflow-y-auto rounded-2xl p-6 sm:max-w-lg">
+          <DialogTitle>Thanh toán VietQR PayOS</DialogTitle>
+          <DialogDescription>
+            Quét mã bằng ứng dụng ngân hàng để thanh toán đơn {order?.orderCode || order?.id}.
+          </DialogDescription>
+          {auctionQr?.qrCode && (
+            <div className="mx-auto rounded-xl border border-stone-200 bg-white p-4">
+              <QRCodeSVG
+                value={auctionQr.qrCode}
+                size={216}
+                marginSize={4}
+                title="Mã VietQR thanh toán đơn đấu giá"
+              />
+            </div>
+          )}
+          <p className="text-center text-lg font-semibold">
+            {Number(order?.totalAmount || 0).toLocaleString('vi-VN')} ₫
+          </p>
+          {auctionQr && (
+            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+              {[
+                ['Mã đơn hàng', order?.orderCode],
+                [
+                  'Ngân hàng nhận',
+                  auctionQr.bin === '970416' ? 'ACB' : auctionQr.bin && `BIN ${auctionQr.bin}`,
+                ],
+                ['Chủ tài khoản', auctionQr.accountName],
+                ['Số tài khoản', auctionQr.accountNumber],
+                ['Nội dung chuyển khoản', auctionQr.description],
+              ].map(([label, value]) => (
+                <div key={label} className="contents">
+                  <dt className="text-stone-600">{label}</dt>
+                  <dd className="break-words text-right font-semibold">
+                    {value || 'PayOS chưa cung cấp'}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          {auctionQr?.checkoutUrl?.startsWith('https://') && (
+            <a
+              href={auctionQr.checkoutUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-center text-sm underline"
+            >
+              Xem chi tiết trên PayOS
+            </a>
+          )}
+          <Button onClick={() => window.location.reload()}>Kiểm tra trạng thái thanh toán</Button>
+        </DialogContent>
+      </Dialog>
+
       <Dialog
         open={cancelDialogOpen}
         onOpenChange={(open) => {

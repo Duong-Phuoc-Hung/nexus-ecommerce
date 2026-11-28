@@ -71,7 +71,7 @@ const PERSONAL_BADGE: Record<PersonalState, { label: string; className: string }
     className: 'border-emerald-200 bg-emerald-50 text-emerald-900',
   },
   PAYMENT_TIMEOUT: {
-    label: 'Quá hạn thanh toán (24h)',
+    label: 'Quá hạn thanh toán',
     className: 'border-red-200 bg-red-50 text-red-800',
   },
   LOST: {

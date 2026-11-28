@@ -798,7 +798,7 @@ export class ReputationLedgerStoreImpl {
     if (score >= MIN_BID_REPUTATION_SCORE) {
       missions.push({
         code: 'AUCTION_PAID_ON_TIME',
-        title: 'Thanh toán đơn trúng đấu giá đúng hạn (24 giờ)',
+        title: 'Thanh toán đơn trúng đấu giá đúng hạn',
         points: 2,
         frequencyLabel: 'Một lần cho mỗi đơn trúng đấu giá',
         status: 'AVAILABLE',

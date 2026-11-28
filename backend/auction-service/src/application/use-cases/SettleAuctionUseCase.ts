@@ -1,3 +1,4 @@
+import { PAYMENT_DEADLINE_MS } from '../../infrastructure/state/AuctionRuntimeStore';
 import { IAuctionRepository } from '../../domain/repositories/IAuctionRepository';
 import { IEventPublisher } from '../ports/IEventPublisher';
 import { AuctionNotFoundException } from '../../domain/exceptions/AuctionNotFoundException';
@@ -56,7 +57,7 @@ export class SettleAuctionUseCase {
     }
     const existing = await this.auctionRepository.findSettlementByAuctionId?.(auctionId);
     const paymentDeadline =
-      existing?.paymentDeadline ?? new Date(endedAt.getTime() + 24 * 3600_000);
+      existing?.paymentDeadline ?? new Date(endedAt.getTime() + PAYMENT_DEADLINE_MS);
 
     // 5. Chuyển trạng thái phiên đấu giá sang SETTLED trong Domain Entity
     auction.settle(endedAt);

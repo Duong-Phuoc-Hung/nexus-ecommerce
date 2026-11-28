@@ -12,7 +12,7 @@ import { hydrateAuctionSettlement } from '../use-cases/GetAuctionDetailUseCase';
  * - Chạy bù ngay khi service khởi động lại và định kỳ mỗi 15 giây.
  * - Mở phiên SCHEDULED -> ACTIVE đúng giờ server.
  * - Đóng phiên ACTIVE/EXTENDED -> ENDED đúng giờ hiệu lực, chốt kết quả đúng 1 lần
- *   (có người thắng -> WON + hạn thanh toán 24h; không có lượt -> NO_BIDS).
+ *   (có người thắng -> WON + hạn thanh toán 1h; không có lượt -> NO_BIDS).
  */
 export class AuctionLifecycleWorker {
   private timer: NodeJS.Timeout | null = null;
@@ -147,7 +147,7 @@ export class AuctionLifecycleWorker {
   ): Promise<void> {
     if (auctionRuntimeStore.getSettlement(auctionId)) return;
 
-    // 1. Kiểm tra bản ghi settlement bền vững trong PostgreSQL trước tiên để không bao giờ chốt lặp hay dịch hạn 24h khi restart
+    // 1. Kiểm tra bản ghi settlement bền vững trong PostgreSQL trước tiên để không bao giờ chốt lặp hay dịch hạn 1h khi restart
     if (this.auctionRepository.findSettlementByAuctionId) {
       try {
         const persisted = await this.auctionRepository.findSettlementByAuctionId(auctionId);
@@ -205,7 +205,7 @@ export class AuctionLifecycleWorker {
     const effectiveFinalPrice =
       finalPrice > 0 ? finalPrice : bids[0]?.amount ? Number(bids[0].amount) : 0;
 
-    // Neo mốc chốt theo giờ kết thúc thực tế của phiên (không dùng now lúc restart) để bảo toàn hạn thanh toán 24h
+    // Neo mốc chốt theo giờ kết thúc thực tế của phiên (không dùng now lúc restart) để bảo toàn hạn thanh toán 1h
     const anchorDate =
       auctionEndTime && auctionEndTime.getTime() <= now.getTime() ? auctionEndTime : now;
     const settledAt = anchorDate.toISOString();
@@ -254,7 +254,7 @@ export class AuctionLifecycleWorker {
       auctionRuntimeStore.appendTimeline(auctionId, {
         type: 'SETTLED',
         actorRole: 'SYSTEM',
-        summary: `Đã chốt kết quả phiên. Hạn thanh toán 24 giờ tới ${paymentDueAt}.`,
+        summary: `Đã chốt kết quả phiên. Hạn thanh toán tới ${paymentDueAt}.`,
         occurredAt: settledAt,
         metadata: { winnerId: effectiveWinner, finalPrice: effectiveFinalPrice, paymentDueAt },
       });

@@ -1205,7 +1205,7 @@ export function AuctionDetail({ id }: { id: string }) {
                               )}
                               {isTimeout && (
                                 <span className="rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-[11px] font-semibold text-red-800">
-                                  Quá hạn 24h
+                                  Quá hạn thanh toán
                                 </span>
                               )}
                             </div>
@@ -1261,8 +1261,7 @@ export function AuctionDetail({ id }: { id: string }) {
                                 </div>
                               ) : isTimeout ? (
                                 <p className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-800">
-                                  Đã quá hạn thanh toán 24 giờ theo quy định SRS. Quyền tạo đơn đã
-                                  đóng.
+                                  Đã quá hạn thanh toán. Quyền tạo đơn đã đóng.
                                 </p>
                               ) : resolvedOrderId ? (
                                 <div className="space-y-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-xs text-emerald-950">
@@ -1490,7 +1489,7 @@ export function AuctionDetail({ id }: { id: string }) {
                       </div>
                       <div className="flex justify-between gap-4">
                         <dt className="text-muted">Hạn thanh toán sau khi thắng</dt>
-                        <dd className="font-semibold">{auction.paymentWindowHours ?? 24} giờ</dd>
+                        <dd className="font-semibold">{auction.paymentWindowHours ?? 1} giờ</dd>
                       </div>
                     </dl>
                   )}
@@ -1692,7 +1691,9 @@ export function AuctionDetail({ id }: { id: string }) {
             )}
             <p className="mt-2.5 text-xs text-stone-600">
               Nếu thắng phiên, bạn cần thanh toán đơn hàng trong vòng{' '}
-              <strong>{auction?.paymentWindowHours ?? 24} giờ</strong> từ khi đơn sẵn sàng.
+              <strong>{auction?.paymentWindowHours ?? 1} giờ</strong> từ khi đơn sẵn sàng. Quá hạn
+              Mua ngay khi phiên còn tối đa 1 giờ lúc mua sẽ bị trừ 20 điểm uy tín. Các trường hợp
+              quá hạn khác bị trừ 10 điểm.
             </p>
           </div>
           <div className="flex flex-wrap justify-end gap-3">

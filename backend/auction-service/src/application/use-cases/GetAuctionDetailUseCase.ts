@@ -96,7 +96,7 @@ export async function hydrateAuctionSettlement(
     }
   }
 
-  // Kiểm tra quá hạn thanh toán 24 giờ (sau khi đã đối soát PayOS qua syncAuctionOrderStatus ở trên)
+  // Kiểm tra quá hạn thanh toán (sau khi đã đối soát PayOS qua syncAuctionOrderStatus ở trên)
   if (
     (paymentStatus === 'PENDING' || paymentStatus === 'RECONCILING') &&
     paymentDueIso &&
@@ -118,10 +118,19 @@ export async function hydrateAuctionSettlement(
     });
     if (!recorded) paymentStatus = 'RECONCILING';
   } else if (newlyTimedOut && winnerId) {
+    const remainingAtClose = auction.actualEndTime
+      ? auction.endTime.getTime() - auction.actualEndTime.getTime()
+      : 0;
+    const lateBuyNow =
+      remainingAtClose > 0 &&
+      remainingAtClose <= PAYMENT_DEADLINE_MS &&
+      auction.buyNowPrice != null &&
+      winningBidAmount === auction.buyNowPrice;
     const penaltyAmount = winningBidAmount ?? auction.currentHighestBid;
     const recorded = await recordAuctionReputationEvent({
       userId: winnerId,
       ruleCode: 'AUCTION_PAYMENT_TIMEOUT',
+      lateBuyNow,
       auctionId: auction.id,
       reason: `Quá hạn thanh toán phiên đấu giá thắng cuộc "${auction.title}" (#${auction.id})`,
     });
@@ -132,6 +141,7 @@ export async function hydrateAuctionSettlement(
         auctionId: auction.id,
         auctionTitle: auction.title,
         winningAmount: penaltyAmount,
+        penaltyPoints: lateBuyNow ? 20 : 10,
       }));
     if (!recorded || !notified) paymentStatus = 'RECONCILING';
   }
@@ -318,7 +328,7 @@ export class GetAuctionDetailUseCase {
         antiSnipingExtendSeconds: meta.antiSnipingExtendSeconds,
         maxExtensions: meta.maxExtensions,
         buyNowBeforeFirstBidOnly: true,
-        paymentDeadlineHours: 24,
+        paymentDeadlineHours: PAYMENT_DEADLINE_MS / 3_600_000,
         minBuyerReputation: MIN_BUYER_BID_REPUTATION,
         demoMode: meta.demoMode,
         demoMultiplier: meta.demoMultiplier,

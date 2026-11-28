@@ -693,13 +693,29 @@ export function AuctionForm({ id }: { id?: string }) {
                     <Input
                       id="end"
                       type="datetime-local"
-                      min={start || localDate(Date.now() + 3_600_000)}
+                      min={localDate((start ? new Date(start).getTime() : Date.now()) + 3_600_000)}
                       value={end}
                       onChange={(e) => setEnd(e.target.value)}
                       aria-invalid={!!fields.end}
                       aria-describedby="end-error"
                       className="min-h-11 rounded-xl tabular-nums"
                     />
+                    <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+                      <span>Thời lượng từ giờ mở</span>
+                      {[1, 2, 6, 24].map((hours) => (
+                        <button
+                          key={hours}
+                          type="button"
+                          disabled={!start}
+                          onClick={() =>
+                            setEnd(localDate(new Date(start).getTime() + hours * 3_600_000))
+                          }
+                          className="rounded-lg border px-2 py-1 hover:bg-stone-50 disabled:opacity-50"
+                        >
+                          {hours} giờ
+                        </button>
+                      ))}
+                    </div>
                     <p id="end-error" className="mt-1.5 text-xs text-red-700">
                       {fields.end}
                     </p>

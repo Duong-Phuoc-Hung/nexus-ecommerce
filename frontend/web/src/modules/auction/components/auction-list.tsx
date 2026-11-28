@@ -467,8 +467,8 @@ export function AuctionList() {
             </li>
             <li>
               <strong>3. Điều kiện uy tín:</strong> Tài khoản Buyer cần tối thiểu{' '}
-              <strong>50/100 điểm uy tín</strong>. Thanh toán đơn trúng trong{' '}
-              <strong>24 giờ</strong> (+2 điểm).
+              <strong>50/100 điểm uy tín</strong>. Thanh toán đơn trúng trong <strong>1 giờ</strong>{' '}
+              (+2 điểm).
             </li>
             <li>
               <strong>4. Quy ước phiên demo:</strong> Với phiên demo giá nhỏ,{' '}
