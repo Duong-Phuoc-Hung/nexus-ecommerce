@@ -41,8 +41,10 @@ model Warehouse {
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz()
 
   // Quan hệ nội bộ trong fulfillment-service
-  inventories SkuInventory[]
-  shipments   Shipment[]
+  inventories       SkuInventory[]
+  shipments         Shipment[]
+  outgoingTransfers WarehouseTransfer[] @relation("TransferFrom")
+  incomingTransfers WarehouseTransfer[] @relation("TransferTo")
 
   @@map("fulfillment_warehouses")
 }
@@ -72,7 +74,13 @@ model SkuInventory {
   // Số lượng đang bị giữ chỗ tạm thời trong 30 phút khi khách checkout (SRS: RESERVATION_TIMEOUT = 30m)
   reservedQuantity Int @default(0) @map("reserved_quantity")
 
-  // Số lượng hàng bị lỗi, hỏng hóc, chờ thanh lý (không được bán)
+  // Số lượng hàng cách ly / chờ thẩm định (không được bán)
+  quarantineQuantity Int @default(0) @map("quarantine_quantity")
+
+  // Số lượng hàng hư hại / móp hỏng (không được bán)
+  damagedQuantity Int @default(0) @map("damaged_quantity")
+
+  // Tổng số lượng hàng không khả dụng (= quarantine + damaged)
   unavailableQuantity Int @default(0) @map("unavailable_quantity")
 
   // Thời gian tạo và cập nhật số lượng tồn kho
@@ -264,4 +272,47 @@ model SupportCase {
   @@index([status], map: "idx_support_case_status")
   @@index([priority], map: "idx_support_case_priority")
   @@map("fulfillment_support_cases")
+}
+
+// -----------------------------------------------------------------------------
+// 7. BẢNG PHIẾU ĐIỀU CHUYỂN KHO (Warehouse Transfer - SRS 3.6.1)
+// -----------------------------------------------------------------------------
+model WarehouseTransfer {
+  id              String    @id @db.VarChar(50)
+  transferCode    String    @unique @map("transfer_code") @db.VarChar(50)
+  fromWarehouseId BigInt    @map("from_warehouse_id")
+  toWarehouseId   BigInt    @map("to_warehouse_id")
+  status          String    @default("PENDING") @db.VarChar(30)
+  reason          String?   @db.VarChar(255)
+  notes           String?   @db.Text
+  createdById     String?   @map("created_by_id") @db.VarChar(50)
+  dispatchedAt    DateTime? @map("dispatched_at") @db.Timestamptz()
+  completedAt     DateTime? @map("completed_at") @db.Timestamptz()
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt       DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz()
+
+  fromWarehouse Warehouse               @relation("TransferFrom", fields: [fromWarehouseId], references: [id], onDelete: Restrict)
+  toWarehouse   Warehouse               @relation("TransferTo", fields: [toWarehouseId], references: [id], onDelete: Restrict)
+  items         WarehouseTransferItem[]
+
+  @@index([fromWarehouseId], map: "idx_transfer_from_warehouse")
+  @@index([toWarehouseId], map: "idx_transfer_to_warehouse")
+  @@index([status], map: "idx_transfer_status")
+  @@map("fulfillment_warehouse_transfers")
+}
+
+model WarehouseTransferItem {
+  id          BigInt   @id @default(autoincrement())
+  transferId  String   @map("transfer_id") @db.VarChar(50)
+  skuCode     String   @map("sku_code") @db.VarChar(100)
+  productName String?  @map("product_name") @db.VarChar(255)
+  quantity    Int      @map("quantity")
+  notes       String?  @db.VarChar(255)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  transfer WarehouseTransfer @relation(fields: [transferId], references: [id], onDelete: Cascade)
+
+  @@index([transferId], map: "idx_transfer_item_transfer")
+  @@index([skuCode], map: "idx_transfer_item_sku")
+  @@map("fulfillment_warehouse_transfer_items")
 }
