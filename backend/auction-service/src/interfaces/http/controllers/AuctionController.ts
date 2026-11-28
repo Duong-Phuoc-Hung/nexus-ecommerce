@@ -78,6 +78,93 @@ export class AuctionController {
     this.reputationClient = reputationClient || new HttpUserReputationClient();
   }
 
+  // Thống kê tổng quan số phiên đấu giá theo trạng thái & kỳ (phục vụ Admin / Seller Analytics)
+  public async getSummary(req: Request, res: Response): Promise<void> {
+    try {
+      const sellerId =
+        typeof req.query.sellerId === 'string' && req.query.sellerId.trim()
+          ? req.query.sellerId.trim()
+          : undefined;
+      const fromStr = typeof req.query.from === 'string' ? req.query.from.trim() : '';
+      const toStr = typeof req.query.to === 'string' ? req.query.to.trim() : '';
+      const granularity =
+        req.query.granularity === 'week' || req.query.granularity === 'month'
+          ? req.query.granularity
+          : 'day';
+
+      const auctions = await this.auctionRepository.findAll(sellerId ? { sellerId } : undefined);
+      const now = new Date();
+      let scheduled = 0;
+      let active = 0;
+      let extended = 0;
+      let ended = 0;
+      let cancelled = 0;
+
+      const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+      const fromMs = dateRegex.test(fromStr)
+        ? new Date(`${fromStr}T00:00:00.000+07:00`).getTime()
+        : null;
+      const toMs = dateRegex.test(toStr) ? new Date(`${toStr}T23:59:59.999+07:00`).getTime() : null;
+
+      let completedInRange = 0;
+      const completedByPeriod: Record<string, number> = {};
+
+      const vnOffsetMs = 7 * 60 * 60 * 1000;
+      const toPeriodKey = (date: Date) => {
+        const vnDate = new Date(date.getTime() + vnOffsetMs).toISOString().slice(0, 10);
+        if (granularity === 'month') return vnDate.slice(0, 7);
+        if (granularity === 'week') {
+          const [y, m, d] = vnDate.split('-').map(Number);
+          const utc = new Date(Date.UTC(y, m - 1, d));
+          const dayNum = utc.getUTCDay() || 7;
+          utc.setUTCDate(utc.getUTCDate() + 4 - dayNum);
+          const isoYear = utc.getUTCFullYear();
+          const yearStart = new Date(Date.UTC(isoYear, 0, 1));
+          const weekNo = Math.ceil(((utc.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
+          return `${isoYear}-W${String(weekNo).padStart(2, '0')}`;
+        }
+        return vnDate;
+      };
+
+      for (const a of auctions) {
+        a.syncLifecycle(now);
+        if (a.status === AuctionStatus.SCHEDULED) scheduled += 1;
+        else if (a.status === AuctionStatus.ACTIVE) active += 1;
+        else if (a.status === AuctionStatus.EXTENDED) extended += 1;
+        else if (a.status === AuctionStatus.CANCELLED) cancelled += 1;
+        else if (a.status === AuctionStatus.ENDED || a.status === AuctionStatus.SETTLED) {
+          ended += 1;
+          const endTime = a.actualEndTime ?? a.endTime;
+          const endMs = endTime.getTime();
+          if ((fromMs === null || endMs >= fromMs) && (toMs === null || endMs <= toMs)) {
+            completedInRange += 1;
+            const key = toPeriodKey(endTime);
+            completedByPeriod[key] = (completedByPeriod[key] || 0) + 1;
+          }
+        }
+      }
+
+      res.status(200).json({
+        success: true,
+        data: {
+          scheduled,
+          active,
+          extended,
+          ended,
+          cancelled,
+          total: auctions.length,
+          completedInRange,
+          completedByPeriod,
+        },
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        error: sanitizeServerError(error, 'getSummary'),
+      });
+    }
+  }
+
   // Lấy danh sách các phiên đấu giá (hỗ trợ lọc status, sellerId, q, phân trang)
   public async getActive(req: Request, res: Response): Promise<void> {
     try {

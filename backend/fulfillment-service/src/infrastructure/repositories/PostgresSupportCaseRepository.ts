@@ -1,5 +1,5 @@
 import { Pool } from 'pg';
-import { PrismaClient } from '../database/generated/client';
+import { Prisma, PrismaClient } from '../database/generated/client';
 import { PrismaClientWrapper } from '../database/PrismaClient';
 import {
   SupportCase,
@@ -8,10 +8,13 @@ import {
 } from '../../domain/entities/SupportCase';
 import {
   ISupportCaseRepository,
+  SlaAnalyticsParams,
+  SlaAnalyticsResult,
   SupportCaseSearchCriteria,
   SupportCaseSearchPage,
 } from '../../domain/repositories/ISupportCaseRepository';
 import { loadSeedSupportCases } from '../seeds/fulfillmentSeedLoader';
+import { buildSlaPeriodBuckets } from '../../application/analytics/slaPeriodHelper';
 
 export class PostgresSupportCaseRepository implements ISupportCaseRepository {
   private isInitialized = false;
@@ -297,6 +300,156 @@ export class PostgresSupportCaseRepository implements ISupportCaseRepository {
       createdAt: new Date(row.createdAt),
       updatedAt: new Date(row.updatedAt),
     });
+  }
+
+  public async getSlaAnalytics(params: SlaAnalyticsParams): Promise<SlaAnalyticsResult> {
+    const { from, to, fromStr, toStr, granularity } = params;
+
+    const summaryRows = await this.prisma.$queryRaw<
+      Array<{
+        total_cases: bigint;
+        open_cases: bigint;
+        resolved_cases: bigint;
+        on_time_resolved_cases: bigint;
+        overdue_cases: bigint;
+        near_overdue_cases: bigint;
+        avg_handling_minutes: number | null;
+      }>
+    >`
+      SELECT
+        COUNT(*) AS total_cases,
+        COUNT(*) FILTER (WHERE status IN ('PENDING', 'IN_PROGRESS')) AS open_cases,
+        COUNT(*) FILTER (WHERE status IN ('RESOLVED', 'REJECTED')) AS resolved_cases,
+        COUNT(*) FILTER (
+          WHERE status IN ('RESOLVED', 'REJECTED')
+            AND (sla_deadline IS NULL OR updated_at <= sla_deadline)
+        ) AS on_time_resolved_cases,
+        COUNT(*) FILTER (
+          WHERE sla_deadline IS NOT NULL AND (
+            (status IN ('PENDING', 'IN_PROGRESS') AND sla_deadline < NOW())
+            OR (status IN ('RESOLVED', 'REJECTED') AND updated_at > sla_deadline)
+          )
+        ) AS overdue_cases,
+        COUNT(*) FILTER (
+          WHERE status IN ('PENDING', 'IN_PROGRESS')
+            AND sla_deadline IS NOT NULL
+            AND sla_deadline >= NOW()
+            AND sla_deadline <= NOW() + INTERVAL '24 hours'
+        ) AS near_overdue_cases,
+        COALESCE(
+          ROUND(
+            (AVG(GREATEST(1, EXTRACT(EPOCH FROM (updated_at - created_at)) / 60.0))
+              FILTER (WHERE status IN ('RESOLVED', 'REJECTED')))::numeric,
+            2
+          ),
+          0
+        )::float8 AS avg_handling_minutes
+      FROM fulfillment_support_cases
+      WHERE created_at >= ${from} AND created_at <= ${to}
+    `;
+
+    let periodFormat = Prisma.sql`to_char(created_at AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD')`;
+    if (granularity === 'week') {
+      periodFormat = Prisma.sql`to_char(date_trunc('week', created_at AT TIME ZONE 'Asia/Ho_Chi_Minh'), 'IYYY-"W"IW')`;
+    } else if (granularity === 'month') {
+      periodFormat = Prisma.sql`to_char(date_trunc('month', created_at AT TIME ZONE 'Asia/Ho_Chi_Minh'), 'YYYY-MM')`;
+    }
+
+    const rowData = await this.prisma.$queryRaw<
+      Array<{
+        period: string;
+        total_cases: bigint;
+        resolved_cases: bigint;
+        on_time_resolved_cases: bigint;
+        overdue_cases: bigint;
+        avg_handling_minutes: number | null;
+      }>
+    >`
+      SELECT
+        ${periodFormat} AS period,
+        COUNT(*) AS total_cases,
+        COUNT(*) FILTER (WHERE status IN ('RESOLVED', 'REJECTED')) AS resolved_cases,
+        COUNT(*) FILTER (
+          WHERE status IN ('RESOLVED', 'REJECTED')
+            AND (sla_deadline IS NULL OR updated_at <= sla_deadline)
+        ) AS on_time_resolved_cases,
+        COUNT(*) FILTER (
+          WHERE sla_deadline IS NOT NULL AND (
+            (status IN ('PENDING', 'IN_PROGRESS') AND sla_deadline < NOW())
+            OR (status IN ('RESOLVED', 'REJECTED') AND updated_at > sla_deadline)
+          )
+        ) AS overdue_cases,
+        COALESCE(
+          ROUND(
+            (AVG(GREATEST(1, EXTRACT(EPOCH FROM (updated_at - created_at)) / 60.0))
+              FILTER (WHERE status IN ('RESOLVED', 'REJECTED')))::numeric,
+            2
+          ),
+          0
+        )::float8 AS avg_handling_minutes
+      FROM fulfillment_support_cases
+      WHERE created_at >= ${from} AND created_at <= ${to}
+      GROUP BY period
+      ORDER BY period ASC
+    `;
+
+    const rowMap = new Map(
+      rowData.map((r) => {
+        const resolvedCases = Number(r.resolved_cases || 0);
+        const onTimeResolvedCases = Number(r.on_time_resolved_cases || 0);
+        return [
+          r.period,
+          {
+            period: r.period,
+            totalCases: Number(r.total_cases || 0),
+            resolvedCases,
+            onTimeResolvedCases,
+            overdueCases: Number(r.overdue_cases || 0),
+            avgHandlingMinutes: Number(r.avg_handling_minutes || 0),
+            slaComplianceRate:
+              resolvedCases > 0
+                ? Math.round((onTimeResolvedCases / resolvedCases) * 10000) / 100
+                : 100,
+          },
+        ];
+      }),
+    );
+
+    const buckets = buildSlaPeriodBuckets(fromStr, toStr, granularity);
+    const rows = buckets.map(
+      (period) =>
+        rowMap.get(period) || {
+          period,
+          totalCases: 0,
+          resolvedCases: 0,
+          onTimeResolvedCases: 0,
+          overdueCases: 0,
+          avgHandlingMinutes: 0,
+          slaComplianceRate: 100,
+        },
+    );
+
+    const s = summaryRows[0] || {};
+    const resolvedCases = Number(s.resolved_cases || 0);
+    const onTimeResolvedCases = Number(s.on_time_resolved_cases || 0);
+
+    return {
+      from: fromStr,
+      to: toStr,
+      granularity,
+      summary: {
+        totalCases: Number(s.total_cases || 0),
+        openCases: Number(s.open_cases || 0),
+        resolvedCases,
+        onTimeResolvedCases,
+        overdueCases: Number(s.overdue_cases || 0),
+        nearOverdueCases: Number(s.near_overdue_cases || 0),
+        avgHandlingMinutes: Number(s.avg_handling_minutes || 0),
+        slaComplianceRate:
+          resolvedCases > 0 ? Math.round((onTimeResolvedCases / resolvedCases) * 10000) / 100 : 100,
+      },
+      rows,
+    };
   }
 
   private async seedInitialCases(): Promise<void> {

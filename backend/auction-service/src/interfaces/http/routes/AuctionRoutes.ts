@@ -15,6 +15,7 @@ export function createAuctionRoutes(controller: AuctionController): Router {
 
   // Route tĩnh đặt TRƯỚC /:id
   router.get('/', optionalAuctionAdminAuth, (req, res) => controller.getActive(req, res));
+  router.get('/summary', optionalAuctionAdminAuth, (req, res) => controller.getSummary(req, res));
   router.get('/my', requireAuth, (req, res) => controller.getMyAuctions(req, res));
   router.get(
     '/internal/settlement/:auctionId',

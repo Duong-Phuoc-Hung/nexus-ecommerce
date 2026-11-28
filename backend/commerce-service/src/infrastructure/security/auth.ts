@@ -256,3 +256,26 @@ export function requireAdmin(req: Request, res: Response, next: NextFunction): v
 
   next();
 }
+
+export function requireSellerOrAdmin(req: Request, res: Response, next: NextFunction): void {
+  const user = (req as AuthenticatedRequest).user;
+  if (!user) {
+    res.status(401).json({
+      success: false,
+      error: 'Authentication required. Vui lòng đăng nhập với tài khoản hợp lệ.',
+    });
+    return;
+  }
+
+  const role = (user.role || '').toUpperCase();
+  if (role !== 'SELLER' && role !== 'ADMIN') {
+    res.status(403).json({
+      success: false,
+      error:
+        'Quyền truy cập bị từ chối. Chỉ tài khoản SELLER hoặc ADMIN mới có quyền xem phân tích gian hàng.',
+    });
+    return;
+  }
+
+  next();
+}

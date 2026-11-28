@@ -4,6 +4,7 @@ import { AdminCommerceController } from '../controllers/AdminCommerceController'
 import {
   requireAuth,
   requireAdmin,
+  requireSellerOrAdmin,
   requireAuthOrScopedService,
   requireOrderPermission,
 } from '../../../infrastructure/security/auth';
@@ -39,7 +40,7 @@ export function createOrderRoutes(
   );
 
   // =========================================================================
-  // ADMIN DASHBOARD & REPORTS (SRS A15) - Phải đặt TRƯỚC route động /:id
+  // ADMIN & SELLER ANALYTICS DASHBOARD (SRS A15) - Phải đặt TRƯỚC route động /:id
   // =========================================================================
   if (adminController) {
     router.get('/admin/dashboard-summary', ...adminOnly, (req, res) =>
@@ -49,6 +50,14 @@ export function createOrderRoutes(
       adminController.exportReports(req, res),
     );
     router.get('/admin/reports', ...adminOnly, (req, res) => adminController.getReports(req, res));
+
+    const sellerOrAdmin = [requireAuth, requireSellerOrAdmin];
+    router.get('/seller/dashboard-summary', ...sellerOrAdmin, (req, res) =>
+      adminController.getSellerDashboardSummary(req, res),
+    );
+    router.get('/seller/analytics', ...sellerOrAdmin, (req, res) =>
+      adminController.getSellerAnalytics(req, res),
+    );
   }
 
   router.get('/admin/reports', requireAuth, requireOrderPermission('LIST'), (req, res) =>
