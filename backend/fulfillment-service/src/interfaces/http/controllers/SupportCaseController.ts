@@ -6,7 +6,11 @@ import { ResolveSupportCaseUseCase } from '../../../application/use-cases/Resolv
 import { GetDisputesUseCase } from '../../../application/use-cases/GetDisputesUseCase';
 import { IssueDisputeVerdictUseCase } from '../../../application/use-cases/IssueDisputeVerdictUseCase';
 import { SubmitSellerEvidenceUseCase } from '../../../application/use-cases/SubmitSellerEvidenceUseCase';
-import { ISupportCaseRepository } from '../../../domain/repositories/ISupportCaseRepository';
+import {
+  ISupportCaseRepository,
+  SlaGranularity,
+} from '../../../domain/repositories/ISupportCaseRepository';
+import { formatVnDate } from '../../../application/analytics/slaPeriodHelper';
 import { SupportCase } from '../../../domain/entities/SupportCase';
 import { AuthenticatedRequest } from '../../../infrastructure/security/auth';
 
@@ -645,6 +649,78 @@ export class SupportCaseController {
       res.status(500).json({
         success: false,
         error: error.message || 'Không thể lưu mã vận đơn hoàn trả.',
+      });
+    }
+  }
+
+  public async getSlaAnalytics(req: Request, res: Response): Promise<void> {
+    try {
+      const user = (req as AuthenticatedRequest).user;
+      const role = (user?.role || '').toUpperCase();
+      if (role !== 'ADMIN' && role !== 'SUPPORT_STAFF') {
+        res.status(403).json({
+          success: false,
+          error: 'Chỉ Quản trị viên (ADMIN) hoặc Support Staff mới có quyền xem phân tích SLA.',
+        });
+        return;
+      }
+
+      if (!this.supportCaseRepository?.getSlaAnalytics) {
+        res.status(500).json({
+          success: false,
+          error: 'SupportCaseRepository.getSlaAnalytics is not configured.',
+        });
+        return;
+      }
+
+      const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+      const now = new Date();
+      const rawTo = typeof req.query.to === 'string' ? req.query.to.trim() : '';
+      const rawFrom = typeof req.query.from === 'string' ? req.query.from.trim() : '';
+      const rawGranularity =
+        typeof req.query.granularity === 'string' ? req.query.granularity.trim() : '';
+
+      const toStr = dateRegex.test(rawTo) ? rawTo : formatVnDate(now);
+      const thirtyDaysAgo = new Date(now.getTime() - 29 * 24 * 60 * 60 * 1000);
+      const fromStr = dateRegex.test(rawFrom) ? rawFrom : formatVnDate(thirtyDaysAgo);
+
+      const fromDate = new Date(`${fromStr}T00:00:00.000+07:00`);
+      const toDate = new Date(`${toStr}T23:59:59.999+07:00`);
+
+      if (isNaN(fromDate.getTime()) || isNaN(toDate.getTime()) || fromDate > toDate) {
+        res.status(400).json({
+          success: false,
+          error: 'Khoảng thời gian không hợp lệ (from phải nhỏ hơn hoặc bằng to).',
+        });
+        return;
+      }
+
+      const diffDays = Math.ceil((toDate.getTime() - fromDate.getTime()) / (1000 * 60 * 60 * 24));
+      if (diffDays > 365) {
+        res.status(400).json({
+          success: false,
+          error: 'Khoảng thời gian thống kê SLA tối đa là 365 ngày.',
+        });
+        return;
+      }
+
+      const granularity: SlaGranularity =
+        rawGranularity === 'week' || rawGranularity === 'month' ? rawGranularity : 'day';
+
+      const data = await this.supportCaseRepository.getSlaAnalytics({
+        from: fromDate,
+        to: toDate,
+        fromStr,
+        toStr,
+        granularity,
+      });
+
+      res.status(200).json({ success: true, data });
+    } catch (error: any) {
+      console.error('[SupportCaseController.getSlaAnalytics Error]:', error);
+      res.status(500).json({
+        success: false,
+        error: error.message || 'Không thể tổng hợp số liệu SLA.',
       });
     }
   }

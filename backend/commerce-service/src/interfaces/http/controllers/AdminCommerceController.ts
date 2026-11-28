@@ -9,14 +9,58 @@ export class AdminCommerceController {
     private readonly promotionService: AdminPromotionService,
   ) {}
 
-  public async getDashboardSummary(_req: Request, res: Response): Promise<void> {
+  public async getDashboardSummary(req: Request, res: Response): Promise<void> {
     try {
-      const data = await this.reportService.getDashboardSummary();
+      const authHeader =
+        typeof req.headers.authorization === 'string' ? req.headers.authorization : undefined;
+      const data = await this.reportService.getDashboardSummary(authHeader);
       res.status(200).json({ success: true, data });
     } catch (err: any) {
       res.status(err.status || 500).json({
         success: false,
         error: err.message || 'Không thể tổng hợp dữ liệu Dashboard.',
+      });
+    }
+  }
+
+  private resolveTargetSellerId(req: Request): string {
+    const user = (req as AuthenticatedRequest).user!;
+    const role = (user.role || '').toUpperCase();
+    // Bảo vệ IDOR: SELLER chỉ được xem phân tích của chính mình, bỏ qua sellerId truyền trên query
+    if (role === 'SELLER') {
+      return user.sub;
+    }
+    const querySeller = typeof req.query.sellerId === 'string' ? req.query.sellerId.trim() : '';
+    return querySeller || user.sub;
+  }
+
+  public async getSellerDashboardSummary(req: Request, res: Response): Promise<void> {
+    try {
+      const sellerId = this.resolveTargetSellerId(req);
+      const data = await this.reportService.getSellerDashboardSummary(sellerId);
+      res.status(200).json({ success: true, data });
+    } catch (err: any) {
+      res.status(err.status || 500).json({
+        success: false,
+        error: err.message || 'Không thể tổng hợp dữ liệu Dashboard người bán.',
+      });
+    }
+  }
+
+  public async getSellerAnalytics(req: Request, res: Response): Promise<void> {
+    try {
+      const sellerId = this.resolveTargetSellerId(req);
+      const { from, to, granularity } = req.query;
+      const data = await this.reportService.getSellerAnalytics(sellerId, {
+        from: from ? String(from) : undefined,
+        to: to ? String(to) : undefined,
+        granularity: granularity ? String(granularity) : undefined,
+      });
+      res.status(200).json({ success: true, data });
+    } catch (err: any) {
+      res.status(err.status || 500).json({
+        success: false,
+        error: err.message || 'Không thể tải dữ liệu phân tích doanh thu người bán.',
       });
     }
   }

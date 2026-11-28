@@ -9,6 +9,11 @@ import {
 export function createSupportCaseRoutes(controller: SupportCaseController): Router {
   const router = Router();
 
+  // 1.0 GET /api/v1/support/analytics/sla - Thống kê thời gian phản hồi & tỷ lệ đạt SLA theo kỳ
+  router.get('/analytics/sla', requireAuth, requireSupportCasePermission('VIEW'), (req, res) =>
+    controller.getSlaAnalytics(req, res),
+  );
+
   // 1. GET /api/v1/support/cases - Danh sách Ticket / Khiếu nại thực tế
   router.get(
     '/cases',

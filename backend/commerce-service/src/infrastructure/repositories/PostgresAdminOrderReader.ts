@@ -1,6 +1,12 @@
 import { Order, OrderProps, OrderStatus } from '../../domain/entities/Order';
 import { OrderSearchCriteria, OrderSearchPage } from '../../domain/repositories/IOrderRepository';
 import { Prisma, PrismaClient } from '../database/generated/client';
+import {
+  AnalyticsGranularity,
+  buildPeriodBuckets,
+  computeGrowthPercent,
+  formatVnDate,
+} from '../../application/admin/datePeriodHelper';
 
 type ItemRow = {
   productId: string;
@@ -109,13 +115,17 @@ export class PostgresAdminOrderReader {
     };
   }
 
-  public async getDashboardOrderMetrics(): Promise<{
+  public async getDashboardOrderMetrics(sellerId?: string): Promise<{
     pendingProcessing: number;
     refundPending: number;
     todayCount: number;
     todayRevenue: number;
     monthRevenue: number;
+    totalOrders: number;
+    totalNetRevenue: number;
+    cancelRefundRate: number;
   }> {
+    const scopeCondition = sellerId ? Prisma.sql`seller_id = ${sellerId}` : Prisma.sql`TRUE`;
     const rows = await this.prisma.$queryRaw<
       Array<{
         pending_processing: bigint;
@@ -123,55 +133,58 @@ export class PostgresAdminOrderReader {
         today_count: bigint;
         today_revenue: Prisma.Decimal;
         month_revenue: Prisma.Decimal;
+        total_orders: bigint;
+        cancelled_or_refunded: bigint;
+        gross_revenue: Prisma.Decimal;
+        refunded_amount: Prisma.Decimal;
       }>
     >`
       SELECT
         COUNT(*) FILTER (WHERE status IN ('PENDING', 'PENDING_PAYMENT', 'PAID', 'PROCESSING')) AS pending_processing,
         COUNT(*) FILTER (WHERE status IN ('REFUND_PENDING', 'DISPUTED') OR (status = 'PAID' AND timeline::text ILIKE '%REFUND_REQUESTED%')) AS refund_pending,
-        COUNT(*) FILTER (WHERE created_at >= CURRENT_DATE) AS today_count,
-        COALESCE(SUM(total_amount) FILTER (WHERE status IN ('PAID', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'COMPLETED') AND created_at >= CURRENT_DATE), 0) AS today_revenue,
-        COALESCE(SUM(total_amount) FILTER (WHERE status IN ('PAID', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'COMPLETED') AND created_at >= date_trunc('month', CURRENT_DATE)), 0) AS month_revenue
+        COUNT(*) FILTER (WHERE (created_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date = (NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date) AS today_count,
+        COALESCE(SUM(total_amount) FILTER (WHERE status IN ('PAID', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'COMPLETED') AND (created_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date = (NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date), 0) AS today_revenue,
+        COALESCE(SUM(total_amount) FILTER (WHERE status IN ('PAID', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'COMPLETED') AND date_trunc('month', created_at AT TIME ZONE 'Asia/Ho_Chi_Minh') = date_trunc('month', NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')), 0) AS month_revenue,
+        COUNT(*) AS total_orders,
+        COUNT(*) FILTER (WHERE status IN ('CANCELLED', 'REFUNDED')) AS cancelled_or_refunded,
+        COALESCE(SUM(total_amount) FILTER (WHERE status IN ('PAID', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'COMPLETED')), 0) AS gross_revenue,
+        COALESCE(SUM(total_amount) FILTER (WHERE status = 'REFUNDED'), 0) AS refunded_amount
       FROM commerce_orders
+      WHERE ${scopeCondition}
     `;
     const r = rows[0] || {};
+    const totalOrders = Number(r.total_orders || 0);
+    const cancelledOrRefunded = Number(r.cancelled_or_refunded || 0);
+    const grossRevenue = Number(r.gross_revenue || 0);
+    const refundedAmount = Number(r.refunded_amount || 0);
     return {
       pendingProcessing: Number(r.pending_processing || 0),
       refundPending: Number(r.refund_pending || 0),
       todayCount: Number(r.today_count || 0),
       todayRevenue: Number(r.today_revenue || 0),
       monthRevenue: Number(r.month_revenue || 0),
+      totalOrders,
+      totalNetRevenue: Math.max(0, grossRevenue - refundedAmount),
+      cancelRefundRate:
+        totalOrders > 0 ? Math.round((cancelledOrRefunded / totalOrders) * 10000) / 100 : 0,
     };
   }
 
-  public async getReports(params: {
-    from: Date;
-    to: Date;
-    granularity: 'day' | 'week' | 'month';
-  }): Promise<{
-    summary: {
-      netRevenue: number;
-      grossRevenue: number;
-      refundedAmount: number;
-      totalOrders: number;
-      completedOrders: number;
-      cancelledOrders: number;
-      refundedOrders: number;
-      cancelRefundRate: number;
-      completedAuctions: number;
-    };
-    rows: Array<{
-      period: string;
-      orders: number;
-      completedOrders: number;
-      cancelledOrRefunded: number;
-      revenue: number;
-      refundedAmount: number;
-      completedAuctions: number;
-    }>;
+  private async querySummaryWindow(
+    from: Date,
+    to: Date,
+    sellerId?: string,
+  ): Promise<{
+    netRevenue: number;
+    grossRevenue: number;
+    refundedAmount: number;
+    totalOrders: number;
+    completedOrders: number;
+    cancelledOrders: number;
+    refundedOrders: number;
+    cancelRefundRate: number;
   }> {
-    const from = params.from;
-    const to = params.to;
-
+    const scopeCondition = sellerId ? Prisma.sql`AND seller_id = ${sellerId}` : Prisma.sql``;
     const summaryRows = await this.prisma.$queryRaw<
       Array<{
         total_orders: bigint;
@@ -190,7 +203,7 @@ export class PostgresAdminOrderReader {
         COALESCE(SUM(total_amount) FILTER (WHERE status IN ('PAID', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'COMPLETED')), 0) AS gross_revenue,
         COALESCE(SUM(total_amount) FILTER (WHERE status = 'REFUNDED'), 0) AS refunded_amount
       FROM commerce_orders
-      WHERE created_at >= ${from} AND created_at <= ${to}
+      WHERE created_at >= ${from} AND created_at <= ${to} ${scopeCondition}
     `;
 
     const s = summaryRows[0] || {};
@@ -206,11 +219,96 @@ export class PostgresAdminOrderReader {
         ? Math.round(((cancelledOrders + refundedOrders) / totalOrders) * 10000) / 100
         : 0;
 
-    let periodFormat = Prisma.sql`to_char(created_at, 'YYYY-MM-DD')`;
-    if (params.granularity === 'week') {
-      periodFormat = Prisma.sql`to_char(date_trunc('week', created_at), 'YYYY-"W"IW')`;
-    } else if (params.granularity === 'month') {
-      periodFormat = Prisma.sql`to_char(date_trunc('month', created_at), 'YYYY-MM')`;
+    return {
+      netRevenue,
+      grossRevenue,
+      refundedAmount,
+      totalOrders,
+      completedOrders,
+      cancelledOrders,
+      refundedOrders,
+      cancelRefundRate,
+    };
+  }
+
+  public async getReports(params: {
+    from: Date;
+    to: Date;
+    granularity: AnalyticsGranularity;
+    fromStr?: string;
+    toStr?: string;
+    sellerId?: string;
+  }): Promise<{
+    summary: {
+      netRevenue: number;
+      grossRevenue: number;
+      refundedAmount: number;
+      totalOrders: number;
+      completedOrders: number;
+      cancelledOrders: number;
+      refundedOrders: number;
+      cancelRefundRate: number;
+      completedAuctions: number;
+    };
+    growth: {
+      previousFrom: string;
+      previousTo: string;
+      previousNetRevenue: number;
+      previousTotalOrders: number;
+      previousCancelRefundRate: number;
+      revenueGrowthPercent: number;
+      ordersGrowthPercent: number;
+    };
+    statusBreakdown: Array<{
+      status: string;
+      count: number;
+      totalAmount: number;
+    }>;
+    rows: Array<{
+      period: string;
+      orders: number;
+      completedOrders: number;
+      cancelledOrRefunded: number;
+      revenue: number;
+      refundedAmount: number;
+      netRevenue: number;
+      cancelRefundRate: number;
+      completedAuctions: number;
+    }>;
+  }> {
+    const { from, to, granularity, sellerId } = params;
+    const scopeCondition = sellerId ? Prisma.sql`AND seller_id = ${sellerId}` : Prisma.sql``;
+
+    const spanMs = Math.max(1, to.getTime() - from.getTime());
+    const prevTo = new Date(from.getTime() - 1);
+    const prevFrom = new Date(prevTo.getTime() - spanMs);
+
+    const [currentSummary, previousSummary, statusRows] = await Promise.all([
+      this.querySummaryWindow(from, to, sellerId),
+      this.querySummaryWindow(prevFrom, prevTo, sellerId),
+      this.prisma.$queryRaw<
+        Array<{
+          status: string;
+          count: bigint;
+          total_amount: Prisma.Decimal;
+        }>
+      >`
+        SELECT
+          UPPER(status) AS status,
+          COUNT(*) AS count,
+          COALESCE(SUM(total_amount), 0) AS total_amount
+        FROM commerce_orders
+        WHERE created_at >= ${from} AND created_at <= ${to} ${scopeCondition}
+        GROUP BY UPPER(status)
+        ORDER BY count DESC, status ASC
+      `,
+    ]);
+
+    let periodFormat = Prisma.sql`to_char(created_at AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD')`;
+    if (granularity === 'week') {
+      periodFormat = Prisma.sql`to_char(date_trunc('week', created_at AT TIME ZONE 'Asia/Ho_Chi_Minh'), 'IYYY-"W"IW')`;
+    } else if (granularity === 'month') {
+      periodFormat = Prisma.sql`to_char(date_trunc('month', created_at AT TIME ZONE 'Asia/Ho_Chi_Minh'), 'YYYY-MM')`;
     }
 
     const rowData = await this.prisma.$queryRaw<
@@ -231,33 +329,81 @@ export class PostgresAdminOrderReader {
         COALESCE(SUM(total_amount) FILTER (WHERE status IN ('PAID', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'COMPLETED')), 0) AS revenue,
         COALESCE(SUM(total_amount) FILTER (WHERE status = 'REFUNDED'), 0) AS refunded_amount
       FROM commerce_orders
-      WHERE created_at >= ${from} AND created_at <= ${to}
+      WHERE created_at >= ${from} AND created_at <= ${to} ${scopeCondition}
       GROUP BY period
       ORDER BY period ASC
     `;
 
-    const rows = rowData.map((r) => ({
-      period: r.period,
-      orders: Number(r.orders || 0),
-      completedOrders: Number(r.completed_orders || 0),
-      cancelledOrRefunded: Number(r.cancelled_or_refunded || 0),
-      revenue: Number(r.revenue || 0),
-      refundedAmount: Number(r.refunded_amount || 0),
-      completedAuctions: 0,
-    }));
+    const rowMap = new Map(
+      rowData.map((r) => {
+        const orders = Number(r.orders || 0);
+        const cancelledOrRefunded = Number(r.cancelled_or_refunded || 0);
+        const revenue = Number(r.revenue || 0);
+        const refundedAmount = Number(r.refunded_amount || 0);
+        return [
+          r.period,
+          {
+            period: r.period,
+            orders,
+            completedOrders: Number(r.completed_orders || 0),
+            cancelledOrRefunded,
+            revenue,
+            refundedAmount,
+            netRevenue: Math.max(0, revenue - refundedAmount),
+            cancelRefundRate:
+              orders > 0 ? Math.round((cancelledOrRefunded / orders) * 10000) / 100 : 0,
+            completedAuctions: 0,
+          },
+        ];
+      }),
+    );
+
+    const fromStr = params.fromStr || formatVnDate(from);
+    const toStr = params.toStr || formatVnDate(to);
+    const buckets = buildPeriodBuckets(fromStr, toStr, granularity);
+    const rows =
+      buckets.length > 0
+        ? buckets.map(
+            (period) =>
+              rowMap.get(period) || {
+                period,
+                orders: 0,
+                completedOrders: 0,
+                cancelledOrRefunded: 0,
+                revenue: 0,
+                refundedAmount: 0,
+                netRevenue: 0,
+                cancelRefundRate: 0,
+                completedAuctions: 0,
+              },
+          )
+        : Array.from(rowMap.values());
 
     return {
       summary: {
-        netRevenue,
-        grossRevenue,
-        refundedAmount,
-        totalOrders,
-        completedOrders,
-        cancelledOrders,
-        refundedOrders,
-        cancelRefundRate,
+        ...currentSummary,
         completedAuctions: 0,
       },
+      growth: {
+        previousFrom: formatVnDate(prevFrom),
+        previousTo: formatVnDate(prevTo),
+        previousNetRevenue: previousSummary.netRevenue,
+        previousTotalOrders: previousSummary.totalOrders,
+        previousCancelRefundRate: previousSummary.cancelRefundRate,
+        revenueGrowthPercent: computeGrowthPercent(
+          currentSummary.netRevenue,
+          previousSummary.netRevenue,
+        ),
+        ordersGrowthPercent: computeGrowthPercent(
+          currentSummary.totalOrders,
+          previousSummary.totalOrders,
+        ),
+      },
+      statusBreakdown: statusRows.map((row) => ({
+        status: row.status,
+        count: Number(row.count || 0),
+        totalAmount: Number(row.total_amount || 0),
+      })),
       rows,
     };
   }
