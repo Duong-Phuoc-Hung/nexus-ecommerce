@@ -73,7 +73,7 @@ export interface BidIdempotencyRecord {
   createdAt: number;
 }
 
-export const PAYMENT_DEADLINE_MS = 24 * 60 * 60 * 1000;
+export const PAYMENT_DEADLINE_MS = 60 * 60 * 1000;
 
 class AuctionRuntimeStoreImpl {
   private readonly meta = new Map<string, AuctionMetaRecord>();

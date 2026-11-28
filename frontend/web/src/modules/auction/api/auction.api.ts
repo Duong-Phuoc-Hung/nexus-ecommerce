@@ -322,7 +322,7 @@ async function read(): Promise<Auction[]> {
       extensionDurationSeconds: 300,
       maxExtensions: 5,
       extensionsUsed: 0,
-      paymentWindowHours: 24,
+      paymentWindowHours: 1,
       bids:
         p.status === 'active'
           ? [
@@ -930,7 +930,7 @@ export const auctionApi = {
         extensionDurationSeconds: 300,
         maxExtensions: 5,
         extensionsUsed: 0,
-        paymentWindowHours: 24,
+        paymentWindowHours: 1,
         bids: [],
       };
       save(existing ? rows.map((a) => (a.id === id ? item : a)) : [item, ...rows]);

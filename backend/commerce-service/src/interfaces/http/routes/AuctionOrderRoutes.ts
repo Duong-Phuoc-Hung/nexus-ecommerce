@@ -163,7 +163,7 @@ export function createAuctionOrderRoutes(pool: Pool): Router {
         res.status(410).json({
           success: false,
           code: 'AUCTION_PAYMENT_EXPIRED',
-          error: 'Đã quá thời hạn thanh toán 24 giờ cho phiên đấu giá này.',
+          error: 'Đã quá thời hạn thanh toán cho phiên đấu giá này.',
         });
         return;
       }
@@ -211,7 +211,7 @@ export function createAuctionOrderRoutes(pool: Pool): Router {
 
         // Nếu đơn vẫn đang PENDING_PAYMENT, kiểm tra trạng thái link trên PayOS:
         // - Nếu đã PAID trên PayOS -> cập nhật đơn và trả về PAID
-        // - Nếu link đã CANCELLED/EXPIRED hoặc chưa có checkoutUrl -> tự cấp lại link PayOS mới trong hạn 24h
+        // - Nếu link đã CANCELLED/EXPIRED hoặc chưa có checkoutUrl -> tự cấp lại link PayOS mới trong hạn 1h
         if (
           orderStatus === 'PENDING_PAYMENT' &&
           paymentStatus !== 'PAID' &&
@@ -301,8 +301,8 @@ export function createAuctionOrderRoutes(pool: Pool): Router {
               await pool.query(
                 `INSERT INTO commerce_payments (
                   order_id, payment_method, idempotency_key, amount, currency, status,
-                  payos_order_code, payment_link_id, checkout_url, qr_code, expires_at
-                ) VALUES ($1, 'PAYOS', $2, $3, 'VND', 'PENDING', $4, $5, $6, $7, $8)`,
+                  payos_order_code, payment_link_id, checkout_url, qr_code, expires_at, bank_bin, account_number, account_name, transfer_description
+                ) VALUES ($1, 'PAYOS', $2, $3, 'VND', 'PENDING', $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
                 [
                   row.id,
                   `auction-order:${auctionId}:renew:${nextPayosCode}`,
@@ -312,6 +312,10 @@ export function createAuctionOrderRoutes(pool: Pool): Router {
                   checkoutUrl || null,
                   qrCode || null,
                   dueDate.toISOString(),
+                  link.bin ?? null,
+                  link.accountNumber ?? null,
+                  link.accountName ?? null,
+                  link.description ?? null,
                 ],
               );
             } catch (renewErr) {
@@ -456,6 +460,7 @@ export function createAuctionOrderRoutes(pool: Pool): Router {
         let paymentLinkId: string | null = null;
         let checkoutUrl = '';
         let qrCode: string | null = null;
+        let bankDetails: (string | null)[] = [null, null, null, null];
         try {
           if (payOs.isConfigured()) {
             const link = await payOs.createPaymentLink({
@@ -469,6 +474,12 @@ export function createAuctionOrderRoutes(pool: Pool): Router {
             paymentLinkId = link.paymentLinkId || null;
             checkoutUrl = link.checkoutUrl || '';
             qrCode = link.qrCode || null;
+            bankDetails = [
+              link.bin ?? null,
+              link.accountNumber ?? null,
+              link.accountName ?? null,
+              link.description ?? null,
+            ];
           }
         } catch (payErr) {
           console.warn(
@@ -481,8 +492,8 @@ export function createAuctionOrderRoutes(pool: Pool): Router {
         await client.query(
           `INSERT INTO commerce_payments (
             order_id, payment_method, idempotency_key, amount, currency, status,
-            payos_order_code, payment_link_id, checkout_url, qr_code, expires_at
-          ) VALUES ($1, 'PAYOS', $2, $3, 'VND', 'PENDING', $4, $5, $6, $7, $8)`,
+            payos_order_code, payment_link_id, checkout_url, qr_code, expires_at, bank_bin, account_number, account_name, transfer_description
+          ) VALUES ($1, 'PAYOS', $2, $3, 'VND', 'PENDING', $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
           [
             createdOrderId,
             `auction-order:${auctionId}`,
@@ -492,6 +503,7 @@ export function createAuctionOrderRoutes(pool: Pool): Router {
             checkoutUrl || null,
             qrCode,
             expiresAt.toISOString(),
+            ...bankDetails,
           ],
         );
 

@@ -1302,7 +1302,8 @@ export class UserController {
         ruleCode: ruleCode as ReputationRuleCode,
         sourceType: rule.sourceType,
         sourceId: String(sourceId),
-        requestedDelta: rule.delta,
+        requestedDelta:
+          ruleCode === 'AUCTION_PAYMENT_TIMEOUT' && req.body.lateBuyNow === true ? -20 : rule.delta,
         reason: typeof reason === 'string' && reason.trim() ? reason : rule.defaultReason,
         actorId: requesterId,
         actorRole: role || 'SYSTEM',

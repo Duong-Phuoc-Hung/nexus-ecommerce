@@ -38,7 +38,10 @@ export class OrderController {
     private readonly invoiceService?: InvoiceService,
   ) {}
 
-  private async enrichAuctionMeta<T extends Record<string, any>>(items: T[]): Promise<T[]> {
+  private async enrichAuctionMeta<T extends Record<string, any>>(
+    items: T[],
+    required = false,
+  ): Promise<T[]> {
     if (!items.length) return items;
     const byId = new Map<
       string,
@@ -48,6 +51,7 @@ export class OrderController {
         orderSource: string;
         auctionId: string | null;
         auctionWinningBid: number | null;
+        paymentDeadline: string | null;
       }
     >();
     if (this.dbPool && process.env.USE_IN_MEMORY_DB !== 'true') {
@@ -61,7 +65,7 @@ export class OrderController {
           .filter(Boolean);
         if (ids.length > 0) {
           const res = await this.dbPool.query(
-            `SELECT id, order_code, order_source, auction_id, auction_winning_bid
+            `SELECT id, order_code, order_source, auction_id, auction_winning_bid, checkout_session_expires_at
              FROM commerce_orders
              WHERE id = ANY($1::varchar[]) OR order_code = ANY($1::varchar[])`,
             [ids],
@@ -71,6 +75,9 @@ export class OrderController {
               internalId: String(r.id),
               orderCode: r.order_code ? String(r.order_code) : null,
               orderSource: String(r.order_source || 'DIRECT').toUpperCase(),
+              paymentDeadline: r.checkout_session_expires_at
+                ? new Date(r.checkout_session_expires_at).toISOString()
+                : null,
               auctionId: r.auction_id ? String(r.auction_id) : null,
               auctionWinningBid:
                 r.auction_winning_bid != null ? Number(r.auction_winning_bid) : null,
@@ -79,7 +86,8 @@ export class OrderController {
             if (r.order_code) byId.set(String(r.order_code), meta);
           }
         }
-      } catch {
+      } catch (error) {
+        if (required) throw error;
         // Non-blocking enrichment
       }
     }
@@ -89,14 +97,23 @@ export class OrderController {
         byId.get(String(item.internalId || '')) ||
         byId.get(String(item.id || '')) ||
         byId.get(code);
+      if (required && this.dbPool && process.env.USE_IN_MEMORY_DB !== 'true' && !found)
+        throw new Error('Không thể xác minh nguồn đơn hàng.');
       const inferredSource = code.toUpperCase().startsWith('ORD-AUC-') ? 'AUCTION' : 'DIRECT';
       return {
         ...item,
         internalId: found?.internalId || item.internalId || item.id,
         orderCode: found?.orderCode || item.orderCode || item.id,
-        orderSource: found?.orderSource || inferredSource,
+        orderSource:
+          found?.auctionId ||
+          found?.orderSource === 'AUCTION' ||
+          inferredSource === 'AUCTION' ||
+          found?.orderCode?.toUpperCase().startsWith('ORD-AUC-')
+            ? 'AUCTION'
+            : 'DIRECT',
         auctionId: found?.auctionId ?? null,
         auctionWinningBid: found?.auctionWinningBid ?? null,
+        paymentDeadline: found?.paymentDeadline ?? null,
       };
     });
   }
@@ -257,7 +274,10 @@ export class OrderController {
         return;
       }
 
-      const [enrichedOrder] = await this.enrichAuctionMeta([order as any]);
+      const [enrichedOrder] = await this.enrichAuctionMeta(
+        [order as any],
+        authenticatedUser?.role === 'BUYER',
+      );
 
       res.status(200).json({
         success: true,
@@ -296,6 +316,11 @@ export class OrderController {
             success: false,
             error: 'Bạn không có quyền hủy đơn hàng của người khác.',
           });
+          return;
+        }
+        const [meta] = await this.enrichAuctionMeta([existingOrder as any], true);
+        if (meta.orderSource === 'AUCTION') {
+          res.status(409).json({ success: false, error: 'Người mua không thể hủy đơn đấu giá.' });
           return;
         }
         const currentStatus = (existingOrder.status || '').toUpperCase();
@@ -452,6 +477,27 @@ export class OrderController {
       const { reason, evidenceUrls } = req.body || {};
       const user = (req as AuthenticatedRequest).user;
 
+      if (user?.role === 'BUYER') {
+        const detail = await this.getOrderDetailUseCase.execute(orderId);
+        if (detail.buyerId !== user.sub) {
+          res.status(403).json({ success: false, error: 'Đơn hàng không thuộc tài khoản này.' });
+          return;
+        }
+        const [meta] = await this.enrichAuctionMeta([detail as any], true);
+        if (
+          meta.orderSource === 'AUCTION' &&
+          !(
+            detail.status === 'COMPLETED' ||
+            (detail.status === 'DELIVERED' && detail.buyerReceivedAt)
+          )
+        ) {
+          res.status(409).json({
+            success: false,
+            error: 'Vui lòng xác nhận đã nhận hàng trước khi báo cáo đơn đấu giá.',
+          });
+          return;
+        }
+      }
       const result = await this.requestRefundUseCase.execute({
         orderId,
         requesterId: user?.sub,

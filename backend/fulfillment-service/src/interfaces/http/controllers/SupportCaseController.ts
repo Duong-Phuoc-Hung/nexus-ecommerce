@@ -378,6 +378,49 @@ export class SupportCaseController {
       }
 
       // BUYER chỉ có quyền tạo khiếu nại cho chính mình (chống mạo danh userId người khác)
+      if (user.role === 'BUYER' && (orderId || orderCode)) {
+        const commerce = (
+          process.env.COMMERCE_SERVICE_URL ||
+          `http://127.0.0.1:${process.env.COMMERCE_SERVICE_PORT || 4003}`
+        ).replace(/\/$/, '');
+        const response = await fetch(
+          `${commerce}/api/v1/orders/${encodeURIComponent(orderId || orderCode)}`,
+          {
+            headers: { Authorization: req.headers.authorization || '' },
+            signal: AbortSignal.timeout(4000),
+          },
+        );
+        if (!response.ok) {
+          res
+            .status([403, 404].includes(response.status) ? response.status : 503)
+            .json({ success: false, error: 'Không thể xác minh đơn hàng để mở khiếu nại.' });
+          return;
+        }
+        const payload = (await response.json()) as {
+          data?: { buyerId: string; orderSource: string; status: string; buyerReceivedAt?: string };
+        };
+        const order = payload.data;
+        if (
+          !order ||
+          order.buyerId !== user.sub ||
+          !['DIRECT', 'AUCTION'].includes(order.orderSource)
+        ) {
+          res
+            .status(403)
+            .json({ success: false, error: 'Không thể xác minh quyền báo cáo đơn hàng.' });
+          return;
+        }
+        if (
+          order.orderSource === 'AUCTION' &&
+          !(order.status === 'COMPLETED' || (order.status === 'DELIVERED' && order.buyerReceivedAt))
+        ) {
+          res.status(409).json({
+            success: false,
+            error: 'Vui lòng xác nhận đã nhận hàng trước khi báo cáo đơn đấu giá.',
+          });
+          return;
+        }
+      }
       const effectiveUserId = user.role === 'BUYER' ? user.sub : userId || user.sub;
 
       const supportCase = new SupportCase({
