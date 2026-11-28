@@ -43,6 +43,16 @@ export type Carrier = $Result.DefaultSelection<Prisma.$CarrierPayload>
  * 
  */
 export type SupportCase = $Result.DefaultSelection<Prisma.$SupportCasePayload>
+/**
+ * Model WarehouseTransfer
+ * 
+ */
+export type WarehouseTransfer = $Result.DefaultSelection<Prisma.$WarehouseTransferPayload>
+/**
+ * Model WarehouseTransferItem
+ * 
+ */
+export type WarehouseTransferItem = $Result.DefaultSelection<Prisma.$WarehouseTransferItemPayload>
 
 /**
  * ##  Prisma Client ʲˢ
@@ -226,6 +236,26 @@ export class PrismaClient<
     * ```
     */
   get supportCase(): Prisma.SupportCaseDelegate<ExtArgs>;
+
+  /**
+   * `prisma.warehouseTransfer`: Exposes CRUD operations for the **WarehouseTransfer** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more WarehouseTransfers
+    * const warehouseTransfers = await prisma.warehouseTransfer.findMany()
+    * ```
+    */
+  get warehouseTransfer(): Prisma.WarehouseTransferDelegate<ExtArgs>;
+
+  /**
+   * `prisma.warehouseTransferItem`: Exposes CRUD operations for the **WarehouseTransferItem** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more WarehouseTransferItems
+    * const warehouseTransferItems = await prisma.warehouseTransferItem.findMany()
+    * ```
+    */
+  get warehouseTransferItem(): Prisma.WarehouseTransferItemDelegate<ExtArgs>;
 }
 
 export namespace Prisma {
@@ -672,7 +702,9 @@ export namespace Prisma {
     InventoryLedger: 'InventoryLedger',
     Shipment: 'Shipment',
     Carrier: 'Carrier',
-    SupportCase: 'SupportCase'
+    SupportCase: 'SupportCase',
+    WarehouseTransfer: 'WarehouseTransfer',
+    WarehouseTransferItem: 'WarehouseTransferItem'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -688,7 +720,7 @@ export namespace Prisma {
 
   export type TypeMap<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, ClientOptions = {}> = {
     meta: {
-      modelProps: "warehouse" | "skuInventory" | "inventoryLedger" | "shipment" | "carrier" | "supportCase"
+      modelProps: "warehouse" | "skuInventory" | "inventoryLedger" | "shipment" | "carrier" | "supportCase" | "warehouseTransfer" | "warehouseTransferItem"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1112,6 +1144,146 @@ export namespace Prisma {
           }
         }
       }
+      WarehouseTransfer: {
+        payload: Prisma.$WarehouseTransferPayload<ExtArgs>
+        fields: Prisma.WarehouseTransferFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.WarehouseTransferFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WarehouseTransferPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.WarehouseTransferFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WarehouseTransferPayload>
+          }
+          findFirst: {
+            args: Prisma.WarehouseTransferFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WarehouseTransferPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.WarehouseTransferFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WarehouseTransferPayload>
+          }
+          findMany: {
+            args: Prisma.WarehouseTransferFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WarehouseTransferPayload>[]
+          }
+          create: {
+            args: Prisma.WarehouseTransferCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WarehouseTransferPayload>
+          }
+          createMany: {
+            args: Prisma.WarehouseTransferCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.WarehouseTransferCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WarehouseTransferPayload>[]
+          }
+          delete: {
+            args: Prisma.WarehouseTransferDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WarehouseTransferPayload>
+          }
+          update: {
+            args: Prisma.WarehouseTransferUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WarehouseTransferPayload>
+          }
+          deleteMany: {
+            args: Prisma.WarehouseTransferDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.WarehouseTransferUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.WarehouseTransferUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WarehouseTransferPayload>
+          }
+          aggregate: {
+            args: Prisma.WarehouseTransferAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateWarehouseTransfer>
+          }
+          groupBy: {
+            args: Prisma.WarehouseTransferGroupByArgs<ExtArgs>
+            result: $Utils.Optional<WarehouseTransferGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.WarehouseTransferCountArgs<ExtArgs>
+            result: $Utils.Optional<WarehouseTransferCountAggregateOutputType> | number
+          }
+        }
+      }
+      WarehouseTransferItem: {
+        payload: Prisma.$WarehouseTransferItemPayload<ExtArgs>
+        fields: Prisma.WarehouseTransferItemFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.WarehouseTransferItemFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WarehouseTransferItemPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.WarehouseTransferItemFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WarehouseTransferItemPayload>
+          }
+          findFirst: {
+            args: Prisma.WarehouseTransferItemFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WarehouseTransferItemPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.WarehouseTransferItemFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WarehouseTransferItemPayload>
+          }
+          findMany: {
+            args: Prisma.WarehouseTransferItemFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WarehouseTransferItemPayload>[]
+          }
+          create: {
+            args: Prisma.WarehouseTransferItemCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WarehouseTransferItemPayload>
+          }
+          createMany: {
+            args: Prisma.WarehouseTransferItemCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.WarehouseTransferItemCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WarehouseTransferItemPayload>[]
+          }
+          delete: {
+            args: Prisma.WarehouseTransferItemDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WarehouseTransferItemPayload>
+          }
+          update: {
+            args: Prisma.WarehouseTransferItemUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WarehouseTransferItemPayload>
+          }
+          deleteMany: {
+            args: Prisma.WarehouseTransferItemDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.WarehouseTransferItemUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.WarehouseTransferItemUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WarehouseTransferItemPayload>
+          }
+          aggregate: {
+            args: Prisma.WarehouseTransferItemAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateWarehouseTransferItem>
+          }
+          groupBy: {
+            args: Prisma.WarehouseTransferItemGroupByArgs<ExtArgs>
+            result: $Utils.Optional<WarehouseTransferItemGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.WarehouseTransferItemCountArgs<ExtArgs>
+            result: $Utils.Optional<WarehouseTransferItemCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -1275,11 +1447,15 @@ export namespace Prisma {
   export type WarehouseCountOutputType = {
     inventories: number
     shipments: number
+    outgoingTransfers: number
+    incomingTransfers: number
   }
 
   export type WarehouseCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     inventories?: boolean | WarehouseCountOutputTypeCountInventoriesArgs
     shipments?: boolean | WarehouseCountOutputTypeCountShipmentsArgs
+    outgoingTransfers?: boolean | WarehouseCountOutputTypeCountOutgoingTransfersArgs
+    incomingTransfers?: boolean | WarehouseCountOutputTypeCountIncomingTransfersArgs
   }
 
   // Custom InputTypes
@@ -1305,6 +1481,20 @@ export namespace Prisma {
    */
   export type WarehouseCountOutputTypeCountShipmentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ShipmentWhereInput
+  }
+
+  /**
+   * WarehouseCountOutputType without action
+   */
+  export type WarehouseCountOutputTypeCountOutgoingTransfersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: WarehouseTransferWhereInput
+  }
+
+  /**
+   * WarehouseCountOutputType without action
+   */
+  export type WarehouseCountOutputTypeCountIncomingTransfersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: WarehouseTransferWhereInput
   }
 
 
@@ -1336,6 +1526,37 @@ export namespace Prisma {
    */
   export type SkuInventoryCountOutputTypeCountLedgersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: InventoryLedgerWhereInput
+  }
+
+
+  /**
+   * Count Type WarehouseTransferCountOutputType
+   */
+
+  export type WarehouseTransferCountOutputType = {
+    items: number
+  }
+
+  export type WarehouseTransferCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    items?: boolean | WarehouseTransferCountOutputTypeCountItemsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * WarehouseTransferCountOutputType without action
+   */
+  export type WarehouseTransferCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WarehouseTransferCountOutputType
+     */
+    select?: WarehouseTransferCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * WarehouseTransferCountOutputType without action
+   */
+  export type WarehouseTransferCountOutputTypeCountItemsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: WarehouseTransferItemWhereInput
   }
 
 
@@ -1567,6 +1788,8 @@ export namespace Prisma {
     updatedAt?: boolean
     inventories?: boolean | Warehouse$inventoriesArgs<ExtArgs>
     shipments?: boolean | Warehouse$shipmentsArgs<ExtArgs>
+    outgoingTransfers?: boolean | Warehouse$outgoingTransfersArgs<ExtArgs>
+    incomingTransfers?: boolean | Warehouse$incomingTransfersArgs<ExtArgs>
     _count?: boolean | WarehouseCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["warehouse"]>
 
@@ -1595,6 +1818,8 @@ export namespace Prisma {
   export type WarehouseInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     inventories?: boolean | Warehouse$inventoriesArgs<ExtArgs>
     shipments?: boolean | Warehouse$shipmentsArgs<ExtArgs>
+    outgoingTransfers?: boolean | Warehouse$outgoingTransfersArgs<ExtArgs>
+    incomingTransfers?: boolean | Warehouse$incomingTransfersArgs<ExtArgs>
     _count?: boolean | WarehouseCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type WarehouseIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -1604,6 +1829,8 @@ export namespace Prisma {
     objects: {
       inventories: Prisma.$SkuInventoryPayload<ExtArgs>[]
       shipments: Prisma.$ShipmentPayload<ExtArgs>[]
+      outgoingTransfers: Prisma.$WarehouseTransferPayload<ExtArgs>[]
+      incomingTransfers: Prisma.$WarehouseTransferPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: bigint
@@ -1980,6 +2207,8 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     inventories<T extends Warehouse$inventoriesArgs<ExtArgs> = {}>(args?: Subset<T, Warehouse$inventoriesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SkuInventoryPayload<ExtArgs>, T, "findMany"> | Null>
     shipments<T extends Warehouse$shipmentsArgs<ExtArgs> = {}>(args?: Subset<T, Warehouse$shipmentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ShipmentPayload<ExtArgs>, T, "findMany"> | Null>
+    outgoingTransfers<T extends Warehouse$outgoingTransfersArgs<ExtArgs> = {}>(args?: Subset<T, Warehouse$outgoingTransfersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WarehouseTransferPayload<ExtArgs>, T, "findMany"> | Null>
+    incomingTransfers<T extends Warehouse$incomingTransfersArgs<ExtArgs> = {}>(args?: Subset<T, Warehouse$incomingTransfersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WarehouseTransferPayload<ExtArgs>, T, "findMany"> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2371,6 +2600,46 @@ export namespace Prisma {
   }
 
   /**
+   * Warehouse.outgoingTransfers
+   */
+  export type Warehouse$outgoingTransfersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WarehouseTransfer
+     */
+    select?: WarehouseTransferSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseTransferInclude<ExtArgs> | null
+    where?: WarehouseTransferWhereInput
+    orderBy?: WarehouseTransferOrderByWithRelationInput | WarehouseTransferOrderByWithRelationInput[]
+    cursor?: WarehouseTransferWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: WarehouseTransferScalarFieldEnum | WarehouseTransferScalarFieldEnum[]
+  }
+
+  /**
+   * Warehouse.incomingTransfers
+   */
+  export type Warehouse$incomingTransfersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WarehouseTransfer
+     */
+    select?: WarehouseTransferSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseTransferInclude<ExtArgs> | null
+    where?: WarehouseTransferWhereInput
+    orderBy?: WarehouseTransferOrderByWithRelationInput | WarehouseTransferOrderByWithRelationInput[]
+    cursor?: WarehouseTransferWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: WarehouseTransferScalarFieldEnum | WarehouseTransferScalarFieldEnum[]
+  }
+
+  /**
    * Warehouse without action
    */
   export type WarehouseDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -2404,6 +2673,8 @@ export namespace Prisma {
     totalQuantity: number | null
     availableQuantity: number | null
     reservedQuantity: number | null
+    quarantineQuantity: number | null
+    damagedQuantity: number | null
     unavailableQuantity: number | null
   }
 
@@ -2414,6 +2685,8 @@ export namespace Prisma {
     totalQuantity: number | null
     availableQuantity: number | null
     reservedQuantity: number | null
+    quarantineQuantity: number | null
+    damagedQuantity: number | null
     unavailableQuantity: number | null
   }
 
@@ -2425,6 +2698,8 @@ export namespace Prisma {
     totalQuantity: number | null
     availableQuantity: number | null
     reservedQuantity: number | null
+    quarantineQuantity: number | null
+    damagedQuantity: number | null
     unavailableQuantity: number | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -2438,6 +2713,8 @@ export namespace Prisma {
     totalQuantity: number | null
     availableQuantity: number | null
     reservedQuantity: number | null
+    quarantineQuantity: number | null
+    damagedQuantity: number | null
     unavailableQuantity: number | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -2451,6 +2728,8 @@ export namespace Prisma {
     totalQuantity: number
     availableQuantity: number
     reservedQuantity: number
+    quarantineQuantity: number
+    damagedQuantity: number
     unavailableQuantity: number
     createdAt: number
     updatedAt: number
@@ -2465,6 +2744,8 @@ export namespace Prisma {
     totalQuantity?: true
     availableQuantity?: true
     reservedQuantity?: true
+    quarantineQuantity?: true
+    damagedQuantity?: true
     unavailableQuantity?: true
   }
 
@@ -2475,6 +2756,8 @@ export namespace Prisma {
     totalQuantity?: true
     availableQuantity?: true
     reservedQuantity?: true
+    quarantineQuantity?: true
+    damagedQuantity?: true
     unavailableQuantity?: true
   }
 
@@ -2486,6 +2769,8 @@ export namespace Prisma {
     totalQuantity?: true
     availableQuantity?: true
     reservedQuantity?: true
+    quarantineQuantity?: true
+    damagedQuantity?: true
     unavailableQuantity?: true
     createdAt?: true
     updatedAt?: true
@@ -2499,6 +2784,8 @@ export namespace Prisma {
     totalQuantity?: true
     availableQuantity?: true
     reservedQuantity?: true
+    quarantineQuantity?: true
+    damagedQuantity?: true
     unavailableQuantity?: true
     createdAt?: true
     updatedAt?: true
@@ -2512,6 +2799,8 @@ export namespace Prisma {
     totalQuantity?: true
     availableQuantity?: true
     reservedQuantity?: true
+    quarantineQuantity?: true
+    damagedQuantity?: true
     unavailableQuantity?: true
     createdAt?: true
     updatedAt?: true
@@ -2612,6 +2901,8 @@ export namespace Prisma {
     totalQuantity: number
     availableQuantity: number
     reservedQuantity: number
+    quarantineQuantity: number
+    damagedQuantity: number
     unavailableQuantity: number
     createdAt: Date
     updatedAt: Date
@@ -2644,6 +2935,8 @@ export namespace Prisma {
     totalQuantity?: boolean
     availableQuantity?: boolean
     reservedQuantity?: boolean
+    quarantineQuantity?: boolean
+    damagedQuantity?: boolean
     unavailableQuantity?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -2660,6 +2953,8 @@ export namespace Prisma {
     totalQuantity?: boolean
     availableQuantity?: boolean
     reservedQuantity?: boolean
+    quarantineQuantity?: boolean
+    damagedQuantity?: boolean
     unavailableQuantity?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -2674,6 +2969,8 @@ export namespace Prisma {
     totalQuantity?: boolean
     availableQuantity?: boolean
     reservedQuantity?: boolean
+    quarantineQuantity?: boolean
+    damagedQuantity?: boolean
     unavailableQuantity?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -2702,6 +2999,8 @@ export namespace Prisma {
       totalQuantity: number
       availableQuantity: number
       reservedQuantity: number
+      quarantineQuantity: number
+      damagedQuantity: number
       unavailableQuantity: number
       createdAt: Date
       updatedAt: Date
@@ -3107,6 +3406,8 @@ export namespace Prisma {
     readonly totalQuantity: FieldRef<"SkuInventory", 'Int'>
     readonly availableQuantity: FieldRef<"SkuInventory", 'Int'>
     readonly reservedQuantity: FieldRef<"SkuInventory", 'Int'>
+    readonly quarantineQuantity: FieldRef<"SkuInventory", 'Int'>
+    readonly damagedQuantity: FieldRef<"SkuInventory", 'Int'>
     readonly unavailableQuantity: FieldRef<"SkuInventory", 'Int'>
     readonly createdAt: FieldRef<"SkuInventory", 'DateTime'>
     readonly updatedAt: FieldRef<"SkuInventory", 'DateTime'>
@@ -7538,6 +7839,2088 @@ export namespace Prisma {
 
 
   /**
+   * Model WarehouseTransfer
+   */
+
+  export type AggregateWarehouseTransfer = {
+    _count: WarehouseTransferCountAggregateOutputType | null
+    _avg: WarehouseTransferAvgAggregateOutputType | null
+    _sum: WarehouseTransferSumAggregateOutputType | null
+    _min: WarehouseTransferMinAggregateOutputType | null
+    _max: WarehouseTransferMaxAggregateOutputType | null
+  }
+
+  export type WarehouseTransferAvgAggregateOutputType = {
+    fromWarehouseId: number | null
+    toWarehouseId: number | null
+  }
+
+  export type WarehouseTransferSumAggregateOutputType = {
+    fromWarehouseId: bigint | null
+    toWarehouseId: bigint | null
+  }
+
+  export type WarehouseTransferMinAggregateOutputType = {
+    id: string | null
+    transferCode: string | null
+    fromWarehouseId: bigint | null
+    toWarehouseId: bigint | null
+    status: string | null
+    reason: string | null
+    notes: string | null
+    createdById: string | null
+    dispatchedAt: Date | null
+    completedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type WarehouseTransferMaxAggregateOutputType = {
+    id: string | null
+    transferCode: string | null
+    fromWarehouseId: bigint | null
+    toWarehouseId: bigint | null
+    status: string | null
+    reason: string | null
+    notes: string | null
+    createdById: string | null
+    dispatchedAt: Date | null
+    completedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type WarehouseTransferCountAggregateOutputType = {
+    id: number
+    transferCode: number
+    fromWarehouseId: number
+    toWarehouseId: number
+    status: number
+    reason: number
+    notes: number
+    createdById: number
+    dispatchedAt: number
+    completedAt: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type WarehouseTransferAvgAggregateInputType = {
+    fromWarehouseId?: true
+    toWarehouseId?: true
+  }
+
+  export type WarehouseTransferSumAggregateInputType = {
+    fromWarehouseId?: true
+    toWarehouseId?: true
+  }
+
+  export type WarehouseTransferMinAggregateInputType = {
+    id?: true
+    transferCode?: true
+    fromWarehouseId?: true
+    toWarehouseId?: true
+    status?: true
+    reason?: true
+    notes?: true
+    createdById?: true
+    dispatchedAt?: true
+    completedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type WarehouseTransferMaxAggregateInputType = {
+    id?: true
+    transferCode?: true
+    fromWarehouseId?: true
+    toWarehouseId?: true
+    status?: true
+    reason?: true
+    notes?: true
+    createdById?: true
+    dispatchedAt?: true
+    completedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type WarehouseTransferCountAggregateInputType = {
+    id?: true
+    transferCode?: true
+    fromWarehouseId?: true
+    toWarehouseId?: true
+    status?: true
+    reason?: true
+    notes?: true
+    createdById?: true
+    dispatchedAt?: true
+    completedAt?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type WarehouseTransferAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which WarehouseTransfer to aggregate.
+     */
+    where?: WarehouseTransferWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WarehouseTransfers to fetch.
+     */
+    orderBy?: WarehouseTransferOrderByWithRelationInput | WarehouseTransferOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: WarehouseTransferWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WarehouseTransfers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WarehouseTransfers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned WarehouseTransfers
+    **/
+    _count?: true | WarehouseTransferCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: WarehouseTransferAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: WarehouseTransferSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: WarehouseTransferMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: WarehouseTransferMaxAggregateInputType
+  }
+
+  export type GetWarehouseTransferAggregateType<T extends WarehouseTransferAggregateArgs> = {
+        [P in keyof T & keyof AggregateWarehouseTransfer]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateWarehouseTransfer[P]>
+      : GetScalarType<T[P], AggregateWarehouseTransfer[P]>
+  }
+
+
+
+
+  export type WarehouseTransferGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: WarehouseTransferWhereInput
+    orderBy?: WarehouseTransferOrderByWithAggregationInput | WarehouseTransferOrderByWithAggregationInput[]
+    by: WarehouseTransferScalarFieldEnum[] | WarehouseTransferScalarFieldEnum
+    having?: WarehouseTransferScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: WarehouseTransferCountAggregateInputType | true
+    _avg?: WarehouseTransferAvgAggregateInputType
+    _sum?: WarehouseTransferSumAggregateInputType
+    _min?: WarehouseTransferMinAggregateInputType
+    _max?: WarehouseTransferMaxAggregateInputType
+  }
+
+  export type WarehouseTransferGroupByOutputType = {
+    id: string
+    transferCode: string
+    fromWarehouseId: bigint
+    toWarehouseId: bigint
+    status: string
+    reason: string | null
+    notes: string | null
+    createdById: string | null
+    dispatchedAt: Date | null
+    completedAt: Date | null
+    createdAt: Date
+    updatedAt: Date
+    _count: WarehouseTransferCountAggregateOutputType | null
+    _avg: WarehouseTransferAvgAggregateOutputType | null
+    _sum: WarehouseTransferSumAggregateOutputType | null
+    _min: WarehouseTransferMinAggregateOutputType | null
+    _max: WarehouseTransferMaxAggregateOutputType | null
+  }
+
+  type GetWarehouseTransferGroupByPayload<T extends WarehouseTransferGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<WarehouseTransferGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof WarehouseTransferGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], WarehouseTransferGroupByOutputType[P]>
+            : GetScalarType<T[P], WarehouseTransferGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type WarehouseTransferSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    transferCode?: boolean
+    fromWarehouseId?: boolean
+    toWarehouseId?: boolean
+    status?: boolean
+    reason?: boolean
+    notes?: boolean
+    createdById?: boolean
+    dispatchedAt?: boolean
+    completedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    fromWarehouse?: boolean | WarehouseDefaultArgs<ExtArgs>
+    toWarehouse?: boolean | WarehouseDefaultArgs<ExtArgs>
+    items?: boolean | WarehouseTransfer$itemsArgs<ExtArgs>
+    _count?: boolean | WarehouseTransferCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["warehouseTransfer"]>
+
+  export type WarehouseTransferSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    transferCode?: boolean
+    fromWarehouseId?: boolean
+    toWarehouseId?: boolean
+    status?: boolean
+    reason?: boolean
+    notes?: boolean
+    createdById?: boolean
+    dispatchedAt?: boolean
+    completedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    fromWarehouse?: boolean | WarehouseDefaultArgs<ExtArgs>
+    toWarehouse?: boolean | WarehouseDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["warehouseTransfer"]>
+
+  export type WarehouseTransferSelectScalar = {
+    id?: boolean
+    transferCode?: boolean
+    fromWarehouseId?: boolean
+    toWarehouseId?: boolean
+    status?: boolean
+    reason?: boolean
+    notes?: boolean
+    createdById?: boolean
+    dispatchedAt?: boolean
+    completedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type WarehouseTransferInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    fromWarehouse?: boolean | WarehouseDefaultArgs<ExtArgs>
+    toWarehouse?: boolean | WarehouseDefaultArgs<ExtArgs>
+    items?: boolean | WarehouseTransfer$itemsArgs<ExtArgs>
+    _count?: boolean | WarehouseTransferCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type WarehouseTransferIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    fromWarehouse?: boolean | WarehouseDefaultArgs<ExtArgs>
+    toWarehouse?: boolean | WarehouseDefaultArgs<ExtArgs>
+  }
+
+  export type $WarehouseTransferPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "WarehouseTransfer"
+    objects: {
+      fromWarehouse: Prisma.$WarehousePayload<ExtArgs>
+      toWarehouse: Prisma.$WarehousePayload<ExtArgs>
+      items: Prisma.$WarehouseTransferItemPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      transferCode: string
+      fromWarehouseId: bigint
+      toWarehouseId: bigint
+      status: string
+      reason: string | null
+      notes: string | null
+      createdById: string | null
+      dispatchedAt: Date | null
+      completedAt: Date | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["warehouseTransfer"]>
+    composites: {}
+  }
+
+  type WarehouseTransferGetPayload<S extends boolean | null | undefined | WarehouseTransferDefaultArgs> = $Result.GetResult<Prisma.$WarehouseTransferPayload, S>
+
+  type WarehouseTransferCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<WarehouseTransferFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: WarehouseTransferCountAggregateInputType | true
+    }
+
+  export interface WarehouseTransferDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['WarehouseTransfer'], meta: { name: 'WarehouseTransfer' } }
+    /**
+     * Find zero or one WarehouseTransfer that matches the filter.
+     * @param {WarehouseTransferFindUniqueArgs} args - Arguments to find a WarehouseTransfer
+     * @example
+     * // Get one WarehouseTransfer
+     * const warehouseTransfer = await prisma.warehouseTransfer.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends WarehouseTransferFindUniqueArgs>(args: SelectSubset<T, WarehouseTransferFindUniqueArgs<ExtArgs>>): Prisma__WarehouseTransferClient<$Result.GetResult<Prisma.$WarehouseTransferPayload<ExtArgs>, T, "findUnique"> | null, null, ExtArgs>
+
+    /**
+     * Find one WarehouseTransfer that matches the filter or throw an error with `error.code='P2025'` 
+     * if no matches were found.
+     * @param {WarehouseTransferFindUniqueOrThrowArgs} args - Arguments to find a WarehouseTransfer
+     * @example
+     * // Get one WarehouseTransfer
+     * const warehouseTransfer = await prisma.warehouseTransfer.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends WarehouseTransferFindUniqueOrThrowArgs>(args: SelectSubset<T, WarehouseTransferFindUniqueOrThrowArgs<ExtArgs>>): Prisma__WarehouseTransferClient<$Result.GetResult<Prisma.$WarehouseTransferPayload<ExtArgs>, T, "findUniqueOrThrow">, never, ExtArgs>
+
+    /**
+     * Find the first WarehouseTransfer that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WarehouseTransferFindFirstArgs} args - Arguments to find a WarehouseTransfer
+     * @example
+     * // Get one WarehouseTransfer
+     * const warehouseTransfer = await prisma.warehouseTransfer.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends WarehouseTransferFindFirstArgs>(args?: SelectSubset<T, WarehouseTransferFindFirstArgs<ExtArgs>>): Prisma__WarehouseTransferClient<$Result.GetResult<Prisma.$WarehouseTransferPayload<ExtArgs>, T, "findFirst"> | null, null, ExtArgs>
+
+    /**
+     * Find the first WarehouseTransfer that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WarehouseTransferFindFirstOrThrowArgs} args - Arguments to find a WarehouseTransfer
+     * @example
+     * // Get one WarehouseTransfer
+     * const warehouseTransfer = await prisma.warehouseTransfer.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends WarehouseTransferFindFirstOrThrowArgs>(args?: SelectSubset<T, WarehouseTransferFindFirstOrThrowArgs<ExtArgs>>): Prisma__WarehouseTransferClient<$Result.GetResult<Prisma.$WarehouseTransferPayload<ExtArgs>, T, "findFirstOrThrow">, never, ExtArgs>
+
+    /**
+     * Find zero or more WarehouseTransfers that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WarehouseTransferFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all WarehouseTransfers
+     * const warehouseTransfers = await prisma.warehouseTransfer.findMany()
+     * 
+     * // Get first 10 WarehouseTransfers
+     * const warehouseTransfers = await prisma.warehouseTransfer.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const warehouseTransferWithIdOnly = await prisma.warehouseTransfer.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends WarehouseTransferFindManyArgs>(args?: SelectSubset<T, WarehouseTransferFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WarehouseTransferPayload<ExtArgs>, T, "findMany">>
+
+    /**
+     * Create a WarehouseTransfer.
+     * @param {WarehouseTransferCreateArgs} args - Arguments to create a WarehouseTransfer.
+     * @example
+     * // Create one WarehouseTransfer
+     * const WarehouseTransfer = await prisma.warehouseTransfer.create({
+     *   data: {
+     *     // ... data to create a WarehouseTransfer
+     *   }
+     * })
+     * 
+     */
+    create<T extends WarehouseTransferCreateArgs>(args: SelectSubset<T, WarehouseTransferCreateArgs<ExtArgs>>): Prisma__WarehouseTransferClient<$Result.GetResult<Prisma.$WarehouseTransferPayload<ExtArgs>, T, "create">, never, ExtArgs>
+
+    /**
+     * Create many WarehouseTransfers.
+     * @param {WarehouseTransferCreateManyArgs} args - Arguments to create many WarehouseTransfers.
+     * @example
+     * // Create many WarehouseTransfers
+     * const warehouseTransfer = await prisma.warehouseTransfer.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends WarehouseTransferCreateManyArgs>(args?: SelectSubset<T, WarehouseTransferCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many WarehouseTransfers and returns the data saved in the database.
+     * @param {WarehouseTransferCreateManyAndReturnArgs} args - Arguments to create many WarehouseTransfers.
+     * @example
+     * // Create many WarehouseTransfers
+     * const warehouseTransfer = await prisma.warehouseTransfer.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many WarehouseTransfers and only return the `id`
+     * const warehouseTransferWithIdOnly = await prisma.warehouseTransfer.createManyAndReturn({ 
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends WarehouseTransferCreateManyAndReturnArgs>(args?: SelectSubset<T, WarehouseTransferCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WarehouseTransferPayload<ExtArgs>, T, "createManyAndReturn">>
+
+    /**
+     * Delete a WarehouseTransfer.
+     * @param {WarehouseTransferDeleteArgs} args - Arguments to delete one WarehouseTransfer.
+     * @example
+     * // Delete one WarehouseTransfer
+     * const WarehouseTransfer = await prisma.warehouseTransfer.delete({
+     *   where: {
+     *     // ... filter to delete one WarehouseTransfer
+     *   }
+     * })
+     * 
+     */
+    delete<T extends WarehouseTransferDeleteArgs>(args: SelectSubset<T, WarehouseTransferDeleteArgs<ExtArgs>>): Prisma__WarehouseTransferClient<$Result.GetResult<Prisma.$WarehouseTransferPayload<ExtArgs>, T, "delete">, never, ExtArgs>
+
+    /**
+     * Update one WarehouseTransfer.
+     * @param {WarehouseTransferUpdateArgs} args - Arguments to update one WarehouseTransfer.
+     * @example
+     * // Update one WarehouseTransfer
+     * const warehouseTransfer = await prisma.warehouseTransfer.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends WarehouseTransferUpdateArgs>(args: SelectSubset<T, WarehouseTransferUpdateArgs<ExtArgs>>): Prisma__WarehouseTransferClient<$Result.GetResult<Prisma.$WarehouseTransferPayload<ExtArgs>, T, "update">, never, ExtArgs>
+
+    /**
+     * Delete zero or more WarehouseTransfers.
+     * @param {WarehouseTransferDeleteManyArgs} args - Arguments to filter WarehouseTransfers to delete.
+     * @example
+     * // Delete a few WarehouseTransfers
+     * const { count } = await prisma.warehouseTransfer.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends WarehouseTransferDeleteManyArgs>(args?: SelectSubset<T, WarehouseTransferDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more WarehouseTransfers.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WarehouseTransferUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many WarehouseTransfers
+     * const warehouseTransfer = await prisma.warehouseTransfer.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends WarehouseTransferUpdateManyArgs>(args: SelectSubset<T, WarehouseTransferUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one WarehouseTransfer.
+     * @param {WarehouseTransferUpsertArgs} args - Arguments to update or create a WarehouseTransfer.
+     * @example
+     * // Update or create a WarehouseTransfer
+     * const warehouseTransfer = await prisma.warehouseTransfer.upsert({
+     *   create: {
+     *     // ... data to create a WarehouseTransfer
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the WarehouseTransfer we want to update
+     *   }
+     * })
+     */
+    upsert<T extends WarehouseTransferUpsertArgs>(args: SelectSubset<T, WarehouseTransferUpsertArgs<ExtArgs>>): Prisma__WarehouseTransferClient<$Result.GetResult<Prisma.$WarehouseTransferPayload<ExtArgs>, T, "upsert">, never, ExtArgs>
+
+
+    /**
+     * Count the number of WarehouseTransfers.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WarehouseTransferCountArgs} args - Arguments to filter WarehouseTransfers to count.
+     * @example
+     * // Count the number of WarehouseTransfers
+     * const count = await prisma.warehouseTransfer.count({
+     *   where: {
+     *     // ... the filter for the WarehouseTransfers we want to count
+     *   }
+     * })
+    **/
+    count<T extends WarehouseTransferCountArgs>(
+      args?: Subset<T, WarehouseTransferCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], WarehouseTransferCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a WarehouseTransfer.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WarehouseTransferAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends WarehouseTransferAggregateArgs>(args: Subset<T, WarehouseTransferAggregateArgs>): Prisma.PrismaPromise<GetWarehouseTransferAggregateType<T>>
+
+    /**
+     * Group by WarehouseTransfer.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WarehouseTransferGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends WarehouseTransferGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: WarehouseTransferGroupByArgs['orderBy'] }
+        : { orderBy?: WarehouseTransferGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, WarehouseTransferGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetWarehouseTransferGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the WarehouseTransfer model
+   */
+  readonly fields: WarehouseTransferFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for WarehouseTransfer.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__WarehouseTransferClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    fromWarehouse<T extends WarehouseDefaultArgs<ExtArgs> = {}>(args?: Subset<T, WarehouseDefaultArgs<ExtArgs>>): Prisma__WarehouseClient<$Result.GetResult<Prisma.$WarehousePayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    toWarehouse<T extends WarehouseDefaultArgs<ExtArgs> = {}>(args?: Subset<T, WarehouseDefaultArgs<ExtArgs>>): Prisma__WarehouseClient<$Result.GetResult<Prisma.$WarehousePayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    items<T extends WarehouseTransfer$itemsArgs<ExtArgs> = {}>(args?: Subset<T, WarehouseTransfer$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WarehouseTransferItemPayload<ExtArgs>, T, "findMany"> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the WarehouseTransfer model
+   */ 
+  interface WarehouseTransferFieldRefs {
+    readonly id: FieldRef<"WarehouseTransfer", 'String'>
+    readonly transferCode: FieldRef<"WarehouseTransfer", 'String'>
+    readonly fromWarehouseId: FieldRef<"WarehouseTransfer", 'BigInt'>
+    readonly toWarehouseId: FieldRef<"WarehouseTransfer", 'BigInt'>
+    readonly status: FieldRef<"WarehouseTransfer", 'String'>
+    readonly reason: FieldRef<"WarehouseTransfer", 'String'>
+    readonly notes: FieldRef<"WarehouseTransfer", 'String'>
+    readonly createdById: FieldRef<"WarehouseTransfer", 'String'>
+    readonly dispatchedAt: FieldRef<"WarehouseTransfer", 'DateTime'>
+    readonly completedAt: FieldRef<"WarehouseTransfer", 'DateTime'>
+    readonly createdAt: FieldRef<"WarehouseTransfer", 'DateTime'>
+    readonly updatedAt: FieldRef<"WarehouseTransfer", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * WarehouseTransfer findUnique
+   */
+  export type WarehouseTransferFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WarehouseTransfer
+     */
+    select?: WarehouseTransferSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseTransferInclude<ExtArgs> | null
+    /**
+     * Filter, which WarehouseTransfer to fetch.
+     */
+    where: WarehouseTransferWhereUniqueInput
+  }
+
+  /**
+   * WarehouseTransfer findUniqueOrThrow
+   */
+  export type WarehouseTransferFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WarehouseTransfer
+     */
+    select?: WarehouseTransferSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseTransferInclude<ExtArgs> | null
+    /**
+     * Filter, which WarehouseTransfer to fetch.
+     */
+    where: WarehouseTransferWhereUniqueInput
+  }
+
+  /**
+   * WarehouseTransfer findFirst
+   */
+  export type WarehouseTransferFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WarehouseTransfer
+     */
+    select?: WarehouseTransferSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseTransferInclude<ExtArgs> | null
+    /**
+     * Filter, which WarehouseTransfer to fetch.
+     */
+    where?: WarehouseTransferWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WarehouseTransfers to fetch.
+     */
+    orderBy?: WarehouseTransferOrderByWithRelationInput | WarehouseTransferOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for WarehouseTransfers.
+     */
+    cursor?: WarehouseTransferWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WarehouseTransfers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WarehouseTransfers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WarehouseTransfers.
+     */
+    distinct?: WarehouseTransferScalarFieldEnum | WarehouseTransferScalarFieldEnum[]
+  }
+
+  /**
+   * WarehouseTransfer findFirstOrThrow
+   */
+  export type WarehouseTransferFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WarehouseTransfer
+     */
+    select?: WarehouseTransferSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseTransferInclude<ExtArgs> | null
+    /**
+     * Filter, which WarehouseTransfer to fetch.
+     */
+    where?: WarehouseTransferWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WarehouseTransfers to fetch.
+     */
+    orderBy?: WarehouseTransferOrderByWithRelationInput | WarehouseTransferOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for WarehouseTransfers.
+     */
+    cursor?: WarehouseTransferWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WarehouseTransfers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WarehouseTransfers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WarehouseTransfers.
+     */
+    distinct?: WarehouseTransferScalarFieldEnum | WarehouseTransferScalarFieldEnum[]
+  }
+
+  /**
+   * WarehouseTransfer findMany
+   */
+  export type WarehouseTransferFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WarehouseTransfer
+     */
+    select?: WarehouseTransferSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseTransferInclude<ExtArgs> | null
+    /**
+     * Filter, which WarehouseTransfers to fetch.
+     */
+    where?: WarehouseTransferWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WarehouseTransfers to fetch.
+     */
+    orderBy?: WarehouseTransferOrderByWithRelationInput | WarehouseTransferOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing WarehouseTransfers.
+     */
+    cursor?: WarehouseTransferWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WarehouseTransfers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WarehouseTransfers.
+     */
+    skip?: number
+    distinct?: WarehouseTransferScalarFieldEnum | WarehouseTransferScalarFieldEnum[]
+  }
+
+  /**
+   * WarehouseTransfer create
+   */
+  export type WarehouseTransferCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WarehouseTransfer
+     */
+    select?: WarehouseTransferSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseTransferInclude<ExtArgs> | null
+    /**
+     * The data needed to create a WarehouseTransfer.
+     */
+    data: XOR<WarehouseTransferCreateInput, WarehouseTransferUncheckedCreateInput>
+  }
+
+  /**
+   * WarehouseTransfer createMany
+   */
+  export type WarehouseTransferCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many WarehouseTransfers.
+     */
+    data: WarehouseTransferCreateManyInput | WarehouseTransferCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * WarehouseTransfer createManyAndReturn
+   */
+  export type WarehouseTransferCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WarehouseTransfer
+     */
+    select?: WarehouseTransferSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * The data used to create many WarehouseTransfers.
+     */
+    data: WarehouseTransferCreateManyInput | WarehouseTransferCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseTransferIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * WarehouseTransfer update
+   */
+  export type WarehouseTransferUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WarehouseTransfer
+     */
+    select?: WarehouseTransferSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseTransferInclude<ExtArgs> | null
+    /**
+     * The data needed to update a WarehouseTransfer.
+     */
+    data: XOR<WarehouseTransferUpdateInput, WarehouseTransferUncheckedUpdateInput>
+    /**
+     * Choose, which WarehouseTransfer to update.
+     */
+    where: WarehouseTransferWhereUniqueInput
+  }
+
+  /**
+   * WarehouseTransfer updateMany
+   */
+  export type WarehouseTransferUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update WarehouseTransfers.
+     */
+    data: XOR<WarehouseTransferUpdateManyMutationInput, WarehouseTransferUncheckedUpdateManyInput>
+    /**
+     * Filter which WarehouseTransfers to update
+     */
+    where?: WarehouseTransferWhereInput
+  }
+
+  /**
+   * WarehouseTransfer upsert
+   */
+  export type WarehouseTransferUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WarehouseTransfer
+     */
+    select?: WarehouseTransferSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseTransferInclude<ExtArgs> | null
+    /**
+     * The filter to search for the WarehouseTransfer to update in case it exists.
+     */
+    where: WarehouseTransferWhereUniqueInput
+    /**
+     * In case the WarehouseTransfer found by the `where` argument doesn't exist, create a new WarehouseTransfer with this data.
+     */
+    create: XOR<WarehouseTransferCreateInput, WarehouseTransferUncheckedCreateInput>
+    /**
+     * In case the WarehouseTransfer was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<WarehouseTransferUpdateInput, WarehouseTransferUncheckedUpdateInput>
+  }
+
+  /**
+   * WarehouseTransfer delete
+   */
+  export type WarehouseTransferDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WarehouseTransfer
+     */
+    select?: WarehouseTransferSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseTransferInclude<ExtArgs> | null
+    /**
+     * Filter which WarehouseTransfer to delete.
+     */
+    where: WarehouseTransferWhereUniqueInput
+  }
+
+  /**
+   * WarehouseTransfer deleteMany
+   */
+  export type WarehouseTransferDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which WarehouseTransfers to delete
+     */
+    where?: WarehouseTransferWhereInput
+  }
+
+  /**
+   * WarehouseTransfer.items
+   */
+  export type WarehouseTransfer$itemsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WarehouseTransferItem
+     */
+    select?: WarehouseTransferItemSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseTransferItemInclude<ExtArgs> | null
+    where?: WarehouseTransferItemWhereInput
+    orderBy?: WarehouseTransferItemOrderByWithRelationInput | WarehouseTransferItemOrderByWithRelationInput[]
+    cursor?: WarehouseTransferItemWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: WarehouseTransferItemScalarFieldEnum | WarehouseTransferItemScalarFieldEnum[]
+  }
+
+  /**
+   * WarehouseTransfer without action
+   */
+  export type WarehouseTransferDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WarehouseTransfer
+     */
+    select?: WarehouseTransferSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseTransferInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model WarehouseTransferItem
+   */
+
+  export type AggregateWarehouseTransferItem = {
+    _count: WarehouseTransferItemCountAggregateOutputType | null
+    _avg: WarehouseTransferItemAvgAggregateOutputType | null
+    _sum: WarehouseTransferItemSumAggregateOutputType | null
+    _min: WarehouseTransferItemMinAggregateOutputType | null
+    _max: WarehouseTransferItemMaxAggregateOutputType | null
+  }
+
+  export type WarehouseTransferItemAvgAggregateOutputType = {
+    id: number | null
+    quantity: number | null
+  }
+
+  export type WarehouseTransferItemSumAggregateOutputType = {
+    id: bigint | null
+    quantity: number | null
+  }
+
+  export type WarehouseTransferItemMinAggregateOutputType = {
+    id: bigint | null
+    transferId: string | null
+    skuCode: string | null
+    productName: string | null
+    quantity: number | null
+    notes: string | null
+    createdAt: Date | null
+  }
+
+  export type WarehouseTransferItemMaxAggregateOutputType = {
+    id: bigint | null
+    transferId: string | null
+    skuCode: string | null
+    productName: string | null
+    quantity: number | null
+    notes: string | null
+    createdAt: Date | null
+  }
+
+  export type WarehouseTransferItemCountAggregateOutputType = {
+    id: number
+    transferId: number
+    skuCode: number
+    productName: number
+    quantity: number
+    notes: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type WarehouseTransferItemAvgAggregateInputType = {
+    id?: true
+    quantity?: true
+  }
+
+  export type WarehouseTransferItemSumAggregateInputType = {
+    id?: true
+    quantity?: true
+  }
+
+  export type WarehouseTransferItemMinAggregateInputType = {
+    id?: true
+    transferId?: true
+    skuCode?: true
+    productName?: true
+    quantity?: true
+    notes?: true
+    createdAt?: true
+  }
+
+  export type WarehouseTransferItemMaxAggregateInputType = {
+    id?: true
+    transferId?: true
+    skuCode?: true
+    productName?: true
+    quantity?: true
+    notes?: true
+    createdAt?: true
+  }
+
+  export type WarehouseTransferItemCountAggregateInputType = {
+    id?: true
+    transferId?: true
+    skuCode?: true
+    productName?: true
+    quantity?: true
+    notes?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type WarehouseTransferItemAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which WarehouseTransferItem to aggregate.
+     */
+    where?: WarehouseTransferItemWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WarehouseTransferItems to fetch.
+     */
+    orderBy?: WarehouseTransferItemOrderByWithRelationInput | WarehouseTransferItemOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: WarehouseTransferItemWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WarehouseTransferItems from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WarehouseTransferItems.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned WarehouseTransferItems
+    **/
+    _count?: true | WarehouseTransferItemCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: WarehouseTransferItemAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: WarehouseTransferItemSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: WarehouseTransferItemMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: WarehouseTransferItemMaxAggregateInputType
+  }
+
+  export type GetWarehouseTransferItemAggregateType<T extends WarehouseTransferItemAggregateArgs> = {
+        [P in keyof T & keyof AggregateWarehouseTransferItem]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateWarehouseTransferItem[P]>
+      : GetScalarType<T[P], AggregateWarehouseTransferItem[P]>
+  }
+
+
+
+
+  export type WarehouseTransferItemGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: WarehouseTransferItemWhereInput
+    orderBy?: WarehouseTransferItemOrderByWithAggregationInput | WarehouseTransferItemOrderByWithAggregationInput[]
+    by: WarehouseTransferItemScalarFieldEnum[] | WarehouseTransferItemScalarFieldEnum
+    having?: WarehouseTransferItemScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: WarehouseTransferItemCountAggregateInputType | true
+    _avg?: WarehouseTransferItemAvgAggregateInputType
+    _sum?: WarehouseTransferItemSumAggregateInputType
+    _min?: WarehouseTransferItemMinAggregateInputType
+    _max?: WarehouseTransferItemMaxAggregateInputType
+  }
+
+  export type WarehouseTransferItemGroupByOutputType = {
+    id: bigint
+    transferId: string
+    skuCode: string
+    productName: string | null
+    quantity: number
+    notes: string | null
+    createdAt: Date
+    _count: WarehouseTransferItemCountAggregateOutputType | null
+    _avg: WarehouseTransferItemAvgAggregateOutputType | null
+    _sum: WarehouseTransferItemSumAggregateOutputType | null
+    _min: WarehouseTransferItemMinAggregateOutputType | null
+    _max: WarehouseTransferItemMaxAggregateOutputType | null
+  }
+
+  type GetWarehouseTransferItemGroupByPayload<T extends WarehouseTransferItemGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<WarehouseTransferItemGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof WarehouseTransferItemGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], WarehouseTransferItemGroupByOutputType[P]>
+            : GetScalarType<T[P], WarehouseTransferItemGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type WarehouseTransferItemSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    transferId?: boolean
+    skuCode?: boolean
+    productName?: boolean
+    quantity?: boolean
+    notes?: boolean
+    createdAt?: boolean
+    transfer?: boolean | WarehouseTransferDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["warehouseTransferItem"]>
+
+  export type WarehouseTransferItemSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    transferId?: boolean
+    skuCode?: boolean
+    productName?: boolean
+    quantity?: boolean
+    notes?: boolean
+    createdAt?: boolean
+    transfer?: boolean | WarehouseTransferDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["warehouseTransferItem"]>
+
+  export type WarehouseTransferItemSelectScalar = {
+    id?: boolean
+    transferId?: boolean
+    skuCode?: boolean
+    productName?: boolean
+    quantity?: boolean
+    notes?: boolean
+    createdAt?: boolean
+  }
+
+  export type WarehouseTransferItemInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    transfer?: boolean | WarehouseTransferDefaultArgs<ExtArgs>
+  }
+  export type WarehouseTransferItemIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    transfer?: boolean | WarehouseTransferDefaultArgs<ExtArgs>
+  }
+
+  export type $WarehouseTransferItemPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "WarehouseTransferItem"
+    objects: {
+      transfer: Prisma.$WarehouseTransferPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: bigint
+      transferId: string
+      skuCode: string
+      productName: string | null
+      quantity: number
+      notes: string | null
+      createdAt: Date
+    }, ExtArgs["result"]["warehouseTransferItem"]>
+    composites: {}
+  }
+
+  type WarehouseTransferItemGetPayload<S extends boolean | null | undefined | WarehouseTransferItemDefaultArgs> = $Result.GetResult<Prisma.$WarehouseTransferItemPayload, S>
+
+  type WarehouseTransferItemCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<WarehouseTransferItemFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: WarehouseTransferItemCountAggregateInputType | true
+    }
+
+  export interface WarehouseTransferItemDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['WarehouseTransferItem'], meta: { name: 'WarehouseTransferItem' } }
+    /**
+     * Find zero or one WarehouseTransferItem that matches the filter.
+     * @param {WarehouseTransferItemFindUniqueArgs} args - Arguments to find a WarehouseTransferItem
+     * @example
+     * // Get one WarehouseTransferItem
+     * const warehouseTransferItem = await prisma.warehouseTransferItem.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends WarehouseTransferItemFindUniqueArgs>(args: SelectSubset<T, WarehouseTransferItemFindUniqueArgs<ExtArgs>>): Prisma__WarehouseTransferItemClient<$Result.GetResult<Prisma.$WarehouseTransferItemPayload<ExtArgs>, T, "findUnique"> | null, null, ExtArgs>
+
+    /**
+     * Find one WarehouseTransferItem that matches the filter or throw an error with `error.code='P2025'` 
+     * if no matches were found.
+     * @param {WarehouseTransferItemFindUniqueOrThrowArgs} args - Arguments to find a WarehouseTransferItem
+     * @example
+     * // Get one WarehouseTransferItem
+     * const warehouseTransferItem = await prisma.warehouseTransferItem.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends WarehouseTransferItemFindUniqueOrThrowArgs>(args: SelectSubset<T, WarehouseTransferItemFindUniqueOrThrowArgs<ExtArgs>>): Prisma__WarehouseTransferItemClient<$Result.GetResult<Prisma.$WarehouseTransferItemPayload<ExtArgs>, T, "findUniqueOrThrow">, never, ExtArgs>
+
+    /**
+     * Find the first WarehouseTransferItem that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WarehouseTransferItemFindFirstArgs} args - Arguments to find a WarehouseTransferItem
+     * @example
+     * // Get one WarehouseTransferItem
+     * const warehouseTransferItem = await prisma.warehouseTransferItem.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends WarehouseTransferItemFindFirstArgs>(args?: SelectSubset<T, WarehouseTransferItemFindFirstArgs<ExtArgs>>): Prisma__WarehouseTransferItemClient<$Result.GetResult<Prisma.$WarehouseTransferItemPayload<ExtArgs>, T, "findFirst"> | null, null, ExtArgs>
+
+    /**
+     * Find the first WarehouseTransferItem that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WarehouseTransferItemFindFirstOrThrowArgs} args - Arguments to find a WarehouseTransferItem
+     * @example
+     * // Get one WarehouseTransferItem
+     * const warehouseTransferItem = await prisma.warehouseTransferItem.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends WarehouseTransferItemFindFirstOrThrowArgs>(args?: SelectSubset<T, WarehouseTransferItemFindFirstOrThrowArgs<ExtArgs>>): Prisma__WarehouseTransferItemClient<$Result.GetResult<Prisma.$WarehouseTransferItemPayload<ExtArgs>, T, "findFirstOrThrow">, never, ExtArgs>
+
+    /**
+     * Find zero or more WarehouseTransferItems that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WarehouseTransferItemFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all WarehouseTransferItems
+     * const warehouseTransferItems = await prisma.warehouseTransferItem.findMany()
+     * 
+     * // Get first 10 WarehouseTransferItems
+     * const warehouseTransferItems = await prisma.warehouseTransferItem.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const warehouseTransferItemWithIdOnly = await prisma.warehouseTransferItem.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends WarehouseTransferItemFindManyArgs>(args?: SelectSubset<T, WarehouseTransferItemFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WarehouseTransferItemPayload<ExtArgs>, T, "findMany">>
+
+    /**
+     * Create a WarehouseTransferItem.
+     * @param {WarehouseTransferItemCreateArgs} args - Arguments to create a WarehouseTransferItem.
+     * @example
+     * // Create one WarehouseTransferItem
+     * const WarehouseTransferItem = await prisma.warehouseTransferItem.create({
+     *   data: {
+     *     // ... data to create a WarehouseTransferItem
+     *   }
+     * })
+     * 
+     */
+    create<T extends WarehouseTransferItemCreateArgs>(args: SelectSubset<T, WarehouseTransferItemCreateArgs<ExtArgs>>): Prisma__WarehouseTransferItemClient<$Result.GetResult<Prisma.$WarehouseTransferItemPayload<ExtArgs>, T, "create">, never, ExtArgs>
+
+    /**
+     * Create many WarehouseTransferItems.
+     * @param {WarehouseTransferItemCreateManyArgs} args - Arguments to create many WarehouseTransferItems.
+     * @example
+     * // Create many WarehouseTransferItems
+     * const warehouseTransferItem = await prisma.warehouseTransferItem.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends WarehouseTransferItemCreateManyArgs>(args?: SelectSubset<T, WarehouseTransferItemCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many WarehouseTransferItems and returns the data saved in the database.
+     * @param {WarehouseTransferItemCreateManyAndReturnArgs} args - Arguments to create many WarehouseTransferItems.
+     * @example
+     * // Create many WarehouseTransferItems
+     * const warehouseTransferItem = await prisma.warehouseTransferItem.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many WarehouseTransferItems and only return the `id`
+     * const warehouseTransferItemWithIdOnly = await prisma.warehouseTransferItem.createManyAndReturn({ 
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends WarehouseTransferItemCreateManyAndReturnArgs>(args?: SelectSubset<T, WarehouseTransferItemCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WarehouseTransferItemPayload<ExtArgs>, T, "createManyAndReturn">>
+
+    /**
+     * Delete a WarehouseTransferItem.
+     * @param {WarehouseTransferItemDeleteArgs} args - Arguments to delete one WarehouseTransferItem.
+     * @example
+     * // Delete one WarehouseTransferItem
+     * const WarehouseTransferItem = await prisma.warehouseTransferItem.delete({
+     *   where: {
+     *     // ... filter to delete one WarehouseTransferItem
+     *   }
+     * })
+     * 
+     */
+    delete<T extends WarehouseTransferItemDeleteArgs>(args: SelectSubset<T, WarehouseTransferItemDeleteArgs<ExtArgs>>): Prisma__WarehouseTransferItemClient<$Result.GetResult<Prisma.$WarehouseTransferItemPayload<ExtArgs>, T, "delete">, never, ExtArgs>
+
+    /**
+     * Update one WarehouseTransferItem.
+     * @param {WarehouseTransferItemUpdateArgs} args - Arguments to update one WarehouseTransferItem.
+     * @example
+     * // Update one WarehouseTransferItem
+     * const warehouseTransferItem = await prisma.warehouseTransferItem.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends WarehouseTransferItemUpdateArgs>(args: SelectSubset<T, WarehouseTransferItemUpdateArgs<ExtArgs>>): Prisma__WarehouseTransferItemClient<$Result.GetResult<Prisma.$WarehouseTransferItemPayload<ExtArgs>, T, "update">, never, ExtArgs>
+
+    /**
+     * Delete zero or more WarehouseTransferItems.
+     * @param {WarehouseTransferItemDeleteManyArgs} args - Arguments to filter WarehouseTransferItems to delete.
+     * @example
+     * // Delete a few WarehouseTransferItems
+     * const { count } = await prisma.warehouseTransferItem.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends WarehouseTransferItemDeleteManyArgs>(args?: SelectSubset<T, WarehouseTransferItemDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more WarehouseTransferItems.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WarehouseTransferItemUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many WarehouseTransferItems
+     * const warehouseTransferItem = await prisma.warehouseTransferItem.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends WarehouseTransferItemUpdateManyArgs>(args: SelectSubset<T, WarehouseTransferItemUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one WarehouseTransferItem.
+     * @param {WarehouseTransferItemUpsertArgs} args - Arguments to update or create a WarehouseTransferItem.
+     * @example
+     * // Update or create a WarehouseTransferItem
+     * const warehouseTransferItem = await prisma.warehouseTransferItem.upsert({
+     *   create: {
+     *     // ... data to create a WarehouseTransferItem
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the WarehouseTransferItem we want to update
+     *   }
+     * })
+     */
+    upsert<T extends WarehouseTransferItemUpsertArgs>(args: SelectSubset<T, WarehouseTransferItemUpsertArgs<ExtArgs>>): Prisma__WarehouseTransferItemClient<$Result.GetResult<Prisma.$WarehouseTransferItemPayload<ExtArgs>, T, "upsert">, never, ExtArgs>
+
+
+    /**
+     * Count the number of WarehouseTransferItems.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WarehouseTransferItemCountArgs} args - Arguments to filter WarehouseTransferItems to count.
+     * @example
+     * // Count the number of WarehouseTransferItems
+     * const count = await prisma.warehouseTransferItem.count({
+     *   where: {
+     *     // ... the filter for the WarehouseTransferItems we want to count
+     *   }
+     * })
+    **/
+    count<T extends WarehouseTransferItemCountArgs>(
+      args?: Subset<T, WarehouseTransferItemCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], WarehouseTransferItemCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a WarehouseTransferItem.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WarehouseTransferItemAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends WarehouseTransferItemAggregateArgs>(args: Subset<T, WarehouseTransferItemAggregateArgs>): Prisma.PrismaPromise<GetWarehouseTransferItemAggregateType<T>>
+
+    /**
+     * Group by WarehouseTransferItem.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WarehouseTransferItemGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends WarehouseTransferItemGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: WarehouseTransferItemGroupByArgs['orderBy'] }
+        : { orderBy?: WarehouseTransferItemGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, WarehouseTransferItemGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetWarehouseTransferItemGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the WarehouseTransferItem model
+   */
+  readonly fields: WarehouseTransferItemFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for WarehouseTransferItem.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__WarehouseTransferItemClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    transfer<T extends WarehouseTransferDefaultArgs<ExtArgs> = {}>(args?: Subset<T, WarehouseTransferDefaultArgs<ExtArgs>>): Prisma__WarehouseTransferClient<$Result.GetResult<Prisma.$WarehouseTransferPayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the WarehouseTransferItem model
+   */ 
+  interface WarehouseTransferItemFieldRefs {
+    readonly id: FieldRef<"WarehouseTransferItem", 'BigInt'>
+    readonly transferId: FieldRef<"WarehouseTransferItem", 'String'>
+    readonly skuCode: FieldRef<"WarehouseTransferItem", 'String'>
+    readonly productName: FieldRef<"WarehouseTransferItem", 'String'>
+    readonly quantity: FieldRef<"WarehouseTransferItem", 'Int'>
+    readonly notes: FieldRef<"WarehouseTransferItem", 'String'>
+    readonly createdAt: FieldRef<"WarehouseTransferItem", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * WarehouseTransferItem findUnique
+   */
+  export type WarehouseTransferItemFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WarehouseTransferItem
+     */
+    select?: WarehouseTransferItemSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseTransferItemInclude<ExtArgs> | null
+    /**
+     * Filter, which WarehouseTransferItem to fetch.
+     */
+    where: WarehouseTransferItemWhereUniqueInput
+  }
+
+  /**
+   * WarehouseTransferItem findUniqueOrThrow
+   */
+  export type WarehouseTransferItemFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WarehouseTransferItem
+     */
+    select?: WarehouseTransferItemSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseTransferItemInclude<ExtArgs> | null
+    /**
+     * Filter, which WarehouseTransferItem to fetch.
+     */
+    where: WarehouseTransferItemWhereUniqueInput
+  }
+
+  /**
+   * WarehouseTransferItem findFirst
+   */
+  export type WarehouseTransferItemFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WarehouseTransferItem
+     */
+    select?: WarehouseTransferItemSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseTransferItemInclude<ExtArgs> | null
+    /**
+     * Filter, which WarehouseTransferItem to fetch.
+     */
+    where?: WarehouseTransferItemWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WarehouseTransferItems to fetch.
+     */
+    orderBy?: WarehouseTransferItemOrderByWithRelationInput | WarehouseTransferItemOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for WarehouseTransferItems.
+     */
+    cursor?: WarehouseTransferItemWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WarehouseTransferItems from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WarehouseTransferItems.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WarehouseTransferItems.
+     */
+    distinct?: WarehouseTransferItemScalarFieldEnum | WarehouseTransferItemScalarFieldEnum[]
+  }
+
+  /**
+   * WarehouseTransferItem findFirstOrThrow
+   */
+  export type WarehouseTransferItemFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WarehouseTransferItem
+     */
+    select?: WarehouseTransferItemSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseTransferItemInclude<ExtArgs> | null
+    /**
+     * Filter, which WarehouseTransferItem to fetch.
+     */
+    where?: WarehouseTransferItemWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WarehouseTransferItems to fetch.
+     */
+    orderBy?: WarehouseTransferItemOrderByWithRelationInput | WarehouseTransferItemOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for WarehouseTransferItems.
+     */
+    cursor?: WarehouseTransferItemWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WarehouseTransferItems from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WarehouseTransferItems.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WarehouseTransferItems.
+     */
+    distinct?: WarehouseTransferItemScalarFieldEnum | WarehouseTransferItemScalarFieldEnum[]
+  }
+
+  /**
+   * WarehouseTransferItem findMany
+   */
+  export type WarehouseTransferItemFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WarehouseTransferItem
+     */
+    select?: WarehouseTransferItemSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseTransferItemInclude<ExtArgs> | null
+    /**
+     * Filter, which WarehouseTransferItems to fetch.
+     */
+    where?: WarehouseTransferItemWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WarehouseTransferItems to fetch.
+     */
+    orderBy?: WarehouseTransferItemOrderByWithRelationInput | WarehouseTransferItemOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing WarehouseTransferItems.
+     */
+    cursor?: WarehouseTransferItemWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WarehouseTransferItems from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WarehouseTransferItems.
+     */
+    skip?: number
+    distinct?: WarehouseTransferItemScalarFieldEnum | WarehouseTransferItemScalarFieldEnum[]
+  }
+
+  /**
+   * WarehouseTransferItem create
+   */
+  export type WarehouseTransferItemCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WarehouseTransferItem
+     */
+    select?: WarehouseTransferItemSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseTransferItemInclude<ExtArgs> | null
+    /**
+     * The data needed to create a WarehouseTransferItem.
+     */
+    data: XOR<WarehouseTransferItemCreateInput, WarehouseTransferItemUncheckedCreateInput>
+  }
+
+  /**
+   * WarehouseTransferItem createMany
+   */
+  export type WarehouseTransferItemCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many WarehouseTransferItems.
+     */
+    data: WarehouseTransferItemCreateManyInput | WarehouseTransferItemCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * WarehouseTransferItem createManyAndReturn
+   */
+  export type WarehouseTransferItemCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WarehouseTransferItem
+     */
+    select?: WarehouseTransferItemSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * The data used to create many WarehouseTransferItems.
+     */
+    data: WarehouseTransferItemCreateManyInput | WarehouseTransferItemCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseTransferItemIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * WarehouseTransferItem update
+   */
+  export type WarehouseTransferItemUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WarehouseTransferItem
+     */
+    select?: WarehouseTransferItemSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseTransferItemInclude<ExtArgs> | null
+    /**
+     * The data needed to update a WarehouseTransferItem.
+     */
+    data: XOR<WarehouseTransferItemUpdateInput, WarehouseTransferItemUncheckedUpdateInput>
+    /**
+     * Choose, which WarehouseTransferItem to update.
+     */
+    where: WarehouseTransferItemWhereUniqueInput
+  }
+
+  /**
+   * WarehouseTransferItem updateMany
+   */
+  export type WarehouseTransferItemUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update WarehouseTransferItems.
+     */
+    data: XOR<WarehouseTransferItemUpdateManyMutationInput, WarehouseTransferItemUncheckedUpdateManyInput>
+    /**
+     * Filter which WarehouseTransferItems to update
+     */
+    where?: WarehouseTransferItemWhereInput
+  }
+
+  /**
+   * WarehouseTransferItem upsert
+   */
+  export type WarehouseTransferItemUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WarehouseTransferItem
+     */
+    select?: WarehouseTransferItemSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseTransferItemInclude<ExtArgs> | null
+    /**
+     * The filter to search for the WarehouseTransferItem to update in case it exists.
+     */
+    where: WarehouseTransferItemWhereUniqueInput
+    /**
+     * In case the WarehouseTransferItem found by the `where` argument doesn't exist, create a new WarehouseTransferItem with this data.
+     */
+    create: XOR<WarehouseTransferItemCreateInput, WarehouseTransferItemUncheckedCreateInput>
+    /**
+     * In case the WarehouseTransferItem was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<WarehouseTransferItemUpdateInput, WarehouseTransferItemUncheckedUpdateInput>
+  }
+
+  /**
+   * WarehouseTransferItem delete
+   */
+  export type WarehouseTransferItemDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WarehouseTransferItem
+     */
+    select?: WarehouseTransferItemSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseTransferItemInclude<ExtArgs> | null
+    /**
+     * Filter which WarehouseTransferItem to delete.
+     */
+    where: WarehouseTransferItemWhereUniqueInput
+  }
+
+  /**
+   * WarehouseTransferItem deleteMany
+   */
+  export type WarehouseTransferItemDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which WarehouseTransferItems to delete
+     */
+    where?: WarehouseTransferItemWhereInput
+  }
+
+  /**
+   * WarehouseTransferItem without action
+   */
+  export type WarehouseTransferItemDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WarehouseTransferItem
+     */
+    select?: WarehouseTransferItemSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WarehouseTransferItemInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -7573,6 +9956,8 @@ export namespace Prisma {
     totalQuantity: 'totalQuantity',
     availableQuantity: 'availableQuantity',
     reservedQuantity: 'reservedQuantity',
+    quarantineQuantity: 'quarantineQuantity',
+    damagedQuantity: 'damagedQuantity',
     unavailableQuantity: 'unavailableQuantity',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
@@ -7651,6 +10036,37 @@ export namespace Prisma {
   };
 
   export type SupportCaseScalarFieldEnum = (typeof SupportCaseScalarFieldEnum)[keyof typeof SupportCaseScalarFieldEnum]
+
+
+  export const WarehouseTransferScalarFieldEnum: {
+    id: 'id',
+    transferCode: 'transferCode',
+    fromWarehouseId: 'fromWarehouseId',
+    toWarehouseId: 'toWarehouseId',
+    status: 'status',
+    reason: 'reason',
+    notes: 'notes',
+    createdById: 'createdById',
+    dispatchedAt: 'dispatchedAt',
+    completedAt: 'completedAt',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type WarehouseTransferScalarFieldEnum = (typeof WarehouseTransferScalarFieldEnum)[keyof typeof WarehouseTransferScalarFieldEnum]
+
+
+  export const WarehouseTransferItemScalarFieldEnum: {
+    id: 'id',
+    transferId: 'transferId',
+    skuCode: 'skuCode',
+    productName: 'productName',
+    quantity: 'quantity',
+    notes: 'notes',
+    createdAt: 'createdAt'
+  };
+
+  export type WarehouseTransferItemScalarFieldEnum = (typeof WarehouseTransferItemScalarFieldEnum)[keyof typeof WarehouseTransferItemScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -7814,6 +10230,8 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"Warehouse"> | Date | string
     inventories?: SkuInventoryListRelationFilter
     shipments?: ShipmentListRelationFilter
+    outgoingTransfers?: WarehouseTransferListRelationFilter
+    incomingTransfers?: WarehouseTransferListRelationFilter
   }
 
   export type WarehouseOrderByWithRelationInput = {
@@ -7827,6 +10245,8 @@ export namespace Prisma {
     updatedAt?: SortOrder
     inventories?: SkuInventoryOrderByRelationAggregateInput
     shipments?: ShipmentOrderByRelationAggregateInput
+    outgoingTransfers?: WarehouseTransferOrderByRelationAggregateInput
+    incomingTransfers?: WarehouseTransferOrderByRelationAggregateInput
   }
 
   export type WarehouseWhereUniqueInput = Prisma.AtLeast<{
@@ -7843,6 +10263,8 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"Warehouse"> | Date | string
     inventories?: SkuInventoryListRelationFilter
     shipments?: ShipmentListRelationFilter
+    outgoingTransfers?: WarehouseTransferListRelationFilter
+    incomingTransfers?: WarehouseTransferListRelationFilter
   }, "id" | "code">
 
   export type WarehouseOrderByWithAggregationInput = {
@@ -7886,6 +10308,8 @@ export namespace Prisma {
     totalQuantity?: IntFilter<"SkuInventory"> | number
     availableQuantity?: IntFilter<"SkuInventory"> | number
     reservedQuantity?: IntFilter<"SkuInventory"> | number
+    quarantineQuantity?: IntFilter<"SkuInventory"> | number
+    damagedQuantity?: IntFilter<"SkuInventory"> | number
     unavailableQuantity?: IntFilter<"SkuInventory"> | number
     createdAt?: DateTimeFilter<"SkuInventory"> | Date | string
     updatedAt?: DateTimeFilter<"SkuInventory"> | Date | string
@@ -7901,6 +10325,8 @@ export namespace Prisma {
     totalQuantity?: SortOrder
     availableQuantity?: SortOrder
     reservedQuantity?: SortOrder
+    quarantineQuantity?: SortOrder
+    damagedQuantity?: SortOrder
     unavailableQuantity?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -7920,6 +10346,8 @@ export namespace Prisma {
     totalQuantity?: IntFilter<"SkuInventory"> | number
     availableQuantity?: IntFilter<"SkuInventory"> | number
     reservedQuantity?: IntFilter<"SkuInventory"> | number
+    quarantineQuantity?: IntFilter<"SkuInventory"> | number
+    damagedQuantity?: IntFilter<"SkuInventory"> | number
     unavailableQuantity?: IntFilter<"SkuInventory"> | number
     createdAt?: DateTimeFilter<"SkuInventory"> | Date | string
     updatedAt?: DateTimeFilter<"SkuInventory"> | Date | string
@@ -7935,6 +10363,8 @@ export namespace Prisma {
     totalQuantity?: SortOrder
     availableQuantity?: SortOrder
     reservedQuantity?: SortOrder
+    quarantineQuantity?: SortOrder
+    damagedQuantity?: SortOrder
     unavailableQuantity?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -7956,6 +10386,8 @@ export namespace Prisma {
     totalQuantity?: IntWithAggregatesFilter<"SkuInventory"> | number
     availableQuantity?: IntWithAggregatesFilter<"SkuInventory"> | number
     reservedQuantity?: IntWithAggregatesFilter<"SkuInventory"> | number
+    quarantineQuantity?: IntWithAggregatesFilter<"SkuInventory"> | number
+    damagedQuantity?: IntWithAggregatesFilter<"SkuInventory"> | number
     unavailableQuantity?: IntWithAggregatesFilter<"SkuInventory"> | number
     createdAt?: DateTimeWithAggregatesFilter<"SkuInventory"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"SkuInventory"> | Date | string
@@ -8321,6 +10753,171 @@ export namespace Prisma {
     updatedAt?: DateTimeWithAggregatesFilter<"SupportCase"> | Date | string
   }
 
+  export type WarehouseTransferWhereInput = {
+    AND?: WarehouseTransferWhereInput | WarehouseTransferWhereInput[]
+    OR?: WarehouseTransferWhereInput[]
+    NOT?: WarehouseTransferWhereInput | WarehouseTransferWhereInput[]
+    id?: StringFilter<"WarehouseTransfer"> | string
+    transferCode?: StringFilter<"WarehouseTransfer"> | string
+    fromWarehouseId?: BigIntFilter<"WarehouseTransfer"> | bigint | number
+    toWarehouseId?: BigIntFilter<"WarehouseTransfer"> | bigint | number
+    status?: StringFilter<"WarehouseTransfer"> | string
+    reason?: StringNullableFilter<"WarehouseTransfer"> | string | null
+    notes?: StringNullableFilter<"WarehouseTransfer"> | string | null
+    createdById?: StringNullableFilter<"WarehouseTransfer"> | string | null
+    dispatchedAt?: DateTimeNullableFilter<"WarehouseTransfer"> | Date | string | null
+    completedAt?: DateTimeNullableFilter<"WarehouseTransfer"> | Date | string | null
+    createdAt?: DateTimeFilter<"WarehouseTransfer"> | Date | string
+    updatedAt?: DateTimeFilter<"WarehouseTransfer"> | Date | string
+    fromWarehouse?: XOR<WarehouseRelationFilter, WarehouseWhereInput>
+    toWarehouse?: XOR<WarehouseRelationFilter, WarehouseWhereInput>
+    items?: WarehouseTransferItemListRelationFilter
+  }
+
+  export type WarehouseTransferOrderByWithRelationInput = {
+    id?: SortOrder
+    transferCode?: SortOrder
+    fromWarehouseId?: SortOrder
+    toWarehouseId?: SortOrder
+    status?: SortOrder
+    reason?: SortOrderInput | SortOrder
+    notes?: SortOrderInput | SortOrder
+    createdById?: SortOrderInput | SortOrder
+    dispatchedAt?: SortOrderInput | SortOrder
+    completedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    fromWarehouse?: WarehouseOrderByWithRelationInput
+    toWarehouse?: WarehouseOrderByWithRelationInput
+    items?: WarehouseTransferItemOrderByRelationAggregateInput
+  }
+
+  export type WarehouseTransferWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    transferCode?: string
+    AND?: WarehouseTransferWhereInput | WarehouseTransferWhereInput[]
+    OR?: WarehouseTransferWhereInput[]
+    NOT?: WarehouseTransferWhereInput | WarehouseTransferWhereInput[]
+    fromWarehouseId?: BigIntFilter<"WarehouseTransfer"> | bigint | number
+    toWarehouseId?: BigIntFilter<"WarehouseTransfer"> | bigint | number
+    status?: StringFilter<"WarehouseTransfer"> | string
+    reason?: StringNullableFilter<"WarehouseTransfer"> | string | null
+    notes?: StringNullableFilter<"WarehouseTransfer"> | string | null
+    createdById?: StringNullableFilter<"WarehouseTransfer"> | string | null
+    dispatchedAt?: DateTimeNullableFilter<"WarehouseTransfer"> | Date | string | null
+    completedAt?: DateTimeNullableFilter<"WarehouseTransfer"> | Date | string | null
+    createdAt?: DateTimeFilter<"WarehouseTransfer"> | Date | string
+    updatedAt?: DateTimeFilter<"WarehouseTransfer"> | Date | string
+    fromWarehouse?: XOR<WarehouseRelationFilter, WarehouseWhereInput>
+    toWarehouse?: XOR<WarehouseRelationFilter, WarehouseWhereInput>
+    items?: WarehouseTransferItemListRelationFilter
+  }, "id" | "transferCode">
+
+  export type WarehouseTransferOrderByWithAggregationInput = {
+    id?: SortOrder
+    transferCode?: SortOrder
+    fromWarehouseId?: SortOrder
+    toWarehouseId?: SortOrder
+    status?: SortOrder
+    reason?: SortOrderInput | SortOrder
+    notes?: SortOrderInput | SortOrder
+    createdById?: SortOrderInput | SortOrder
+    dispatchedAt?: SortOrderInput | SortOrder
+    completedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: WarehouseTransferCountOrderByAggregateInput
+    _avg?: WarehouseTransferAvgOrderByAggregateInput
+    _max?: WarehouseTransferMaxOrderByAggregateInput
+    _min?: WarehouseTransferMinOrderByAggregateInput
+    _sum?: WarehouseTransferSumOrderByAggregateInput
+  }
+
+  export type WarehouseTransferScalarWhereWithAggregatesInput = {
+    AND?: WarehouseTransferScalarWhereWithAggregatesInput | WarehouseTransferScalarWhereWithAggregatesInput[]
+    OR?: WarehouseTransferScalarWhereWithAggregatesInput[]
+    NOT?: WarehouseTransferScalarWhereWithAggregatesInput | WarehouseTransferScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"WarehouseTransfer"> | string
+    transferCode?: StringWithAggregatesFilter<"WarehouseTransfer"> | string
+    fromWarehouseId?: BigIntWithAggregatesFilter<"WarehouseTransfer"> | bigint | number
+    toWarehouseId?: BigIntWithAggregatesFilter<"WarehouseTransfer"> | bigint | number
+    status?: StringWithAggregatesFilter<"WarehouseTransfer"> | string
+    reason?: StringNullableWithAggregatesFilter<"WarehouseTransfer"> | string | null
+    notes?: StringNullableWithAggregatesFilter<"WarehouseTransfer"> | string | null
+    createdById?: StringNullableWithAggregatesFilter<"WarehouseTransfer"> | string | null
+    dispatchedAt?: DateTimeNullableWithAggregatesFilter<"WarehouseTransfer"> | Date | string | null
+    completedAt?: DateTimeNullableWithAggregatesFilter<"WarehouseTransfer"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"WarehouseTransfer"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"WarehouseTransfer"> | Date | string
+  }
+
+  export type WarehouseTransferItemWhereInput = {
+    AND?: WarehouseTransferItemWhereInput | WarehouseTransferItemWhereInput[]
+    OR?: WarehouseTransferItemWhereInput[]
+    NOT?: WarehouseTransferItemWhereInput | WarehouseTransferItemWhereInput[]
+    id?: BigIntFilter<"WarehouseTransferItem"> | bigint | number
+    transferId?: StringFilter<"WarehouseTransferItem"> | string
+    skuCode?: StringFilter<"WarehouseTransferItem"> | string
+    productName?: StringNullableFilter<"WarehouseTransferItem"> | string | null
+    quantity?: IntFilter<"WarehouseTransferItem"> | number
+    notes?: StringNullableFilter<"WarehouseTransferItem"> | string | null
+    createdAt?: DateTimeFilter<"WarehouseTransferItem"> | Date | string
+    transfer?: XOR<WarehouseTransferRelationFilter, WarehouseTransferWhereInput>
+  }
+
+  export type WarehouseTransferItemOrderByWithRelationInput = {
+    id?: SortOrder
+    transferId?: SortOrder
+    skuCode?: SortOrder
+    productName?: SortOrderInput | SortOrder
+    quantity?: SortOrder
+    notes?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    transfer?: WarehouseTransferOrderByWithRelationInput
+  }
+
+  export type WarehouseTransferItemWhereUniqueInput = Prisma.AtLeast<{
+    id?: bigint | number
+    AND?: WarehouseTransferItemWhereInput | WarehouseTransferItemWhereInput[]
+    OR?: WarehouseTransferItemWhereInput[]
+    NOT?: WarehouseTransferItemWhereInput | WarehouseTransferItemWhereInput[]
+    transferId?: StringFilter<"WarehouseTransferItem"> | string
+    skuCode?: StringFilter<"WarehouseTransferItem"> | string
+    productName?: StringNullableFilter<"WarehouseTransferItem"> | string | null
+    quantity?: IntFilter<"WarehouseTransferItem"> | number
+    notes?: StringNullableFilter<"WarehouseTransferItem"> | string | null
+    createdAt?: DateTimeFilter<"WarehouseTransferItem"> | Date | string
+    transfer?: XOR<WarehouseTransferRelationFilter, WarehouseTransferWhereInput>
+  }, "id">
+
+  export type WarehouseTransferItemOrderByWithAggregationInput = {
+    id?: SortOrder
+    transferId?: SortOrder
+    skuCode?: SortOrder
+    productName?: SortOrderInput | SortOrder
+    quantity?: SortOrder
+    notes?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: WarehouseTransferItemCountOrderByAggregateInput
+    _avg?: WarehouseTransferItemAvgOrderByAggregateInput
+    _max?: WarehouseTransferItemMaxOrderByAggregateInput
+    _min?: WarehouseTransferItemMinOrderByAggregateInput
+    _sum?: WarehouseTransferItemSumOrderByAggregateInput
+  }
+
+  export type WarehouseTransferItemScalarWhereWithAggregatesInput = {
+    AND?: WarehouseTransferItemScalarWhereWithAggregatesInput | WarehouseTransferItemScalarWhereWithAggregatesInput[]
+    OR?: WarehouseTransferItemScalarWhereWithAggregatesInput[]
+    NOT?: WarehouseTransferItemScalarWhereWithAggregatesInput | WarehouseTransferItemScalarWhereWithAggregatesInput[]
+    id?: BigIntWithAggregatesFilter<"WarehouseTransferItem"> | bigint | number
+    transferId?: StringWithAggregatesFilter<"WarehouseTransferItem"> | string
+    skuCode?: StringWithAggregatesFilter<"WarehouseTransferItem"> | string
+    productName?: StringNullableWithAggregatesFilter<"WarehouseTransferItem"> | string | null
+    quantity?: IntWithAggregatesFilter<"WarehouseTransferItem"> | number
+    notes?: StringNullableWithAggregatesFilter<"WarehouseTransferItem"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"WarehouseTransferItem"> | Date | string
+  }
+
   export type WarehouseCreateInput = {
     id?: bigint | number
     code: string
@@ -8332,6 +10929,8 @@ export namespace Prisma {
     updatedAt?: Date | string
     inventories?: SkuInventoryCreateNestedManyWithoutWarehouseInput
     shipments?: ShipmentCreateNestedManyWithoutWarehouseInput
+    outgoingTransfers?: WarehouseTransferCreateNestedManyWithoutFromWarehouseInput
+    incomingTransfers?: WarehouseTransferCreateNestedManyWithoutToWarehouseInput
   }
 
   export type WarehouseUncheckedCreateInput = {
@@ -8345,6 +10944,8 @@ export namespace Prisma {
     updatedAt?: Date | string
     inventories?: SkuInventoryUncheckedCreateNestedManyWithoutWarehouseInput
     shipments?: ShipmentUncheckedCreateNestedManyWithoutWarehouseInput
+    outgoingTransfers?: WarehouseTransferUncheckedCreateNestedManyWithoutFromWarehouseInput
+    incomingTransfers?: WarehouseTransferUncheckedCreateNestedManyWithoutToWarehouseInput
   }
 
   export type WarehouseUpdateInput = {
@@ -8358,6 +10959,8 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     inventories?: SkuInventoryUpdateManyWithoutWarehouseNestedInput
     shipments?: ShipmentUpdateManyWithoutWarehouseNestedInput
+    outgoingTransfers?: WarehouseTransferUpdateManyWithoutFromWarehouseNestedInput
+    incomingTransfers?: WarehouseTransferUpdateManyWithoutToWarehouseNestedInput
   }
 
   export type WarehouseUncheckedUpdateInput = {
@@ -8371,6 +10974,8 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     inventories?: SkuInventoryUncheckedUpdateManyWithoutWarehouseNestedInput
     shipments?: ShipmentUncheckedUpdateManyWithoutWarehouseNestedInput
+    outgoingTransfers?: WarehouseTransferUncheckedUpdateManyWithoutFromWarehouseNestedInput
+    incomingTransfers?: WarehouseTransferUncheckedUpdateManyWithoutToWarehouseNestedInput
   }
 
   export type WarehouseCreateManyInput = {
@@ -8413,6 +11018,8 @@ export namespace Prisma {
     totalQuantity?: number
     availableQuantity?: number
     reservedQuantity?: number
+    quarantineQuantity?: number
+    damagedQuantity?: number
     unavailableQuantity?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -8428,6 +11035,8 @@ export namespace Prisma {
     totalQuantity?: number
     availableQuantity?: number
     reservedQuantity?: number
+    quarantineQuantity?: number
+    damagedQuantity?: number
     unavailableQuantity?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -8441,6 +11050,8 @@ export namespace Prisma {
     totalQuantity?: IntFieldUpdateOperationsInput | number
     availableQuantity?: IntFieldUpdateOperationsInput | number
     reservedQuantity?: IntFieldUpdateOperationsInput | number
+    quarantineQuantity?: IntFieldUpdateOperationsInput | number
+    damagedQuantity?: IntFieldUpdateOperationsInput | number
     unavailableQuantity?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -8456,6 +11067,8 @@ export namespace Prisma {
     totalQuantity?: IntFieldUpdateOperationsInput | number
     availableQuantity?: IntFieldUpdateOperationsInput | number
     reservedQuantity?: IntFieldUpdateOperationsInput | number
+    quarantineQuantity?: IntFieldUpdateOperationsInput | number
+    damagedQuantity?: IntFieldUpdateOperationsInput | number
     unavailableQuantity?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -8470,6 +11083,8 @@ export namespace Prisma {
     totalQuantity?: number
     availableQuantity?: number
     reservedQuantity?: number
+    quarantineQuantity?: number
+    damagedQuantity?: number
     unavailableQuantity?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -8482,6 +11097,8 @@ export namespace Prisma {
     totalQuantity?: IntFieldUpdateOperationsInput | number
     availableQuantity?: IntFieldUpdateOperationsInput | number
     reservedQuantity?: IntFieldUpdateOperationsInput | number
+    quarantineQuantity?: IntFieldUpdateOperationsInput | number
+    damagedQuantity?: IntFieldUpdateOperationsInput | number
     unavailableQuantity?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -8495,6 +11112,8 @@ export namespace Prisma {
     totalQuantity?: IntFieldUpdateOperationsInput | number
     availableQuantity?: IntFieldUpdateOperationsInput | number
     reservedQuantity?: IntFieldUpdateOperationsInput | number
+    quarantineQuantity?: IntFieldUpdateOperationsInput | number
+    damagedQuantity?: IntFieldUpdateOperationsInput | number
     unavailableQuantity?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -8918,6 +11537,182 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type WarehouseTransferCreateInput = {
+    id: string
+    transferCode: string
+    status?: string
+    reason?: string | null
+    notes?: string | null
+    createdById?: string | null
+    dispatchedAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    fromWarehouse: WarehouseCreateNestedOneWithoutOutgoingTransfersInput
+    toWarehouse: WarehouseCreateNestedOneWithoutIncomingTransfersInput
+    items?: WarehouseTransferItemCreateNestedManyWithoutTransferInput
+  }
+
+  export type WarehouseTransferUncheckedCreateInput = {
+    id: string
+    transferCode: string
+    fromWarehouseId: bigint | number
+    toWarehouseId: bigint | number
+    status?: string
+    reason?: string | null
+    notes?: string | null
+    createdById?: string | null
+    dispatchedAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    items?: WarehouseTransferItemUncheckedCreateNestedManyWithoutTransferInput
+  }
+
+  export type WarehouseTransferUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    transferCode?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    fromWarehouse?: WarehouseUpdateOneRequiredWithoutOutgoingTransfersNestedInput
+    toWarehouse?: WarehouseUpdateOneRequiredWithoutIncomingTransfersNestedInput
+    items?: WarehouseTransferItemUpdateManyWithoutTransferNestedInput
+  }
+
+  export type WarehouseTransferUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    transferCode?: StringFieldUpdateOperationsInput | string
+    fromWarehouseId?: BigIntFieldUpdateOperationsInput | bigint | number
+    toWarehouseId?: BigIntFieldUpdateOperationsInput | bigint | number
+    status?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    items?: WarehouseTransferItemUncheckedUpdateManyWithoutTransferNestedInput
+  }
+
+  export type WarehouseTransferCreateManyInput = {
+    id: string
+    transferCode: string
+    fromWarehouseId: bigint | number
+    toWarehouseId: bigint | number
+    status?: string
+    reason?: string | null
+    notes?: string | null
+    createdById?: string | null
+    dispatchedAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type WarehouseTransferUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    transferCode?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WarehouseTransferUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    transferCode?: StringFieldUpdateOperationsInput | string
+    fromWarehouseId?: BigIntFieldUpdateOperationsInput | bigint | number
+    toWarehouseId?: BigIntFieldUpdateOperationsInput | bigint | number
+    status?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WarehouseTransferItemCreateInput = {
+    id?: bigint | number
+    skuCode: string
+    productName?: string | null
+    quantity: number
+    notes?: string | null
+    createdAt?: Date | string
+    transfer: WarehouseTransferCreateNestedOneWithoutItemsInput
+  }
+
+  export type WarehouseTransferItemUncheckedCreateInput = {
+    id?: bigint | number
+    transferId: string
+    skuCode: string
+    productName?: string | null
+    quantity: number
+    notes?: string | null
+    createdAt?: Date | string
+  }
+
+  export type WarehouseTransferItemUpdateInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    skuCode?: StringFieldUpdateOperationsInput | string
+    productName?: NullableStringFieldUpdateOperationsInput | string | null
+    quantity?: IntFieldUpdateOperationsInput | number
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    transfer?: WarehouseTransferUpdateOneRequiredWithoutItemsNestedInput
+  }
+
+  export type WarehouseTransferItemUncheckedUpdateInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    transferId?: StringFieldUpdateOperationsInput | string
+    skuCode?: StringFieldUpdateOperationsInput | string
+    productName?: NullableStringFieldUpdateOperationsInput | string | null
+    quantity?: IntFieldUpdateOperationsInput | number
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WarehouseTransferItemCreateManyInput = {
+    id?: bigint | number
+    transferId: string
+    skuCode: string
+    productName?: string | null
+    quantity: number
+    notes?: string | null
+    createdAt?: Date | string
+  }
+
+  export type WarehouseTransferItemUpdateManyMutationInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    skuCode?: StringFieldUpdateOperationsInput | string
+    productName?: NullableStringFieldUpdateOperationsInput | string | null
+    quantity?: IntFieldUpdateOperationsInput | number
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WarehouseTransferItemUncheckedUpdateManyInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    transferId?: StringFieldUpdateOperationsInput | string
+    skuCode?: StringFieldUpdateOperationsInput | string
+    productName?: NullableStringFieldUpdateOperationsInput | string | null
+    quantity?: IntFieldUpdateOperationsInput | number
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type BigIntFilter<$PrismaModel = never> = {
     equals?: bigint | number | BigIntFieldRefInput<$PrismaModel>
     in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
@@ -8972,11 +11767,21 @@ export namespace Prisma {
     none?: ShipmentWhereInput
   }
 
+  export type WarehouseTransferListRelationFilter = {
+    every?: WarehouseTransferWhereInput
+    some?: WarehouseTransferWhereInput
+    none?: WarehouseTransferWhereInput
+  }
+
   export type SkuInventoryOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
   export type ShipmentOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type WarehouseTransferOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -9116,6 +11921,8 @@ export namespace Prisma {
     totalQuantity?: SortOrder
     availableQuantity?: SortOrder
     reservedQuantity?: SortOrder
+    quarantineQuantity?: SortOrder
+    damagedQuantity?: SortOrder
     unavailableQuantity?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -9128,6 +11935,8 @@ export namespace Prisma {
     totalQuantity?: SortOrder
     availableQuantity?: SortOrder
     reservedQuantity?: SortOrder
+    quarantineQuantity?: SortOrder
+    damagedQuantity?: SortOrder
     unavailableQuantity?: SortOrder
   }
 
@@ -9139,6 +11948,8 @@ export namespace Prisma {
     totalQuantity?: SortOrder
     availableQuantity?: SortOrder
     reservedQuantity?: SortOrder
+    quarantineQuantity?: SortOrder
+    damagedQuantity?: SortOrder
     unavailableQuantity?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -9152,6 +11963,8 @@ export namespace Prisma {
     totalQuantity?: SortOrder
     availableQuantity?: SortOrder
     reservedQuantity?: SortOrder
+    quarantineQuantity?: SortOrder
+    damagedQuantity?: SortOrder
     unavailableQuantity?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -9164,6 +11977,8 @@ export namespace Prisma {
     totalQuantity?: SortOrder
     availableQuantity?: SortOrder
     reservedQuantity?: SortOrder
+    quarantineQuantity?: SortOrder
+    damagedQuantity?: SortOrder
     unavailableQuantity?: SortOrder
   }
 
@@ -9561,6 +12376,116 @@ export namespace Prisma {
     _max?: NestedJsonNullableFilter<$PrismaModel>
   }
 
+  export type WarehouseTransferItemListRelationFilter = {
+    every?: WarehouseTransferItemWhereInput
+    some?: WarehouseTransferItemWhereInput
+    none?: WarehouseTransferItemWhereInput
+  }
+
+  export type WarehouseTransferItemOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type WarehouseTransferCountOrderByAggregateInput = {
+    id?: SortOrder
+    transferCode?: SortOrder
+    fromWarehouseId?: SortOrder
+    toWarehouseId?: SortOrder
+    status?: SortOrder
+    reason?: SortOrder
+    notes?: SortOrder
+    createdById?: SortOrder
+    dispatchedAt?: SortOrder
+    completedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type WarehouseTransferAvgOrderByAggregateInput = {
+    fromWarehouseId?: SortOrder
+    toWarehouseId?: SortOrder
+  }
+
+  export type WarehouseTransferMaxOrderByAggregateInput = {
+    id?: SortOrder
+    transferCode?: SortOrder
+    fromWarehouseId?: SortOrder
+    toWarehouseId?: SortOrder
+    status?: SortOrder
+    reason?: SortOrder
+    notes?: SortOrder
+    createdById?: SortOrder
+    dispatchedAt?: SortOrder
+    completedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type WarehouseTransferMinOrderByAggregateInput = {
+    id?: SortOrder
+    transferCode?: SortOrder
+    fromWarehouseId?: SortOrder
+    toWarehouseId?: SortOrder
+    status?: SortOrder
+    reason?: SortOrder
+    notes?: SortOrder
+    createdById?: SortOrder
+    dispatchedAt?: SortOrder
+    completedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type WarehouseTransferSumOrderByAggregateInput = {
+    fromWarehouseId?: SortOrder
+    toWarehouseId?: SortOrder
+  }
+
+  export type WarehouseTransferRelationFilter = {
+    is?: WarehouseTransferWhereInput
+    isNot?: WarehouseTransferWhereInput
+  }
+
+  export type WarehouseTransferItemCountOrderByAggregateInput = {
+    id?: SortOrder
+    transferId?: SortOrder
+    skuCode?: SortOrder
+    productName?: SortOrder
+    quantity?: SortOrder
+    notes?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type WarehouseTransferItemAvgOrderByAggregateInput = {
+    id?: SortOrder
+    quantity?: SortOrder
+  }
+
+  export type WarehouseTransferItemMaxOrderByAggregateInput = {
+    id?: SortOrder
+    transferId?: SortOrder
+    skuCode?: SortOrder
+    productName?: SortOrder
+    quantity?: SortOrder
+    notes?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type WarehouseTransferItemMinOrderByAggregateInput = {
+    id?: SortOrder
+    transferId?: SortOrder
+    skuCode?: SortOrder
+    productName?: SortOrder
+    quantity?: SortOrder
+    notes?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type WarehouseTransferItemSumOrderByAggregateInput = {
+    id?: SortOrder
+    quantity?: SortOrder
+  }
+
   export type SkuInventoryCreateNestedManyWithoutWarehouseInput = {
     create?: XOR<SkuInventoryCreateWithoutWarehouseInput, SkuInventoryUncheckedCreateWithoutWarehouseInput> | SkuInventoryCreateWithoutWarehouseInput[] | SkuInventoryUncheckedCreateWithoutWarehouseInput[]
     connectOrCreate?: SkuInventoryCreateOrConnectWithoutWarehouseInput | SkuInventoryCreateOrConnectWithoutWarehouseInput[]
@@ -9575,6 +12500,20 @@ export namespace Prisma {
     connect?: ShipmentWhereUniqueInput | ShipmentWhereUniqueInput[]
   }
 
+  export type WarehouseTransferCreateNestedManyWithoutFromWarehouseInput = {
+    create?: XOR<WarehouseTransferCreateWithoutFromWarehouseInput, WarehouseTransferUncheckedCreateWithoutFromWarehouseInput> | WarehouseTransferCreateWithoutFromWarehouseInput[] | WarehouseTransferUncheckedCreateWithoutFromWarehouseInput[]
+    connectOrCreate?: WarehouseTransferCreateOrConnectWithoutFromWarehouseInput | WarehouseTransferCreateOrConnectWithoutFromWarehouseInput[]
+    createMany?: WarehouseTransferCreateManyFromWarehouseInputEnvelope
+    connect?: WarehouseTransferWhereUniqueInput | WarehouseTransferWhereUniqueInput[]
+  }
+
+  export type WarehouseTransferCreateNestedManyWithoutToWarehouseInput = {
+    create?: XOR<WarehouseTransferCreateWithoutToWarehouseInput, WarehouseTransferUncheckedCreateWithoutToWarehouseInput> | WarehouseTransferCreateWithoutToWarehouseInput[] | WarehouseTransferUncheckedCreateWithoutToWarehouseInput[]
+    connectOrCreate?: WarehouseTransferCreateOrConnectWithoutToWarehouseInput | WarehouseTransferCreateOrConnectWithoutToWarehouseInput[]
+    createMany?: WarehouseTransferCreateManyToWarehouseInputEnvelope
+    connect?: WarehouseTransferWhereUniqueInput | WarehouseTransferWhereUniqueInput[]
+  }
+
   export type SkuInventoryUncheckedCreateNestedManyWithoutWarehouseInput = {
     create?: XOR<SkuInventoryCreateWithoutWarehouseInput, SkuInventoryUncheckedCreateWithoutWarehouseInput> | SkuInventoryCreateWithoutWarehouseInput[] | SkuInventoryUncheckedCreateWithoutWarehouseInput[]
     connectOrCreate?: SkuInventoryCreateOrConnectWithoutWarehouseInput | SkuInventoryCreateOrConnectWithoutWarehouseInput[]
@@ -9587,6 +12526,20 @@ export namespace Prisma {
     connectOrCreate?: ShipmentCreateOrConnectWithoutWarehouseInput | ShipmentCreateOrConnectWithoutWarehouseInput[]
     createMany?: ShipmentCreateManyWarehouseInputEnvelope
     connect?: ShipmentWhereUniqueInput | ShipmentWhereUniqueInput[]
+  }
+
+  export type WarehouseTransferUncheckedCreateNestedManyWithoutFromWarehouseInput = {
+    create?: XOR<WarehouseTransferCreateWithoutFromWarehouseInput, WarehouseTransferUncheckedCreateWithoutFromWarehouseInput> | WarehouseTransferCreateWithoutFromWarehouseInput[] | WarehouseTransferUncheckedCreateWithoutFromWarehouseInput[]
+    connectOrCreate?: WarehouseTransferCreateOrConnectWithoutFromWarehouseInput | WarehouseTransferCreateOrConnectWithoutFromWarehouseInput[]
+    createMany?: WarehouseTransferCreateManyFromWarehouseInputEnvelope
+    connect?: WarehouseTransferWhereUniqueInput | WarehouseTransferWhereUniqueInput[]
+  }
+
+  export type WarehouseTransferUncheckedCreateNestedManyWithoutToWarehouseInput = {
+    create?: XOR<WarehouseTransferCreateWithoutToWarehouseInput, WarehouseTransferUncheckedCreateWithoutToWarehouseInput> | WarehouseTransferCreateWithoutToWarehouseInput[] | WarehouseTransferUncheckedCreateWithoutToWarehouseInput[]
+    connectOrCreate?: WarehouseTransferCreateOrConnectWithoutToWarehouseInput | WarehouseTransferCreateOrConnectWithoutToWarehouseInput[]
+    createMany?: WarehouseTransferCreateManyToWarehouseInputEnvelope
+    connect?: WarehouseTransferWhereUniqueInput | WarehouseTransferWhereUniqueInput[]
   }
 
   export type BigIntFieldUpdateOperationsInput = {
@@ -9637,6 +12590,34 @@ export namespace Prisma {
     deleteMany?: ShipmentScalarWhereInput | ShipmentScalarWhereInput[]
   }
 
+  export type WarehouseTransferUpdateManyWithoutFromWarehouseNestedInput = {
+    create?: XOR<WarehouseTransferCreateWithoutFromWarehouseInput, WarehouseTransferUncheckedCreateWithoutFromWarehouseInput> | WarehouseTransferCreateWithoutFromWarehouseInput[] | WarehouseTransferUncheckedCreateWithoutFromWarehouseInput[]
+    connectOrCreate?: WarehouseTransferCreateOrConnectWithoutFromWarehouseInput | WarehouseTransferCreateOrConnectWithoutFromWarehouseInput[]
+    upsert?: WarehouseTransferUpsertWithWhereUniqueWithoutFromWarehouseInput | WarehouseTransferUpsertWithWhereUniqueWithoutFromWarehouseInput[]
+    createMany?: WarehouseTransferCreateManyFromWarehouseInputEnvelope
+    set?: WarehouseTransferWhereUniqueInput | WarehouseTransferWhereUniqueInput[]
+    disconnect?: WarehouseTransferWhereUniqueInput | WarehouseTransferWhereUniqueInput[]
+    delete?: WarehouseTransferWhereUniqueInput | WarehouseTransferWhereUniqueInput[]
+    connect?: WarehouseTransferWhereUniqueInput | WarehouseTransferWhereUniqueInput[]
+    update?: WarehouseTransferUpdateWithWhereUniqueWithoutFromWarehouseInput | WarehouseTransferUpdateWithWhereUniqueWithoutFromWarehouseInput[]
+    updateMany?: WarehouseTransferUpdateManyWithWhereWithoutFromWarehouseInput | WarehouseTransferUpdateManyWithWhereWithoutFromWarehouseInput[]
+    deleteMany?: WarehouseTransferScalarWhereInput | WarehouseTransferScalarWhereInput[]
+  }
+
+  export type WarehouseTransferUpdateManyWithoutToWarehouseNestedInput = {
+    create?: XOR<WarehouseTransferCreateWithoutToWarehouseInput, WarehouseTransferUncheckedCreateWithoutToWarehouseInput> | WarehouseTransferCreateWithoutToWarehouseInput[] | WarehouseTransferUncheckedCreateWithoutToWarehouseInput[]
+    connectOrCreate?: WarehouseTransferCreateOrConnectWithoutToWarehouseInput | WarehouseTransferCreateOrConnectWithoutToWarehouseInput[]
+    upsert?: WarehouseTransferUpsertWithWhereUniqueWithoutToWarehouseInput | WarehouseTransferUpsertWithWhereUniqueWithoutToWarehouseInput[]
+    createMany?: WarehouseTransferCreateManyToWarehouseInputEnvelope
+    set?: WarehouseTransferWhereUniqueInput | WarehouseTransferWhereUniqueInput[]
+    disconnect?: WarehouseTransferWhereUniqueInput | WarehouseTransferWhereUniqueInput[]
+    delete?: WarehouseTransferWhereUniqueInput | WarehouseTransferWhereUniqueInput[]
+    connect?: WarehouseTransferWhereUniqueInput | WarehouseTransferWhereUniqueInput[]
+    update?: WarehouseTransferUpdateWithWhereUniqueWithoutToWarehouseInput | WarehouseTransferUpdateWithWhereUniqueWithoutToWarehouseInput[]
+    updateMany?: WarehouseTransferUpdateManyWithWhereWithoutToWarehouseInput | WarehouseTransferUpdateManyWithWhereWithoutToWarehouseInput[]
+    deleteMany?: WarehouseTransferScalarWhereInput | WarehouseTransferScalarWhereInput[]
+  }
+
   export type SkuInventoryUncheckedUpdateManyWithoutWarehouseNestedInput = {
     create?: XOR<SkuInventoryCreateWithoutWarehouseInput, SkuInventoryUncheckedCreateWithoutWarehouseInput> | SkuInventoryCreateWithoutWarehouseInput[] | SkuInventoryUncheckedCreateWithoutWarehouseInput[]
     connectOrCreate?: SkuInventoryCreateOrConnectWithoutWarehouseInput | SkuInventoryCreateOrConnectWithoutWarehouseInput[]
@@ -9663,6 +12644,34 @@ export namespace Prisma {
     update?: ShipmentUpdateWithWhereUniqueWithoutWarehouseInput | ShipmentUpdateWithWhereUniqueWithoutWarehouseInput[]
     updateMany?: ShipmentUpdateManyWithWhereWithoutWarehouseInput | ShipmentUpdateManyWithWhereWithoutWarehouseInput[]
     deleteMany?: ShipmentScalarWhereInput | ShipmentScalarWhereInput[]
+  }
+
+  export type WarehouseTransferUncheckedUpdateManyWithoutFromWarehouseNestedInput = {
+    create?: XOR<WarehouseTransferCreateWithoutFromWarehouseInput, WarehouseTransferUncheckedCreateWithoutFromWarehouseInput> | WarehouseTransferCreateWithoutFromWarehouseInput[] | WarehouseTransferUncheckedCreateWithoutFromWarehouseInput[]
+    connectOrCreate?: WarehouseTransferCreateOrConnectWithoutFromWarehouseInput | WarehouseTransferCreateOrConnectWithoutFromWarehouseInput[]
+    upsert?: WarehouseTransferUpsertWithWhereUniqueWithoutFromWarehouseInput | WarehouseTransferUpsertWithWhereUniqueWithoutFromWarehouseInput[]
+    createMany?: WarehouseTransferCreateManyFromWarehouseInputEnvelope
+    set?: WarehouseTransferWhereUniqueInput | WarehouseTransferWhereUniqueInput[]
+    disconnect?: WarehouseTransferWhereUniqueInput | WarehouseTransferWhereUniqueInput[]
+    delete?: WarehouseTransferWhereUniqueInput | WarehouseTransferWhereUniqueInput[]
+    connect?: WarehouseTransferWhereUniqueInput | WarehouseTransferWhereUniqueInput[]
+    update?: WarehouseTransferUpdateWithWhereUniqueWithoutFromWarehouseInput | WarehouseTransferUpdateWithWhereUniqueWithoutFromWarehouseInput[]
+    updateMany?: WarehouseTransferUpdateManyWithWhereWithoutFromWarehouseInput | WarehouseTransferUpdateManyWithWhereWithoutFromWarehouseInput[]
+    deleteMany?: WarehouseTransferScalarWhereInput | WarehouseTransferScalarWhereInput[]
+  }
+
+  export type WarehouseTransferUncheckedUpdateManyWithoutToWarehouseNestedInput = {
+    create?: XOR<WarehouseTransferCreateWithoutToWarehouseInput, WarehouseTransferUncheckedCreateWithoutToWarehouseInput> | WarehouseTransferCreateWithoutToWarehouseInput[] | WarehouseTransferUncheckedCreateWithoutToWarehouseInput[]
+    connectOrCreate?: WarehouseTransferCreateOrConnectWithoutToWarehouseInput | WarehouseTransferCreateOrConnectWithoutToWarehouseInput[]
+    upsert?: WarehouseTransferUpsertWithWhereUniqueWithoutToWarehouseInput | WarehouseTransferUpsertWithWhereUniqueWithoutToWarehouseInput[]
+    createMany?: WarehouseTransferCreateManyToWarehouseInputEnvelope
+    set?: WarehouseTransferWhereUniqueInput | WarehouseTransferWhereUniqueInput[]
+    disconnect?: WarehouseTransferWhereUniqueInput | WarehouseTransferWhereUniqueInput[]
+    delete?: WarehouseTransferWhereUniqueInput | WarehouseTransferWhereUniqueInput[]
+    connect?: WarehouseTransferWhereUniqueInput | WarehouseTransferWhereUniqueInput[]
+    update?: WarehouseTransferUpdateWithWhereUniqueWithoutToWarehouseInput | WarehouseTransferUpdateWithWhereUniqueWithoutToWarehouseInput[]
+    updateMany?: WarehouseTransferUpdateManyWithWhereWithoutToWarehouseInput | WarehouseTransferUpdateManyWithWhereWithoutToWarehouseInput[]
+    deleteMany?: WarehouseTransferScalarWhereInput | WarehouseTransferScalarWhereInput[]
   }
 
   export type WarehouseCreateNestedOneWithoutInventoriesInput = {
@@ -9781,6 +12790,90 @@ export namespace Prisma {
     decrement?: bigint | number
     multiply?: bigint | number
     divide?: bigint | number
+  }
+
+  export type WarehouseCreateNestedOneWithoutOutgoingTransfersInput = {
+    create?: XOR<WarehouseCreateWithoutOutgoingTransfersInput, WarehouseUncheckedCreateWithoutOutgoingTransfersInput>
+    connectOrCreate?: WarehouseCreateOrConnectWithoutOutgoingTransfersInput
+    connect?: WarehouseWhereUniqueInput
+  }
+
+  export type WarehouseCreateNestedOneWithoutIncomingTransfersInput = {
+    create?: XOR<WarehouseCreateWithoutIncomingTransfersInput, WarehouseUncheckedCreateWithoutIncomingTransfersInput>
+    connectOrCreate?: WarehouseCreateOrConnectWithoutIncomingTransfersInput
+    connect?: WarehouseWhereUniqueInput
+  }
+
+  export type WarehouseTransferItemCreateNestedManyWithoutTransferInput = {
+    create?: XOR<WarehouseTransferItemCreateWithoutTransferInput, WarehouseTransferItemUncheckedCreateWithoutTransferInput> | WarehouseTransferItemCreateWithoutTransferInput[] | WarehouseTransferItemUncheckedCreateWithoutTransferInput[]
+    connectOrCreate?: WarehouseTransferItemCreateOrConnectWithoutTransferInput | WarehouseTransferItemCreateOrConnectWithoutTransferInput[]
+    createMany?: WarehouseTransferItemCreateManyTransferInputEnvelope
+    connect?: WarehouseTransferItemWhereUniqueInput | WarehouseTransferItemWhereUniqueInput[]
+  }
+
+  export type WarehouseTransferItemUncheckedCreateNestedManyWithoutTransferInput = {
+    create?: XOR<WarehouseTransferItemCreateWithoutTransferInput, WarehouseTransferItemUncheckedCreateWithoutTransferInput> | WarehouseTransferItemCreateWithoutTransferInput[] | WarehouseTransferItemUncheckedCreateWithoutTransferInput[]
+    connectOrCreate?: WarehouseTransferItemCreateOrConnectWithoutTransferInput | WarehouseTransferItemCreateOrConnectWithoutTransferInput[]
+    createMany?: WarehouseTransferItemCreateManyTransferInputEnvelope
+    connect?: WarehouseTransferItemWhereUniqueInput | WarehouseTransferItemWhereUniqueInput[]
+  }
+
+  export type WarehouseUpdateOneRequiredWithoutOutgoingTransfersNestedInput = {
+    create?: XOR<WarehouseCreateWithoutOutgoingTransfersInput, WarehouseUncheckedCreateWithoutOutgoingTransfersInput>
+    connectOrCreate?: WarehouseCreateOrConnectWithoutOutgoingTransfersInput
+    upsert?: WarehouseUpsertWithoutOutgoingTransfersInput
+    connect?: WarehouseWhereUniqueInput
+    update?: XOR<XOR<WarehouseUpdateToOneWithWhereWithoutOutgoingTransfersInput, WarehouseUpdateWithoutOutgoingTransfersInput>, WarehouseUncheckedUpdateWithoutOutgoingTransfersInput>
+  }
+
+  export type WarehouseUpdateOneRequiredWithoutIncomingTransfersNestedInput = {
+    create?: XOR<WarehouseCreateWithoutIncomingTransfersInput, WarehouseUncheckedCreateWithoutIncomingTransfersInput>
+    connectOrCreate?: WarehouseCreateOrConnectWithoutIncomingTransfersInput
+    upsert?: WarehouseUpsertWithoutIncomingTransfersInput
+    connect?: WarehouseWhereUniqueInput
+    update?: XOR<XOR<WarehouseUpdateToOneWithWhereWithoutIncomingTransfersInput, WarehouseUpdateWithoutIncomingTransfersInput>, WarehouseUncheckedUpdateWithoutIncomingTransfersInput>
+  }
+
+  export type WarehouseTransferItemUpdateManyWithoutTransferNestedInput = {
+    create?: XOR<WarehouseTransferItemCreateWithoutTransferInput, WarehouseTransferItemUncheckedCreateWithoutTransferInput> | WarehouseTransferItemCreateWithoutTransferInput[] | WarehouseTransferItemUncheckedCreateWithoutTransferInput[]
+    connectOrCreate?: WarehouseTransferItemCreateOrConnectWithoutTransferInput | WarehouseTransferItemCreateOrConnectWithoutTransferInput[]
+    upsert?: WarehouseTransferItemUpsertWithWhereUniqueWithoutTransferInput | WarehouseTransferItemUpsertWithWhereUniqueWithoutTransferInput[]
+    createMany?: WarehouseTransferItemCreateManyTransferInputEnvelope
+    set?: WarehouseTransferItemWhereUniqueInput | WarehouseTransferItemWhereUniqueInput[]
+    disconnect?: WarehouseTransferItemWhereUniqueInput | WarehouseTransferItemWhereUniqueInput[]
+    delete?: WarehouseTransferItemWhereUniqueInput | WarehouseTransferItemWhereUniqueInput[]
+    connect?: WarehouseTransferItemWhereUniqueInput | WarehouseTransferItemWhereUniqueInput[]
+    update?: WarehouseTransferItemUpdateWithWhereUniqueWithoutTransferInput | WarehouseTransferItemUpdateWithWhereUniqueWithoutTransferInput[]
+    updateMany?: WarehouseTransferItemUpdateManyWithWhereWithoutTransferInput | WarehouseTransferItemUpdateManyWithWhereWithoutTransferInput[]
+    deleteMany?: WarehouseTransferItemScalarWhereInput | WarehouseTransferItemScalarWhereInput[]
+  }
+
+  export type WarehouseTransferItemUncheckedUpdateManyWithoutTransferNestedInput = {
+    create?: XOR<WarehouseTransferItemCreateWithoutTransferInput, WarehouseTransferItemUncheckedCreateWithoutTransferInput> | WarehouseTransferItemCreateWithoutTransferInput[] | WarehouseTransferItemUncheckedCreateWithoutTransferInput[]
+    connectOrCreate?: WarehouseTransferItemCreateOrConnectWithoutTransferInput | WarehouseTransferItemCreateOrConnectWithoutTransferInput[]
+    upsert?: WarehouseTransferItemUpsertWithWhereUniqueWithoutTransferInput | WarehouseTransferItemUpsertWithWhereUniqueWithoutTransferInput[]
+    createMany?: WarehouseTransferItemCreateManyTransferInputEnvelope
+    set?: WarehouseTransferItemWhereUniqueInput | WarehouseTransferItemWhereUniqueInput[]
+    disconnect?: WarehouseTransferItemWhereUniqueInput | WarehouseTransferItemWhereUniqueInput[]
+    delete?: WarehouseTransferItemWhereUniqueInput | WarehouseTransferItemWhereUniqueInput[]
+    connect?: WarehouseTransferItemWhereUniqueInput | WarehouseTransferItemWhereUniqueInput[]
+    update?: WarehouseTransferItemUpdateWithWhereUniqueWithoutTransferInput | WarehouseTransferItemUpdateWithWhereUniqueWithoutTransferInput[]
+    updateMany?: WarehouseTransferItemUpdateManyWithWhereWithoutTransferInput | WarehouseTransferItemUpdateManyWithWhereWithoutTransferInput[]
+    deleteMany?: WarehouseTransferItemScalarWhereInput | WarehouseTransferItemScalarWhereInput[]
+  }
+
+  export type WarehouseTransferCreateNestedOneWithoutItemsInput = {
+    create?: XOR<WarehouseTransferCreateWithoutItemsInput, WarehouseTransferUncheckedCreateWithoutItemsInput>
+    connectOrCreate?: WarehouseTransferCreateOrConnectWithoutItemsInput
+    connect?: WarehouseTransferWhereUniqueInput
+  }
+
+  export type WarehouseTransferUpdateOneRequiredWithoutItemsNestedInput = {
+    create?: XOR<WarehouseTransferCreateWithoutItemsInput, WarehouseTransferUncheckedCreateWithoutItemsInput>
+    connectOrCreate?: WarehouseTransferCreateOrConnectWithoutItemsInput
+    upsert?: WarehouseTransferUpsertWithoutItemsInput
+    connect?: WarehouseTransferWhereUniqueInput
+    update?: XOR<XOR<WarehouseTransferUpdateToOneWithWhereWithoutItemsInput, WarehouseTransferUpdateWithoutItemsInput>, WarehouseTransferUncheckedUpdateWithoutItemsInput>
   }
 
   export type NestedBigIntFilter<$PrismaModel = never> = {
@@ -10078,6 +13171,8 @@ export namespace Prisma {
     totalQuantity?: number
     availableQuantity?: number
     reservedQuantity?: number
+    quarantineQuantity?: number
+    damagedQuantity?: number
     unavailableQuantity?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -10091,6 +13186,8 @@ export namespace Prisma {
     totalQuantity?: number
     availableQuantity?: number
     reservedQuantity?: number
+    quarantineQuantity?: number
+    damagedQuantity?: number
     unavailableQuantity?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -10157,6 +13254,86 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type WarehouseTransferCreateWithoutFromWarehouseInput = {
+    id: string
+    transferCode: string
+    status?: string
+    reason?: string | null
+    notes?: string | null
+    createdById?: string | null
+    dispatchedAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    toWarehouse: WarehouseCreateNestedOneWithoutIncomingTransfersInput
+    items?: WarehouseTransferItemCreateNestedManyWithoutTransferInput
+  }
+
+  export type WarehouseTransferUncheckedCreateWithoutFromWarehouseInput = {
+    id: string
+    transferCode: string
+    toWarehouseId: bigint | number
+    status?: string
+    reason?: string | null
+    notes?: string | null
+    createdById?: string | null
+    dispatchedAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    items?: WarehouseTransferItemUncheckedCreateNestedManyWithoutTransferInput
+  }
+
+  export type WarehouseTransferCreateOrConnectWithoutFromWarehouseInput = {
+    where: WarehouseTransferWhereUniqueInput
+    create: XOR<WarehouseTransferCreateWithoutFromWarehouseInput, WarehouseTransferUncheckedCreateWithoutFromWarehouseInput>
+  }
+
+  export type WarehouseTransferCreateManyFromWarehouseInputEnvelope = {
+    data: WarehouseTransferCreateManyFromWarehouseInput | WarehouseTransferCreateManyFromWarehouseInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type WarehouseTransferCreateWithoutToWarehouseInput = {
+    id: string
+    transferCode: string
+    status?: string
+    reason?: string | null
+    notes?: string | null
+    createdById?: string | null
+    dispatchedAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    fromWarehouse: WarehouseCreateNestedOneWithoutOutgoingTransfersInput
+    items?: WarehouseTransferItemCreateNestedManyWithoutTransferInput
+  }
+
+  export type WarehouseTransferUncheckedCreateWithoutToWarehouseInput = {
+    id: string
+    transferCode: string
+    fromWarehouseId: bigint | number
+    status?: string
+    reason?: string | null
+    notes?: string | null
+    createdById?: string | null
+    dispatchedAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    items?: WarehouseTransferItemUncheckedCreateNestedManyWithoutTransferInput
+  }
+
+  export type WarehouseTransferCreateOrConnectWithoutToWarehouseInput = {
+    where: WarehouseTransferWhereUniqueInput
+    create: XOR<WarehouseTransferCreateWithoutToWarehouseInput, WarehouseTransferUncheckedCreateWithoutToWarehouseInput>
+  }
+
+  export type WarehouseTransferCreateManyToWarehouseInputEnvelope = {
+    data: WarehouseTransferCreateManyToWarehouseInput | WarehouseTransferCreateManyToWarehouseInput[]
+    skipDuplicates?: boolean
+  }
+
   export type SkuInventoryUpsertWithWhereUniqueWithoutWarehouseInput = {
     where: SkuInventoryWhereUniqueInput
     update: XOR<SkuInventoryUpdateWithoutWarehouseInput, SkuInventoryUncheckedUpdateWithoutWarehouseInput>
@@ -10184,6 +13361,8 @@ export namespace Prisma {
     totalQuantity?: IntFilter<"SkuInventory"> | number
     availableQuantity?: IntFilter<"SkuInventory"> | number
     reservedQuantity?: IntFilter<"SkuInventory"> | number
+    quarantineQuantity?: IntFilter<"SkuInventory"> | number
+    damagedQuantity?: IntFilter<"SkuInventory"> | number
     unavailableQuantity?: IntFilter<"SkuInventory"> | number
     createdAt?: DateTimeFilter<"SkuInventory"> | Date | string
     updatedAt?: DateTimeFilter<"SkuInventory"> | Date | string
@@ -10229,6 +13408,56 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"Shipment"> | Date | string
   }
 
+  export type WarehouseTransferUpsertWithWhereUniqueWithoutFromWarehouseInput = {
+    where: WarehouseTransferWhereUniqueInput
+    update: XOR<WarehouseTransferUpdateWithoutFromWarehouseInput, WarehouseTransferUncheckedUpdateWithoutFromWarehouseInput>
+    create: XOR<WarehouseTransferCreateWithoutFromWarehouseInput, WarehouseTransferUncheckedCreateWithoutFromWarehouseInput>
+  }
+
+  export type WarehouseTransferUpdateWithWhereUniqueWithoutFromWarehouseInput = {
+    where: WarehouseTransferWhereUniqueInput
+    data: XOR<WarehouseTransferUpdateWithoutFromWarehouseInput, WarehouseTransferUncheckedUpdateWithoutFromWarehouseInput>
+  }
+
+  export type WarehouseTransferUpdateManyWithWhereWithoutFromWarehouseInput = {
+    where: WarehouseTransferScalarWhereInput
+    data: XOR<WarehouseTransferUpdateManyMutationInput, WarehouseTransferUncheckedUpdateManyWithoutFromWarehouseInput>
+  }
+
+  export type WarehouseTransferScalarWhereInput = {
+    AND?: WarehouseTransferScalarWhereInput | WarehouseTransferScalarWhereInput[]
+    OR?: WarehouseTransferScalarWhereInput[]
+    NOT?: WarehouseTransferScalarWhereInput | WarehouseTransferScalarWhereInput[]
+    id?: StringFilter<"WarehouseTransfer"> | string
+    transferCode?: StringFilter<"WarehouseTransfer"> | string
+    fromWarehouseId?: BigIntFilter<"WarehouseTransfer"> | bigint | number
+    toWarehouseId?: BigIntFilter<"WarehouseTransfer"> | bigint | number
+    status?: StringFilter<"WarehouseTransfer"> | string
+    reason?: StringNullableFilter<"WarehouseTransfer"> | string | null
+    notes?: StringNullableFilter<"WarehouseTransfer"> | string | null
+    createdById?: StringNullableFilter<"WarehouseTransfer"> | string | null
+    dispatchedAt?: DateTimeNullableFilter<"WarehouseTransfer"> | Date | string | null
+    completedAt?: DateTimeNullableFilter<"WarehouseTransfer"> | Date | string | null
+    createdAt?: DateTimeFilter<"WarehouseTransfer"> | Date | string
+    updatedAt?: DateTimeFilter<"WarehouseTransfer"> | Date | string
+  }
+
+  export type WarehouseTransferUpsertWithWhereUniqueWithoutToWarehouseInput = {
+    where: WarehouseTransferWhereUniqueInput
+    update: XOR<WarehouseTransferUpdateWithoutToWarehouseInput, WarehouseTransferUncheckedUpdateWithoutToWarehouseInput>
+    create: XOR<WarehouseTransferCreateWithoutToWarehouseInput, WarehouseTransferUncheckedCreateWithoutToWarehouseInput>
+  }
+
+  export type WarehouseTransferUpdateWithWhereUniqueWithoutToWarehouseInput = {
+    where: WarehouseTransferWhereUniqueInput
+    data: XOR<WarehouseTransferUpdateWithoutToWarehouseInput, WarehouseTransferUncheckedUpdateWithoutToWarehouseInput>
+  }
+
+  export type WarehouseTransferUpdateManyWithWhereWithoutToWarehouseInput = {
+    where: WarehouseTransferScalarWhereInput
+    data: XOR<WarehouseTransferUpdateManyMutationInput, WarehouseTransferUncheckedUpdateManyWithoutToWarehouseInput>
+  }
+
   export type WarehouseCreateWithoutInventoriesInput = {
     id?: bigint | number
     code: string
@@ -10239,6 +13468,8 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     shipments?: ShipmentCreateNestedManyWithoutWarehouseInput
+    outgoingTransfers?: WarehouseTransferCreateNestedManyWithoutFromWarehouseInput
+    incomingTransfers?: WarehouseTransferCreateNestedManyWithoutToWarehouseInput
   }
 
   export type WarehouseUncheckedCreateWithoutInventoriesInput = {
@@ -10251,6 +13482,8 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     shipments?: ShipmentUncheckedCreateNestedManyWithoutWarehouseInput
+    outgoingTransfers?: WarehouseTransferUncheckedCreateNestedManyWithoutFromWarehouseInput
+    incomingTransfers?: WarehouseTransferUncheckedCreateNestedManyWithoutToWarehouseInput
   }
 
   export type WarehouseCreateOrConnectWithoutInventoriesInput = {
@@ -10307,6 +13540,8 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     shipments?: ShipmentUpdateManyWithoutWarehouseNestedInput
+    outgoingTransfers?: WarehouseTransferUpdateManyWithoutFromWarehouseNestedInput
+    incomingTransfers?: WarehouseTransferUpdateManyWithoutToWarehouseNestedInput
   }
 
   export type WarehouseUncheckedUpdateWithoutInventoriesInput = {
@@ -10319,6 +13554,8 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     shipments?: ShipmentUncheckedUpdateManyWithoutWarehouseNestedInput
+    outgoingTransfers?: WarehouseTransferUncheckedUpdateManyWithoutFromWarehouseNestedInput
+    incomingTransfers?: WarehouseTransferUncheckedUpdateManyWithoutToWarehouseNestedInput
   }
 
   export type InventoryLedgerUpsertWithWhereUniqueWithoutInventoryInput = {
@@ -10357,6 +13594,8 @@ export namespace Prisma {
     totalQuantity?: number
     availableQuantity?: number
     reservedQuantity?: number
+    quarantineQuantity?: number
+    damagedQuantity?: number
     unavailableQuantity?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -10371,6 +13610,8 @@ export namespace Prisma {
     totalQuantity?: number
     availableQuantity?: number
     reservedQuantity?: number
+    quarantineQuantity?: number
+    damagedQuantity?: number
     unavailableQuantity?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -10399,6 +13640,8 @@ export namespace Prisma {
     totalQuantity?: IntFieldUpdateOperationsInput | number
     availableQuantity?: IntFieldUpdateOperationsInput | number
     reservedQuantity?: IntFieldUpdateOperationsInput | number
+    quarantineQuantity?: IntFieldUpdateOperationsInput | number
+    damagedQuantity?: IntFieldUpdateOperationsInput | number
     unavailableQuantity?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -10413,6 +13656,8 @@ export namespace Prisma {
     totalQuantity?: IntFieldUpdateOperationsInput | number
     availableQuantity?: IntFieldUpdateOperationsInput | number
     reservedQuantity?: IntFieldUpdateOperationsInput | number
+    quarantineQuantity?: IntFieldUpdateOperationsInput | number
+    damagedQuantity?: IntFieldUpdateOperationsInput | number
     unavailableQuantity?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -10428,6 +13673,8 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     inventories?: SkuInventoryCreateNestedManyWithoutWarehouseInput
+    outgoingTransfers?: WarehouseTransferCreateNestedManyWithoutFromWarehouseInput
+    incomingTransfers?: WarehouseTransferCreateNestedManyWithoutToWarehouseInput
   }
 
   export type WarehouseUncheckedCreateWithoutShipmentsInput = {
@@ -10440,6 +13687,8 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     inventories?: SkuInventoryUncheckedCreateNestedManyWithoutWarehouseInput
+    outgoingTransfers?: WarehouseTransferUncheckedCreateNestedManyWithoutFromWarehouseInput
+    incomingTransfers?: WarehouseTransferUncheckedCreateNestedManyWithoutToWarehouseInput
   }
 
   export type WarehouseCreateOrConnectWithoutShipmentsInput = {
@@ -10468,6 +13717,8 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     inventories?: SkuInventoryUpdateManyWithoutWarehouseNestedInput
+    outgoingTransfers?: WarehouseTransferUpdateManyWithoutFromWarehouseNestedInput
+    incomingTransfers?: WarehouseTransferUpdateManyWithoutToWarehouseNestedInput
   }
 
   export type WarehouseUncheckedUpdateWithoutShipmentsInput = {
@@ -10480,6 +13731,285 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     inventories?: SkuInventoryUncheckedUpdateManyWithoutWarehouseNestedInput
+    outgoingTransfers?: WarehouseTransferUncheckedUpdateManyWithoutFromWarehouseNestedInput
+    incomingTransfers?: WarehouseTransferUncheckedUpdateManyWithoutToWarehouseNestedInput
+  }
+
+  export type WarehouseCreateWithoutOutgoingTransfersInput = {
+    id?: bigint | number
+    code: string
+    name: string
+    address: string
+    city: string
+    isActive?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    inventories?: SkuInventoryCreateNestedManyWithoutWarehouseInput
+    shipments?: ShipmentCreateNestedManyWithoutWarehouseInput
+    incomingTransfers?: WarehouseTransferCreateNestedManyWithoutToWarehouseInput
+  }
+
+  export type WarehouseUncheckedCreateWithoutOutgoingTransfersInput = {
+    id?: bigint | number
+    code: string
+    name: string
+    address: string
+    city: string
+    isActive?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    inventories?: SkuInventoryUncheckedCreateNestedManyWithoutWarehouseInput
+    shipments?: ShipmentUncheckedCreateNestedManyWithoutWarehouseInput
+    incomingTransfers?: WarehouseTransferUncheckedCreateNestedManyWithoutToWarehouseInput
+  }
+
+  export type WarehouseCreateOrConnectWithoutOutgoingTransfersInput = {
+    where: WarehouseWhereUniqueInput
+    create: XOR<WarehouseCreateWithoutOutgoingTransfersInput, WarehouseUncheckedCreateWithoutOutgoingTransfersInput>
+  }
+
+  export type WarehouseCreateWithoutIncomingTransfersInput = {
+    id?: bigint | number
+    code: string
+    name: string
+    address: string
+    city: string
+    isActive?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    inventories?: SkuInventoryCreateNestedManyWithoutWarehouseInput
+    shipments?: ShipmentCreateNestedManyWithoutWarehouseInput
+    outgoingTransfers?: WarehouseTransferCreateNestedManyWithoutFromWarehouseInput
+  }
+
+  export type WarehouseUncheckedCreateWithoutIncomingTransfersInput = {
+    id?: bigint | number
+    code: string
+    name: string
+    address: string
+    city: string
+    isActive?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    inventories?: SkuInventoryUncheckedCreateNestedManyWithoutWarehouseInput
+    shipments?: ShipmentUncheckedCreateNestedManyWithoutWarehouseInput
+    outgoingTransfers?: WarehouseTransferUncheckedCreateNestedManyWithoutFromWarehouseInput
+  }
+
+  export type WarehouseCreateOrConnectWithoutIncomingTransfersInput = {
+    where: WarehouseWhereUniqueInput
+    create: XOR<WarehouseCreateWithoutIncomingTransfersInput, WarehouseUncheckedCreateWithoutIncomingTransfersInput>
+  }
+
+  export type WarehouseTransferItemCreateWithoutTransferInput = {
+    id?: bigint | number
+    skuCode: string
+    productName?: string | null
+    quantity: number
+    notes?: string | null
+    createdAt?: Date | string
+  }
+
+  export type WarehouseTransferItemUncheckedCreateWithoutTransferInput = {
+    id?: bigint | number
+    skuCode: string
+    productName?: string | null
+    quantity: number
+    notes?: string | null
+    createdAt?: Date | string
+  }
+
+  export type WarehouseTransferItemCreateOrConnectWithoutTransferInput = {
+    where: WarehouseTransferItemWhereUniqueInput
+    create: XOR<WarehouseTransferItemCreateWithoutTransferInput, WarehouseTransferItemUncheckedCreateWithoutTransferInput>
+  }
+
+  export type WarehouseTransferItemCreateManyTransferInputEnvelope = {
+    data: WarehouseTransferItemCreateManyTransferInput | WarehouseTransferItemCreateManyTransferInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type WarehouseUpsertWithoutOutgoingTransfersInput = {
+    update: XOR<WarehouseUpdateWithoutOutgoingTransfersInput, WarehouseUncheckedUpdateWithoutOutgoingTransfersInput>
+    create: XOR<WarehouseCreateWithoutOutgoingTransfersInput, WarehouseUncheckedCreateWithoutOutgoingTransfersInput>
+    where?: WarehouseWhereInput
+  }
+
+  export type WarehouseUpdateToOneWithWhereWithoutOutgoingTransfersInput = {
+    where?: WarehouseWhereInput
+    data: XOR<WarehouseUpdateWithoutOutgoingTransfersInput, WarehouseUncheckedUpdateWithoutOutgoingTransfersInput>
+  }
+
+  export type WarehouseUpdateWithoutOutgoingTransfersInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    address?: StringFieldUpdateOperationsInput | string
+    city?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    inventories?: SkuInventoryUpdateManyWithoutWarehouseNestedInput
+    shipments?: ShipmentUpdateManyWithoutWarehouseNestedInput
+    incomingTransfers?: WarehouseTransferUpdateManyWithoutToWarehouseNestedInput
+  }
+
+  export type WarehouseUncheckedUpdateWithoutOutgoingTransfersInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    address?: StringFieldUpdateOperationsInput | string
+    city?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    inventories?: SkuInventoryUncheckedUpdateManyWithoutWarehouseNestedInput
+    shipments?: ShipmentUncheckedUpdateManyWithoutWarehouseNestedInput
+    incomingTransfers?: WarehouseTransferUncheckedUpdateManyWithoutToWarehouseNestedInput
+  }
+
+  export type WarehouseUpsertWithoutIncomingTransfersInput = {
+    update: XOR<WarehouseUpdateWithoutIncomingTransfersInput, WarehouseUncheckedUpdateWithoutIncomingTransfersInput>
+    create: XOR<WarehouseCreateWithoutIncomingTransfersInput, WarehouseUncheckedCreateWithoutIncomingTransfersInput>
+    where?: WarehouseWhereInput
+  }
+
+  export type WarehouseUpdateToOneWithWhereWithoutIncomingTransfersInput = {
+    where?: WarehouseWhereInput
+    data: XOR<WarehouseUpdateWithoutIncomingTransfersInput, WarehouseUncheckedUpdateWithoutIncomingTransfersInput>
+  }
+
+  export type WarehouseUpdateWithoutIncomingTransfersInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    address?: StringFieldUpdateOperationsInput | string
+    city?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    inventories?: SkuInventoryUpdateManyWithoutWarehouseNestedInput
+    shipments?: ShipmentUpdateManyWithoutWarehouseNestedInput
+    outgoingTransfers?: WarehouseTransferUpdateManyWithoutFromWarehouseNestedInput
+  }
+
+  export type WarehouseUncheckedUpdateWithoutIncomingTransfersInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    address?: StringFieldUpdateOperationsInput | string
+    city?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    inventories?: SkuInventoryUncheckedUpdateManyWithoutWarehouseNestedInput
+    shipments?: ShipmentUncheckedUpdateManyWithoutWarehouseNestedInput
+    outgoingTransfers?: WarehouseTransferUncheckedUpdateManyWithoutFromWarehouseNestedInput
+  }
+
+  export type WarehouseTransferItemUpsertWithWhereUniqueWithoutTransferInput = {
+    where: WarehouseTransferItemWhereUniqueInput
+    update: XOR<WarehouseTransferItemUpdateWithoutTransferInput, WarehouseTransferItemUncheckedUpdateWithoutTransferInput>
+    create: XOR<WarehouseTransferItemCreateWithoutTransferInput, WarehouseTransferItemUncheckedCreateWithoutTransferInput>
+  }
+
+  export type WarehouseTransferItemUpdateWithWhereUniqueWithoutTransferInput = {
+    where: WarehouseTransferItemWhereUniqueInput
+    data: XOR<WarehouseTransferItemUpdateWithoutTransferInput, WarehouseTransferItemUncheckedUpdateWithoutTransferInput>
+  }
+
+  export type WarehouseTransferItemUpdateManyWithWhereWithoutTransferInput = {
+    where: WarehouseTransferItemScalarWhereInput
+    data: XOR<WarehouseTransferItemUpdateManyMutationInput, WarehouseTransferItemUncheckedUpdateManyWithoutTransferInput>
+  }
+
+  export type WarehouseTransferItemScalarWhereInput = {
+    AND?: WarehouseTransferItemScalarWhereInput | WarehouseTransferItemScalarWhereInput[]
+    OR?: WarehouseTransferItemScalarWhereInput[]
+    NOT?: WarehouseTransferItemScalarWhereInput | WarehouseTransferItemScalarWhereInput[]
+    id?: BigIntFilter<"WarehouseTransferItem"> | bigint | number
+    transferId?: StringFilter<"WarehouseTransferItem"> | string
+    skuCode?: StringFilter<"WarehouseTransferItem"> | string
+    productName?: StringNullableFilter<"WarehouseTransferItem"> | string | null
+    quantity?: IntFilter<"WarehouseTransferItem"> | number
+    notes?: StringNullableFilter<"WarehouseTransferItem"> | string | null
+    createdAt?: DateTimeFilter<"WarehouseTransferItem"> | Date | string
+  }
+
+  export type WarehouseTransferCreateWithoutItemsInput = {
+    id: string
+    transferCode: string
+    status?: string
+    reason?: string | null
+    notes?: string | null
+    createdById?: string | null
+    dispatchedAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    fromWarehouse: WarehouseCreateNestedOneWithoutOutgoingTransfersInput
+    toWarehouse: WarehouseCreateNestedOneWithoutIncomingTransfersInput
+  }
+
+  export type WarehouseTransferUncheckedCreateWithoutItemsInput = {
+    id: string
+    transferCode: string
+    fromWarehouseId: bigint | number
+    toWarehouseId: bigint | number
+    status?: string
+    reason?: string | null
+    notes?: string | null
+    createdById?: string | null
+    dispatchedAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type WarehouseTransferCreateOrConnectWithoutItemsInput = {
+    where: WarehouseTransferWhereUniqueInput
+    create: XOR<WarehouseTransferCreateWithoutItemsInput, WarehouseTransferUncheckedCreateWithoutItemsInput>
+  }
+
+  export type WarehouseTransferUpsertWithoutItemsInput = {
+    update: XOR<WarehouseTransferUpdateWithoutItemsInput, WarehouseTransferUncheckedUpdateWithoutItemsInput>
+    create: XOR<WarehouseTransferCreateWithoutItemsInput, WarehouseTransferUncheckedCreateWithoutItemsInput>
+    where?: WarehouseTransferWhereInput
+  }
+
+  export type WarehouseTransferUpdateToOneWithWhereWithoutItemsInput = {
+    where?: WarehouseTransferWhereInput
+    data: XOR<WarehouseTransferUpdateWithoutItemsInput, WarehouseTransferUncheckedUpdateWithoutItemsInput>
+  }
+
+  export type WarehouseTransferUpdateWithoutItemsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    transferCode?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    fromWarehouse?: WarehouseUpdateOneRequiredWithoutOutgoingTransfersNestedInput
+    toWarehouse?: WarehouseUpdateOneRequiredWithoutIncomingTransfersNestedInput
+  }
+
+  export type WarehouseTransferUncheckedUpdateWithoutItemsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    transferCode?: StringFieldUpdateOperationsInput | string
+    fromWarehouseId?: BigIntFieldUpdateOperationsInput | bigint | number
+    toWarehouseId?: BigIntFieldUpdateOperationsInput | bigint | number
+    status?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type SkuInventoryCreateManyWarehouseInput = {
@@ -10489,6 +14019,8 @@ export namespace Prisma {
     totalQuantity?: number
     availableQuantity?: number
     reservedQuantity?: number
+    quarantineQuantity?: number
+    damagedQuantity?: number
     unavailableQuantity?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -10514,6 +14046,34 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type WarehouseTransferCreateManyFromWarehouseInput = {
+    id: string
+    transferCode: string
+    toWarehouseId: bigint | number
+    status?: string
+    reason?: string | null
+    notes?: string | null
+    createdById?: string | null
+    dispatchedAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type WarehouseTransferCreateManyToWarehouseInput = {
+    id: string
+    transferCode: string
+    fromWarehouseId: bigint | number
+    status?: string
+    reason?: string | null
+    notes?: string | null
+    createdById?: string | null
+    dispatchedAt?: Date | string | null
+    completedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type SkuInventoryUpdateWithoutWarehouseInput = {
     id?: BigIntFieldUpdateOperationsInput | bigint | number
     productId?: BigIntFieldUpdateOperationsInput | bigint | number
@@ -10521,6 +14081,8 @@ export namespace Prisma {
     totalQuantity?: IntFieldUpdateOperationsInput | number
     availableQuantity?: IntFieldUpdateOperationsInput | number
     reservedQuantity?: IntFieldUpdateOperationsInput | number
+    quarantineQuantity?: IntFieldUpdateOperationsInput | number
+    damagedQuantity?: IntFieldUpdateOperationsInput | number
     unavailableQuantity?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -10534,6 +14096,8 @@ export namespace Prisma {
     totalQuantity?: IntFieldUpdateOperationsInput | number
     availableQuantity?: IntFieldUpdateOperationsInput | number
     reservedQuantity?: IntFieldUpdateOperationsInput | number
+    quarantineQuantity?: IntFieldUpdateOperationsInput | number
+    damagedQuantity?: IntFieldUpdateOperationsInput | number
     unavailableQuantity?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -10547,6 +14111,8 @@ export namespace Prisma {
     totalQuantity?: IntFieldUpdateOperationsInput | number
     availableQuantity?: IntFieldUpdateOperationsInput | number
     reservedQuantity?: IntFieldUpdateOperationsInput | number
+    quarantineQuantity?: IntFieldUpdateOperationsInput | number
+    damagedQuantity?: IntFieldUpdateOperationsInput | number
     unavailableQuantity?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -10612,6 +14178,94 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type WarehouseTransferUpdateWithoutFromWarehouseInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    transferCode?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    toWarehouse?: WarehouseUpdateOneRequiredWithoutIncomingTransfersNestedInput
+    items?: WarehouseTransferItemUpdateManyWithoutTransferNestedInput
+  }
+
+  export type WarehouseTransferUncheckedUpdateWithoutFromWarehouseInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    transferCode?: StringFieldUpdateOperationsInput | string
+    toWarehouseId?: BigIntFieldUpdateOperationsInput | bigint | number
+    status?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    items?: WarehouseTransferItemUncheckedUpdateManyWithoutTransferNestedInput
+  }
+
+  export type WarehouseTransferUncheckedUpdateManyWithoutFromWarehouseInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    transferCode?: StringFieldUpdateOperationsInput | string
+    toWarehouseId?: BigIntFieldUpdateOperationsInput | bigint | number
+    status?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WarehouseTransferUpdateWithoutToWarehouseInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    transferCode?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    fromWarehouse?: WarehouseUpdateOneRequiredWithoutOutgoingTransfersNestedInput
+    items?: WarehouseTransferItemUpdateManyWithoutTransferNestedInput
+  }
+
+  export type WarehouseTransferUncheckedUpdateWithoutToWarehouseInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    transferCode?: StringFieldUpdateOperationsInput | string
+    fromWarehouseId?: BigIntFieldUpdateOperationsInput | bigint | number
+    status?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    items?: WarehouseTransferItemUncheckedUpdateManyWithoutTransferNestedInput
+  }
+
+  export type WarehouseTransferUncheckedUpdateManyWithoutToWarehouseInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    transferCode?: StringFieldUpdateOperationsInput | string
+    fromWarehouseId?: BigIntFieldUpdateOperationsInput | bigint | number
+    status?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type InventoryLedgerCreateManyInventoryInput = {
     id?: bigint | number
     transactionType: string
@@ -10648,6 +14302,42 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type WarehouseTransferItemCreateManyTransferInput = {
+    id?: bigint | number
+    skuCode: string
+    productName?: string | null
+    quantity: number
+    notes?: string | null
+    createdAt?: Date | string
+  }
+
+  export type WarehouseTransferItemUpdateWithoutTransferInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    skuCode?: StringFieldUpdateOperationsInput | string
+    productName?: NullableStringFieldUpdateOperationsInput | string | null
+    quantity?: IntFieldUpdateOperationsInput | number
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WarehouseTransferItemUncheckedUpdateWithoutTransferInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    skuCode?: StringFieldUpdateOperationsInput | string
+    productName?: NullableStringFieldUpdateOperationsInput | string | null
+    quantity?: IntFieldUpdateOperationsInput | number
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WarehouseTransferItemUncheckedUpdateManyWithoutTransferInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    skuCode?: StringFieldUpdateOperationsInput | string
+    productName?: NullableStringFieldUpdateOperationsInput | string | null
+    quantity?: IntFieldUpdateOperationsInput | number
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
 
 
   /**
@@ -10661,6 +14351,10 @@ export namespace Prisma {
      * @deprecated Use SkuInventoryCountOutputTypeDefaultArgs instead
      */
     export type SkuInventoryCountOutputTypeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = SkuInventoryCountOutputTypeDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use WarehouseTransferCountOutputTypeDefaultArgs instead
+     */
+    export type WarehouseTransferCountOutputTypeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = WarehouseTransferCountOutputTypeDefaultArgs<ExtArgs>
     /**
      * @deprecated Use WarehouseDefaultArgs instead
      */
@@ -10685,6 +14379,14 @@ export namespace Prisma {
      * @deprecated Use SupportCaseDefaultArgs instead
      */
     export type SupportCaseArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = SupportCaseDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use WarehouseTransferDefaultArgs instead
+     */
+    export type WarehouseTransferArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = WarehouseTransferDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use WarehouseTransferItemDefaultArgs instead
+     */
+    export type WarehouseTransferItemArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = WarehouseTransferItemDefaultArgs<ExtArgs>
 
   /**
    * Batch Payload for updateMany & deleteMany & createMany
