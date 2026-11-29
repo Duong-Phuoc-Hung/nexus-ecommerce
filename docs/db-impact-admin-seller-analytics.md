@@ -7,30 +7,29 @@
 
 ## 1. Mức độ đụng chạm vào Database
 
-| Hạng mục                                            | Trạng thái      | Ghi chú                                                             |
-| :-------------------------------------------------- | :-------------- | :------------------------------------------------------------------ |
-| Thay đổi bảng / cột (`ALTER TABLE`, `CREATE TABLE`) | **Không**       | 0 thay đổi                                                          |
-| Thêm / sửa file migration (`prisma/V*.sql`)         | **Không**       | Giữ nguyên 49 file migration hiện tại                               |
-| Thay đổi dữ liệu (`INSERT` / `UPDATE` / `DELETE`)   | **Không**       | Chỉ thực hiện truy vấn đọc (`SELECT`)                               |
-| Truy vấn SQL mới (`SELECT` tổng hợp)                | **Có (2 bảng)** | Đọc trực tiếp trên `commerce_orders` và `fulfillment_support_cases` |
+| Hạng mục                                                   | Trạng thái      | Ghi chú                                                                             |
+| :--------------------------------------------------------- | :-------------- | :---------------------------------------------------------------------------------- |
+| Thay đổi bảng / cột (`ALTER TABLE`, `CREATE TABLE`)        | **Không**       | 0 thay đổi                                                                          |
+| Thêm / sửa file migration (`prisma/V*.sql`)                | **Không**       | Giữ nguyên 49 file migration hiện tại                                               |
+| Thay đổi dữ liệu (`INSERT` / `UPDATE` / `DELETE`)          | **Không**       | Chỉ thực hiện truy vấn đọc qua Prisma ORM                                           |
+| Truy vấn mới (Prisma ORM `findMany`/`groupBy`/`aggregate`) | **Có (2 bảng)** | Đọc trên `commerce_orders` (`Order`) và `fulfillment_support_cases` (`SupportCase`) |
 
 ---
 
 ## 2. Chi tiết các bảng & cột đang được truy vấn
 
-### 2.1. `nexus_commerce_db` (`commerce-service`) — Bảng `commerce_orders`
+### 2.1. `nexus_commerce_db` (`commerce-service`) — Bảng `commerce_orders` (`model Order`)
 
 - **File xử lý:** [PostgresAdminOrderReader.ts](file:///d:/Nexus/nexus-ecommerce/backend/commerce-service/src/infrastructure/repositories/PostgresAdminOrderReader.ts)
 - **Các cột sử dụng:** `seller_id`, `status`, `total_amount`, `timeline`, `created_at`
-- **Các truy vấn `SELECT` tổng hợp (chỉ đọc):**
+- **Các truy vấn đọc qua Prisma ORM:**
   1. `getDashboardOrderMetrics(sellerId?)`:
-     - Đếm `pending_processing`, `refund_pending`, `today_count`, `total_orders`.
-     - Tính `SUM(total_amount)` theo ngày hiện tại (`AT TIME ZONE 'Asia/Ho_Chi_Minh'`), theo tháng hiện tại và toàn kỳ (`gross_revenue`, `refunded_amount`), có lọc `WHERE seller_id = $1` khi gọi từ màn hình Seller.
+     - Dùng `prisma.order.groupBy({ by: ['status'] })`, `prisma.order.aggregate(...)` và `prisma.order.findMany(...)` để đếm `pendingProcessing`, `refundPending`, `todayCount`, `totalOrders`.
+     - Tổng hợp `totalAmount` theo ngày hiện tại (`+07:00`), theo tháng hiện tại và toàn kỳ (`grossRevenue`, `refundedAmount`), có lọc `sellerId` khi gọi từ màn hình Seller.
   2. `querySummaryWindow(from, to, sellerId?)`:
-     - Tổng hợp `COUNT(*)` theo các nhóm `status` (`DELIVERED`, `COMPLETED`, `CANCELLED`, `REFUNDED`) và `SUM(total_amount)` trong khoảng `created_at >= $from AND created_at <= $to` (chạy cho kỳ hiện tại và kỳ liền trước để tính `%` tăng trưởng).
-  3. `getReports(...)` — Phân bổ trạng thái & chuỗi thời gian:
-     - `GROUP BY UPPER(status)`: đếm `COUNT(*)` và `SUM(total_amount)` cho từng trạng thái đơn (`statusBreakdown`).
-     - `GROUP BY period`: gom nhóm theo `day` (`YYYY-MM-DD`), `week` (`IYYY-"W"IW`) hoặc `month` (`YYYY-MM`) theo múi giờ `Asia/Ho_Chi_Minh`.
+     - Dùng `prisma.order.groupBy({ by: ['status'] })` để tổng hợp số lượng theo nhóm `status` (`DELIVERED`, `COMPLETED`, `CANCELLED`, `REFUNDED`) và `SUM(totalAmount)` trong khoảng `[from, to]` (chạy cho kỳ hiện tại và kỳ liền trước để tính `%` tăng trưởng và `statusBreakdown`).
+  3. `getReports(...)` — Chuỗi thời gian biểu đồ:
+     - Dùng `prisma.order.findMany({ select: { status, totalAmount, createdAt } })` trong khoảng `[from, to]`, gom nhóm theo `day` (`YYYY-MM-DD`), `week` (`IYYY-"W"IW`) hoặc `month` (`YYYY-MM`) theo múi giờ `Asia/Ho_Chi_Minh` (`+07:00`).
 - **Index hiện có trên bảng `commerce_orders`:**
   - `idx_order_seller (seller_id)`
   - `idx_order_status (status)`
@@ -38,15 +37,14 @@
 
 ---
 
-### 2.2. `nexus_fulfillment_db` (`fulfillment-service`) — Bảng `fulfillment_support_cases`
+### 2.2. `nexus_fulfillment_db` (`fulfillment-service`) — Bảng `fulfillment_support_cases` (`model SupportCase`)
 
 - **File xử lý:** [PostgresSupportCaseRepository.ts](file:///d:/Nexus/nexus-ecommerce/backend/fulfillment-service/src/infrastructure/repositories/PostgresSupportCaseRepository.ts)
 - **Các cột sử dụng:** `status`, `sla_deadline`, `created_at`, `updated_at`
-- **Truy vấn `SELECT` tổng hợp (chỉ đọc):**
+- **Truy vấn đọc qua Prisma ORM:**
   - `getSlaAnalytics({ from, to, granularity })`:
-    - Tổng hợp toàn kỳ và `GROUP BY period` (`day | week | month`, múi giờ `Asia/Ho_Chi_Minh`) trong khoảng `created_at >= $from AND created_at <= $to`.
-    - Đếm `total_cases`, `open_cases`, `resolved_cases`, `on_time_resolved_cases` (`updated_at <= sla_deadline`), `overdue_cases`, `near_overdue_cases`.
-    - Tính thời gian xử lý trung bình theo phút: `AVG(GREATEST(1, EXTRACT(EPOCH FROM (updated_at - created_at)) / 60.0))` cho các ticket đã đóng (`RESOLVED`, `REJECTED`).
+    - Dùng `prisma.supportCase.findMany({ where: { createdAt: { gte: from, lte: to } }, select: { status, slaDeadline, createdAt, updatedAt } })` rồi tổng hợp qua helper dùng chung `aggregateSlaAnalytics` theo `day | week | month` (múi giờ `+07:00`).
+    - Tính `totalCases`, `openCases`, `resolvedCases`, `onTimeResolvedCases` (`updatedAt <= slaDeadline`), `overdueCases`, `nearOverdueCases`, và thời gian xử lý trung bình theo phút (`avgHandlingMinutes`).
 - **Index hiện có trên bảng `fulfillment_support_cases`:**
   - `idx_support_case_status (status)`, `idx_support_case_order (order_id)`, `idx_support_case_user (user_id)`, `idx_support_case_priority (priority)`.
 

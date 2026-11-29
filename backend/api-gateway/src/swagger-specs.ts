@@ -2329,7 +2329,7 @@ export const commerceSpec = {
       get: {
         tags: ['Seller / Analytics Dashboard'],
         summary: 'Dữ liệu biểu đồ doanh thu, tăng trưởng & tỷ lệ hoàn đơn của Seller',
-        description: `${PRIVATE} Quyền: SELLER (bắt buộc chỉ trả dữ liệu của chính seller đang đăng nhập) hoặc ADMIN. Tổng hợp SQL GROUP BY trên bảng commerce_orders.`,
+        description: `${PRIVATE} Quyền: SELLER (bắt buộc chỉ trả dữ liệu của chính seller đang đăng nhập) hoặc ADMIN. Tổng hợp dữ liệu qua Prisma ORM (groupBy / findMany) trên bảng commerce_orders.`,
         security: [{ BearerAuth: [] }],
         parameters: [
           {
@@ -3660,7 +3660,7 @@ export const fulfillmentSpec = {
       get: {
         tags: ['Support Staff / Dashboard Tổng quan'],
         summary: 'Thống kê thời gian phản hồi & tỷ lệ đạt SLA theo kỳ',
-        description: `${PRIVATE} Quyền: ADMIN hoặc SUPPORT_STAFF. Truy vấn SQL GROUP BY trên bảng fulfillment_support_cases để vẽ biểu đồ thời gian xử lý SLA trung bình và tỷ lệ đạt SLA.`,
+        description: `${PRIVATE} Quyền: ADMIN hoặc SUPPORT_STAFF. Truy vấn dữ liệu qua Prisma ORM trên bảng fulfillment_support_cases để vẽ biểu đồ thời gian xử lý SLA trung bình và tỷ lệ đạt SLA.`,
         security: [{ BearerAuth: [] }],
         parameters: [
           {
