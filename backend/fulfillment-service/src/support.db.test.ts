@@ -213,4 +213,27 @@ test('Fulfillment Persistence Integration Test Suite', async (t) => {
       );
     },
   );
+
+  await t.test(
+    '9. Prisma ORM: PostgresSupportCaseRepository.getSlaAnalytics tổng hợp thời gian xử lý SLA từ PostgreSQL',
+    async () => {
+      const now = new Date();
+      const fromStr = new Date(now.getTime() + 7 * 3600000 - 30 * 86400000)
+        .toISOString()
+        .slice(0, 10);
+      const toStr = new Date(now.getTime() + 7 * 3600000).toISOString().slice(0, 10);
+      const sla = await supportRepo.getSlaAnalytics({
+        from: new Date(`${fromStr}T00:00:00.000+07:00`),
+        to: new Date(`${toStr}T23:59:59.999+07:00`),
+        fromStr,
+        toStr,
+        granularity: 'day',
+      });
+      assert.equal(sla.from, fromStr);
+      assert.equal(sla.to, toStr);
+      assert.ok(sla.rows.length >= 30, 'Phải trả chuỗi ngày liên tục');
+      assert.equal(typeof sla.summary.avgHandlingMinutes, 'number');
+      assert.equal(typeof sla.summary.slaComplianceRate, 'number');
+    },
+  );
 });

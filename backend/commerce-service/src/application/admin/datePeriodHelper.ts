@@ -17,6 +17,13 @@ export function getIsoWeekKey(dateStr: string): string {
   return `${isoYear}-W${String(weekNo).padStart(2, '0')}`;
 }
 
+export function getOrderPeriodKey(date: Date, granularity: AnalyticsGranularity): string {
+  const vnDate = formatVnDate(date);
+  if (granularity === 'month') return vnDate.slice(0, 7);
+  if (granularity === 'week') return getIsoWeekKey(vnDate);
+  return vnDate;
+}
+
 /**
  * Sinh danh sách liên tục các kỳ (day | week | month) trong khoảng [fromStr..toStr]
  * để biểu đồ time-series không bị khuyết điểm dữ liệu ở những ngày không có phát sinh.

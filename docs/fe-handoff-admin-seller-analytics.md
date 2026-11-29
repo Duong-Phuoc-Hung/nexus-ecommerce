@@ -1,6 +1,6 @@
 # Tài liệu bàn giao Frontend: Admin & Seller Analytics Dashboard (Biểu đồ số liệu thật)
 
-> **Phạm vi:** Backend đã hoàn thiện toàn bộ các API tổng hợp SQL thời gian thực trên `commerce_orders`, `fulfillment_support_cases` và `auction_rooms`. Tài liệu này cung cấp đầy đủ API contract, schema TypeScript và hướng dẫn nối UI/biểu đồ cho team Frontend (`@nexus/web`) mà không cần đoán cấu trúc dữ liệu.
+> **Phạm vi:** Backend đã hoàn thiện toàn bộ các API tổng hợp thời gian thực qua Prisma ORM trên `commerce_orders` (`Order`), `fulfillment_support_cases` (`SupportCase`) và `auction_rooms`. Tài liệu này cung cấp đầy đủ API contract, schema TypeScript và hướng dẫn nối UI/biểu đồ cho team Frontend (`@nexus/web`) mà không cần đoán cấu trúc dữ liệu.
 
 ---
 
