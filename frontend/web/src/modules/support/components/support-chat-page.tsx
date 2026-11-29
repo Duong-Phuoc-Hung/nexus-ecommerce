@@ -322,42 +322,58 @@ export function SupportChatPage() {
             {/* Tab lọc */}
             <div
               style={{
-                display: 'flex',
-                padding: '8px 12px',
-                background: '#f1f5f9',
+                padding: '8px 10px',
+                background: '#f8fafc',
                 borderBottom: '1px solid #e2e8f0',
-                gap: '6px',
                 flexShrink: 0,
               }}
             >
-              {[
-                { id: 'ALL', label: 'Tất cả' },
-                { id: 'HANDOVER', label: '🎧 Chờ CSKH' },
-                { id: 'ACTIVE', label: 'Đang xử lý' },
-                { id: 'URGENT', label: '🔴 Khẩn' },
-                { id: 'CLOSED', label: '✓ Đã xong' },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setFilterTab(tab.id as any)}
-                  style={{
-                    flex: 1,
-                    padding: '6px 4px',
-                    borderRadius: '6px',
-                    border: 'none',
-                    fontSize: '11px',
-                    fontWeight: 600,
-                    whiteSpace: 'nowrap',
-                    cursor: 'pointer',
-                    background: filterTab === tab.id ? '#ffffff' : 'transparent',
-                    color: filterTab === tab.id ? '#1e3a8a' : '#64748b',
-                    boxShadow: filterTab === tab.id ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
-                  }}
-                >
-                  {tab.label}
-                </button>
-              ))}
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(6, minmax(0, 1fr))',
+                  gap: '4px',
+                  padding: '4px',
+                  background: '#f1f5f9',
+                  borderRadius: '8px',
+                }}
+              >
+                {[
+                  { id: 'ALL', label: 'Tất cả', span: 2 },
+                  { id: 'HANDOVER', label: '🎧 Chờ CSKH', span: 2 },
+                  { id: 'ACTIVE', label: 'Đang xử lý', span: 2 },
+                  { id: 'URGENT', label: '🔴 Khẩn', span: 3 },
+                  { id: 'CLOSED', label: '✓ Đã xong', span: 3 },
+                ].map((tab) => {
+                  const isActive = filterTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setFilterTab(tab.id as any)}
+                      style={{
+                        gridColumn: `span ${tab.span} / span ${tab.span}`,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        padding: '6px 4px',
+                        borderRadius: '6px',
+                        border: 'none',
+                        fontSize: '11.5px',
+                        fontWeight: isActive ? 700 : 600,
+                        whiteSpace: 'nowrap',
+                        cursor: 'pointer',
+                        transition: 'background-color 0.15s ease, color 0.15s ease',
+                        background: isActive ? '#ffffff' : 'transparent',
+                        color: isActive ? '#1e3a8a' : '#64748b',
+                        boxShadow: isActive ? '0 1px 2px rgba(15, 23, 42, 0.08)' : 'none',
+                      }}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Ô tìm kiếm */}

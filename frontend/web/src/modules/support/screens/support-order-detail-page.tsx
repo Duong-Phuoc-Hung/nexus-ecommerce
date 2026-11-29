@@ -465,12 +465,13 @@ export function SupportOrderDetailPage({ orderId }: { orderId: string }) {
                   <h2>Lịch sử trạng thái</h2>
                 </div>
               </div>
-              <div
+              <ul
                 style={{
+                  listStyle: 'none',
+                  margin: 0,
+                  padding: '14px 20px',
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: '10px',
-                  padding: '16px 20px',
                 }}
               >
                 {(order.timeline && order.timeline.length > 0
@@ -489,111 +490,76 @@ export function SupportOrderDetailPage({ orderId }: { orderId: string }) {
                 ).map((item, index, arr) => {
                   const isLatest = index === arr.length - 1;
                   return (
-                    <div
+                    <li
                       key={`${item.status}-${item.timestamp}-${index}`}
                       style={{
-                        borderRadius: '10px',
-                        border: isLatest ? '1.5px solid #38bdf8' : '1px solid #e2e8f0',
-                        background: isLatest ? '#f0f9ff' : '#ffffff',
-                        padding: '12px 14px',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '6px',
-                        boxShadow: isLatest ? '0 1px 4px rgba(56, 189, 248, 0.15)' : 'none',
+                        position: 'relative',
+                        paddingLeft: '20px',
+                        paddingBottom: isLatest ? '2px' : '14px',
+                        borderLeft: isLatest ? '2px solid transparent' : '2px solid #e2e8f0',
+                        marginLeft: '5px',
                       }}
                     >
+                      <span
+                        aria-hidden="true"
+                        style={{
+                          position: 'absolute',
+                          left: '-6px',
+                          top: '4px',
+                          width: '10px',
+                          height: '10px',
+                          borderRadius: '9999px',
+                          background: isLatest ? '#0284c7' : '#cbd5e1',
+                          border: isLatest ? '2px solid #e0f2fe' : '2px solid #ffffff',
+                          boxSizing: 'border-box',
+                        }}
+                      />
                       <div
                         style={{
                           display: 'flex',
-                          alignItems: 'center',
+                          alignItems: 'baseline',
                           justifyContent: 'space-between',
-                          gap: '8px',
+                          gap: '10px',
+                          flexWrap: 'wrap',
                         }}
                       >
                         <span
                           style={{
-                            fontSize: '0.68rem',
-                            fontFamily: 'monospace',
-                            fontWeight: 700,
-                            color: isLatest ? '#0284c7' : '#94a3b8',
+                            fontSize: '0.82rem',
+                            fontWeight: isLatest ? 700 : 600,
+                            color: isLatest ? '#0f172a' : '#334155',
+                            lineHeight: 1.35,
                           }}
                         >
-                          MỐC #{index + 1}
+                          {item.title}
                         </span>
-                        {isLatest ? (
-                          <span
-                            style={{
-                              fontSize: '0.65rem',
-                              fontWeight: 700,
-                              padding: '2px 8px',
-                              borderRadius: '9999px',
-                              background: '#0284c7',
-                              color: '#ffffff',
-                              textTransform: 'uppercase',
-                              letterSpacing: '0.04em',
-                            }}
-                          >
-                            Mới nhất
-                          </span>
-                        ) : (
-                          <span
-                            style={{
-                              fontSize: '0.65rem',
-                              fontWeight: 600,
-                              padding: '2px 8px',
-                              borderRadius: '9999px',
-                              background: '#ecfdf5',
-                              color: '#047857',
-                            }}
-                          >
-                            Đã ghi nhận
-                          </span>
-                        )}
-                      </div>
-                      <strong
-                        style={{
-                          fontSize: '0.86rem',
-                          color: isLatest ? '#0c4a6e' : '#1e293b',
-                          fontWeight: 700,
-                          lineHeight: 1.35,
-                        }}
-                      >
-                        {item.title}
-                      </strong>
-                      <div
-                        style={{
-                          fontSize: '0.72rem',
-                          color: '#64748b',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '6px',
-                        }}
-                      >
-                        <span>🕒</span>
-                        <span style={{ fontFamily: 'monospace' }}>
+                        <span
+                          style={{
+                            fontSize: '0.72rem',
+                            fontFamily: 'monospace',
+                            color: '#64748b',
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
                           {new Date(item.timestamp).toLocaleString('vi-VN')}
                         </span>
                       </div>
                       {item.note && (
                         <p
                           style={{
-                            margin: '4px 0 0 0',
-                            fontSize: '0.74rem',
-                            color: '#475569',
-                            background: isLatest ? 'rgba(255,255,255,0.7)' : '#f8fafc',
-                            padding: '6px 8px',
-                            borderRadius: '6px',
-                            border: '1px solid #f1f5f9',
+                            margin: '2px 0 0 0',
+                            fontSize: '0.75rem',
+                            color: '#64748b',
                             lineHeight: 1.4,
                           }}
                         >
                           {item.note}
                         </p>
                       )}
-                    </div>
+                    </li>
                   );
                 })}
-              </div>
+              </ul>
             </section>
           </div>
           {order.items && order.items.length > 0 && (
