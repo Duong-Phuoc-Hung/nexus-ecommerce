@@ -2,15 +2,30 @@ import { Pool } from 'pg';
 
 let sharedPool: Pool | null = null;
 
+function shouldEnableSsl(connectionString?: string): boolean {
+  if (process.env.NOTIFICATION_DB_SSL === 'true' || process.env.DB_SSL === 'true') {
+    return true;
+  }
+  if (!connectionString) return false;
+  return /sslmode=(require|verify-ca|verify-full)/i.test(connectionString);
+}
+
 export function getNotificationPool(): Pool {
   if (sharedPool) return sharedPool;
 
-  const connectionString = process.env.NOTIFICATION_DATABASE_URL || process.env.DATABASE_URL;
+  const explicitUrl =
+    process.env.NOTIFICATION_DB_URL?.trim() || process.env.NOTIFICATION_DATABASE_URL?.trim();
+  const hasDiscreteHost = Boolean(process.env.NOTIFICATION_DB_HOST?.trim());
+  const connectionString =
+    explicitUrl || (!hasDiscreteHost ? process.env.DATABASE_URL?.trim() : undefined);
+  const max = Number(process.env.NOTIFICATION_DB_POOL_MAX || process.env.DB_POOL_MAX) || 10;
+  const ssl = shouldEnableSsl(connectionString) ? { rejectUnauthorized: false } : undefined;
 
-  if (connectionString && connectionString.includes('5437')) {
+  if (connectionString) {
     sharedPool = new Pool({
       connectionString,
-      max: 10,
+      ...(ssl ? { ssl } : {}),
+      max,
       idleTimeoutMillis: 30000,
       connectionTimeoutMillis: 5000,
     });
@@ -29,7 +44,8 @@ export function getNotificationPool(): Pool {
       user,
       password,
       database,
-      max: 10,
+      ...(ssl ? { ssl } : {}),
+      max,
       idleTimeoutMillis: 30000,
       connectionTimeoutMillis: 5000,
     });

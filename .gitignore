@@ -28,6 +28,7 @@ lerna-debug.log*
 *.env
 !*.env.example
 !.env.example
+!.env.cloud.example
 
 # Test Coverage
 coverage/

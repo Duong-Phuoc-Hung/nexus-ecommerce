@@ -4,6 +4,7 @@ import { getToken, SESSION_EVENT } from '@/modules/auth/utils/session';
 import { io, type Socket } from 'socket.io-client';
 
 const CHAT_SOCKET_URL = process.env.NEXT_PUBLIC_CHAT_WS_URL || 'http://localhost:4008';
+const CHAT_SOCKET_PATH = process.env.NEXT_PUBLIC_CHAT_WS_PATH?.trim() || undefined;
 
 let chatSocket: Socket | null = null;
 
@@ -14,6 +15,7 @@ let chatSocket: Socket | null = null;
 export function getChatSocket(): Socket {
   if (!chatSocket) {
     chatSocket = io(CHAT_SOCKET_URL, {
+      ...(CHAT_SOCKET_PATH ? { path: CHAT_SOCKET_PATH } : {}),
       transports: ['websocket'],
       upgrade: false,
       autoConnect: false,
