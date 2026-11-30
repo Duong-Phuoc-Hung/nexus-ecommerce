@@ -8,6 +8,7 @@
  * =============================================================================
  */
 
+const crypto = require('crypto');
 const fs = require('fs');
 const http = require('http');
 const net = require('net');
@@ -20,7 +21,7 @@ if (fs.existsSync(envPath)) {
 
 const PUBLIC_PORT = Number(process.env.PORT) || 4000;
 
-// Đồng bộ secret JWT giữa các service (tránh lệch JWT_SECRET vs JWT_ACCESS_SECRET vs INTERNAL_SERVICE_JWT_SECRET)
+// Đồng bộ secret JWT & internal S2S giữa các service chạy cùng container
 const sharedAccessSecret = process.env.JWT_ACCESS_SECRET?.trim() || process.env.JWT_SECRET?.trim();
 if (sharedAccessSecret) {
   process.env.JWT_ACCESS_SECRET = sharedAccessSecret;
@@ -28,6 +29,20 @@ if (sharedAccessSecret) {
   if (!process.env.INTERNAL_SERVICE_JWT_SECRET?.trim()) {
     process.env.INTERNAL_SERVICE_JWT_SECRET = sharedAccessSecret;
   }
+}
+
+const s2sRootSecret = sharedAccessSecret || crypto.randomBytes(32).toString('hex');
+if (!process.env.EMAIL_DELIVERY_SECRET?.trim()) {
+  process.env.EMAIL_DELIVERY_SECRET = crypto
+    .createHmac('sha256', s2sRootSecret)
+    .update('nexus-email-delivery')
+    .digest('hex');
+}
+if (!process.env.INTERNAL_SERVICE_SECRET?.trim()) {
+  process.env.INTERNAL_SERVICE_SECRET = crypto
+    .createHmac('sha256', s2sRootSecret)
+    .update('nexus-internal-service')
+    .digest('hex');
 }
 
 const INTERNAL_PORTS = {
