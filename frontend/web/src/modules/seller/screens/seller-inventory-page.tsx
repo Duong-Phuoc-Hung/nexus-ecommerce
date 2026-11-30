@@ -21,6 +21,8 @@ type InventoryItem = {
   onHand: number;
   reserved: number;
   available: number;
+  quarantineQuantity?: number;
+  damagedQuantity?: number;
 };
 
 export function SellerInventoryPage() {
@@ -35,9 +37,9 @@ export function SellerInventoryPage() {
   // Modal điều chỉnh tồn kho (SRS 3.6.1)
   const [adjustModalOpen, setAdjustModalOpen] = useState(false);
   const [selectedSkuItem, setSelectedSkuItem] = useState<InventoryItem | null>(null);
-  const [adjustmentType, setAdjustmentType] = useState<'STOCK_IN' | 'STOCK_OUT' | 'DAMAGE'>(
-    'STOCK_IN',
-  );
+  const [adjustmentType, setAdjustmentType] = useState<
+    'STOCK_IN' | 'STOCK_OUT' | 'DAMAGE' | 'QUARANTINE' | 'RELEASE_QUARANTINE'
+  >('STOCK_IN');
   const [adjustQuantity, setAdjustQuantity] = useState<number>(10);
   const [adjustReason, setAdjustReason] = useState<string>(
     'Kiểm kê nhập bổ sung lô hàng mới vào kho',
@@ -72,6 +74,8 @@ export function SellerInventoryPage() {
           onHand: inv.onHand,
           reserved: inv.reserved,
           available: inv.available,
+          quarantineQuantity: inv.quarantineQuantity || 0,
+          damagedQuantity: inv.damagedQuantity || 0,
         }));
         setItems(mapped);
         return;
@@ -324,6 +328,8 @@ export function SellerInventoryPage() {
                   <th>Kho hàng</th>
                   <th style={{ textAlign: 'right' }}>Tồn thực tế</th>
                   <th style={{ textAlign: 'right' }}>Đang giữ</th>
+                  <th style={{ textAlign: 'right' }}>Cách ly</th>
+                  <th style={{ textAlign: 'right' }}>Hư hại</th>
                   <th style={{ textAlign: 'right' }}>Khả dụng bán</th>
                   <th style={{ textAlign: 'center' }}>Thao tác</th>
                 </tr>
@@ -332,7 +338,7 @@ export function SellerInventoryPage() {
                 {filteredItems.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={7}
+                      colSpan={9}
                       style={{ textAlign: 'center', padding: '36px', color: '#6b7280' }}
                     >
                       Không tìm thấy SKU tồn kho nào phù hợp với bộ lọc.
@@ -389,6 +395,26 @@ export function SellerInventoryPage() {
                         </td>
                         <td style={{ textAlign: 'right', fontWeight: 600 }}>{item.onHand}</td>
                         <td style={{ textAlign: 'right', color: '#64748b' }}>{item.reserved}</td>
+                        <td style={{ textAlign: 'right' }}>
+                          <span
+                            style={{
+                              fontWeight: 600,
+                              color: (item.quarantineQuantity || 0) > 0 ? '#7e22ce' : '#94a3b8',
+                            }}
+                          >
+                            {item.quarantineQuantity || 0}
+                          </span>
+                        </td>
+                        <td style={{ textAlign: 'right' }}>
+                          <span
+                            style={{
+                              fontWeight: 600,
+                              color: (item.damagedQuantity || 0) > 0 ? '#e11d48' : '#94a3b8',
+                            }}
+                          >
+                            {item.damagedQuantity || 0}
+                          </span>
+                        </td>
                         <td style={{ textAlign: 'right' }}>
                           <div
                             style={{
@@ -552,9 +578,15 @@ export function SellerInventoryPage() {
                   <SelectValue placeholder="Chọn hình thức điều chỉnh" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="STOCK_IN">Nhập kho bổ sung (STOCK_IN)</SelectItem>
-                  <SelectItem value="STOCK_OUT">Xuất kho / Bán ngoài sàn (STOCK_OUT)</SelectItem>
-                  <SelectItem value="DAMAGE">Hàng hỏng / Hết hạn / Mất mát (DAMAGE)</SelectItem>
+                  <SelectItem value="STOCK_IN">➕ Nhập kho bổ sung (STOCK_IN)</SelectItem>
+                  <SelectItem value="STOCK_OUT">➖ Xuất kho / Bán ngoài sàn (STOCK_OUT)</SelectItem>
+                  <SelectItem value="QUARANTINE">
+                    🛡️ Cách ly kiểm định chất lượng (QUARANTINE)
+                  </SelectItem>
+                  <SelectItem value="RELEASE_QUARANTINE">
+                    ✅ Giải phóng cách ly về sẵn sàng bán (RELEASE)
+                  </SelectItem>
+                  <SelectItem value="DAMAGE">⚠️ Hàng hỏng / Hết hạn / Mất mát (DAMAGE)</SelectItem>
                 </SelectContent>
               </Select>
             </div>

@@ -20,8 +20,16 @@ export interface AdjustInventoryResult {
 
 /**
  * UseCase: AdjustInventoryUseCase
- * Điều chỉnh số lượng tồn kho theo thực tế kiểm kê tại kho (STOCK_IN, STOCK_OUT, DAMAGE) (SRS 3.6.1).
- * Quyền thực hiện: SELLER, ADMIN.
+ * Điều chỉnh số lượng tồn kho theo thực tế kiểm kê tại kho (SRS 3.6.1).
+ * Hỗ trợ các hình thức:
+ * - STOCK_IN: Nhập thêm hàng vào kho
+ * - STOCK_OUT: Xuất kho
+ * - DAMAGE: Đánh dấu hàng hư hỏng
+ * - QUARANTINE: Chuyển hàng vào diện cách ly / chờ thẩm định
+ * - RELEASE_QUARANTINE: Giải phóng hàng cách ly đạt chuẩn về khả dụng
+ * - DISPOSE_DAMAGED: Thanh lý / tiêu hủy hàng hỏng
+ * - TRANSFER_OUT / TRANSFER_IN: Điều chuyển kho
+ * Quyền thực hiện: SELLER, ADMIN, SUPPORT_STAFF.
  * Cơ chế: Lưu sổ cái biến động (Append-Only Inventory Ledger) và ngăn chặn bán âm (ALLOW_OVERSELL: false).
  */
 export class AdjustInventoryUseCase {
@@ -34,11 +42,21 @@ export class AdjustInventoryUseCase {
       throw new Error('Mã SKU sản phẩm không được để trống.');
     }
 
-    const validTypes: InventoryAdjustmentType[] = ['STOCK_IN', 'STOCK_OUT', 'DAMAGE'];
+    const validTypes: InventoryAdjustmentType[] = [
+      'STOCK_IN',
+      'STOCK_OUT',
+      'DAMAGE',
+      'QUARANTINE',
+      'RELEASE_QUARANTINE',
+      'DISPOSE_DAMAGED',
+      'TRANSFER_OUT',
+      'TRANSFER_IN',
+      'TRANSFER_CANCEL_RETURN',
+    ];
     const normalizedType = (adjustmentType || '').trim().toUpperCase() as InventoryAdjustmentType;
     if (!validTypes.includes(normalizedType)) {
       throw new Error(
-        `Loại điều chỉnh '${adjustmentType}' không hợp lệ. Chỉ chấp nhận 'STOCK_IN', 'STOCK_OUT', hoặc 'DAMAGE'.`,
+        `Loại điều chỉnh '${adjustmentType}' không hợp lệ. Các loại hỗ trợ: ${validTypes.join(', ')}.`,
       );
     }
 
@@ -53,15 +71,30 @@ export class AdjustInventoryUseCase {
     }
 
     const targetWarehouseId = warehouseId?.trim() || SkuInventory.DEFAULT_WAREHOUSE_ID;
-    const inventory = await this.inventoryRepository.findBySkuAndWarehouse(
+    let inventory = await this.inventoryRepository.findBySkuAndWarehouse(
       sku.trim(),
       targetWarehouseId,
     );
 
     if (!inventory) {
-      throw new Error(
-        `Không tìm thấy dữ liệu tồn kho cho SKU '${sku}' tại kho '${targetWarehouseId}'.`,
-      );
+      if (normalizedType === 'STOCK_IN' || normalizedType === 'TRANSFER_IN') {
+        const wh = await this.inventoryRepository.findWarehouseByCode(targetWarehouseId);
+        inventory = new SkuInventory({
+          id: `inv_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+          sku: sku.trim().toUpperCase(),
+          productName: sku.trim().toUpperCase(),
+          warehouseId: targetWarehouseId,
+          warehouseName: wh ? wh.name : targetWarehouseId,
+          onHand: 0,
+          reserved: 0,
+          quarantineQuantity: 0,
+          damagedQuantity: 0,
+        });
+      } else {
+        throw new Error(
+          `Không tìm thấy dữ liệu tồn kho cho SKU '${sku}' tại kho '${targetWarehouseId}'.`,
+        );
+      }
     }
 
     // Thực thi điều chỉnh và sinh bản ghi sổ cái biến động
