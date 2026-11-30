@@ -8,6 +8,17 @@ function shouldEnableSsl(connectionString?: string): boolean {
   return /sslmode=(require|verify-ca|verify-full)/i.test(connectionString);
 }
 
+function sanitizeConnectionString(connectionString: string): string {
+  try {
+    const parsed = new URL(connectionString);
+    parsed.searchParams.delete('sslmode');
+    parsed.searchParams.delete('channel_binding');
+    return parsed.toString();
+  } catch {
+    return connectionString;
+  }
+}
+
 /**
  * Create a PostgreSQL connection pool for user-service.
  * Supports USER_DB_URL (e.g. Neon Cloud) as well as discrete USER_DB_* variables.
@@ -19,8 +30,8 @@ export function createUserDbPool(): Pool {
 
   if (connectionString) {
     return new Pool({
-      connectionString,
-      ...(ssl ? { ssl } : {}),
+      connectionString: ssl ? sanitizeConnectionString(connectionString) : connectionString,
+      ...(ssl ? { ssl: { rejectUnauthorized: true }, enableChannelBinding: true } : {}),
       max,
       idleTimeoutMillis: 30000,
       connectionTimeoutMillis: 5000,

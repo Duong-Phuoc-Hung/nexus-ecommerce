@@ -10,6 +10,17 @@ function shouldEnableSsl(connectionString?: string): boolean {
   return /sslmode=(require|verify-ca|verify-full)/i.test(connectionString);
 }
 
+function sanitizeConnectionString(connectionString: string): string {
+  try {
+    const parsed = new URL(connectionString);
+    parsed.searchParams.delete('sslmode');
+    parsed.searchParams.delete('channel_binding');
+    return parsed.toString();
+  } catch {
+    return connectionString;
+  }
+}
+
 export function getNotificationPool(): Pool {
   if (sharedPool) return sharedPool;
 
@@ -23,8 +34,8 @@ export function getNotificationPool(): Pool {
 
   if (connectionString) {
     sharedPool = new Pool({
-      connectionString,
-      ...(ssl ? { ssl } : {}),
+      connectionString: ssl ? sanitizeConnectionString(connectionString) : connectionString,
+      ...(ssl ? { ssl: { rejectUnauthorized: true }, enableChannelBinding: true } : {}),
       max,
       idleTimeoutMillis: 30000,
       connectionTimeoutMillis: 5000,

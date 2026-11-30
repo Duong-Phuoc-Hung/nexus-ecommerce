@@ -62,16 +62,27 @@ export function createApplication(options: { damageAssessor?: IDamageAssessor } 
     messageRepo = new InMemoryChatMessageRepository();
     conversationRepo = new InMemoryConversationRepository(messageRepo);
   } else {
-    const chatDbUrl =
+    const rawChatDbUrl =
       process.env.CHAT_DB_URL ||
       'postgresql://nexus_chat:nexus_password@localhost:5438/nexus_chat_db';
     const useSsl =
       process.env.CHAT_DB_SSL === 'true' ||
       process.env.DB_SSL === 'true' ||
-      /sslmode=(require|verify-ca|verify-full)/i.test(chatDbUrl);
+      /sslmode=(require|verify-ca|verify-full)/i.test(rawChatDbUrl);
+    let chatDbUrl = rawChatDbUrl;
+    if (useSsl) {
+      try {
+        const parsed = new URL(rawChatDbUrl);
+        parsed.searchParams.delete('sslmode');
+        parsed.searchParams.delete('channel_binding');
+        chatDbUrl = parsed.toString();
+      } catch {
+        chatDbUrl = rawChatDbUrl;
+      }
+    }
     const pool = new Pool({
       connectionString: chatDbUrl,
-      ...(useSsl ? { ssl: { rejectUnauthorized: false } } : {}),
+      ...(useSsl ? { ssl: { rejectUnauthorized: true }, enableChannelBinding: true } : {}),
       max: Number(process.env.CHAT_DB_POOL_MAX || process.env.DB_POOL_MAX) || 10,
     });
     conversationRepo = new PostgresConversationRepository(pool);

@@ -172,6 +172,12 @@ ON CONFLICT DO NOTHING;
 -- Email: admin@nexus.internal
 -- Mật khẩu gốc: Admin@123
 -- -----------------------------------------------------------------------------
+DO $demo_admin$
+BEGIN
+    IF current_setting('nexus.skip_demo_accounts', true) = 'on' THEN
+        RETURN;
+    END IF;
+
 INSERT INTO user_users (id, email, phone, password_hash, full_name, identify_number, status, is_deleted)
 VALUES (
     '00000000-0000-0000-0000-000000000001',
@@ -199,3 +205,5 @@ SELECT u.id, 'VIP', 100, 0, 0
 FROM user_users u
 WHERE u.email = 'admin@nexus.internal'
 ON CONFLICT (user_id) DO NOTHING;
+END;
+$demo_admin$;
