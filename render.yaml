@@ -6,8 +6,8 @@ services:
     runtime: node
     plan: free
     region: singapore
-    buildCommand: corepack enable && pnpm --pm-on-fail=ignore install --frozen-lockfile && pnpm --pm-on-fail=ignore build
-    startCommand: pnpm --pm-on-fail=ignore start:cloud
+    buildCommand: npm install --no-save --prefix /tmp/pnpm-cli pnpm@12.9.1 && /tmp/pnpm-cli/node_modules/.bin/pnpm install --frozen-lockfile && /tmp/pnpm-cli/node_modules/.bin/pnpm build
+    startCommand: node scripts/start-cloud-all-in-one.js
     healthCheckPath: /health
     envVars:
       - key: NODE_ENV
