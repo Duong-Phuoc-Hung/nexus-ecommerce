@@ -16,6 +16,7 @@ export class PrismaClientWrapper {
       const dbName =
         process.env.FULFILLMENT_DB_NAME || process.env.DB_NAME || 'nexus_fulfillment_db';
       const dbUrl =
+        process.env.FULFILLMENT_DB_URL ||
         process.env.DATABASE_URL ||
         `postgresql://${user}:${password}@${host}:${port}/${dbName}?schema=public`;
 

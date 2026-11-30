@@ -15,8 +15,8 @@ export class PrismaClientWrapper {
         process.env.CATALOG_DB_PASSWORD || process.env.DB_PASSWORD || 'nexus_password';
       const dbName = process.env.CATALOG_DB_NAME || process.env.DB_NAME || 'nexus_catalog_db';
       const rawDbUrl =
-        process.env.DATABASE_URL ||
         process.env.CATALOG_DB_URL ||
+        process.env.DATABASE_URL ||
         `postgresql://${user}:${password}@${host}:${port}/${dbName}?schema=public`;
       const dbUrl = rawDbUrl.replace('@localhost:', '@127.0.0.1:');
 

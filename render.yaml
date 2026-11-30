@@ -1,0 +1,44 @@
+# Render Blueprint (Free Tier 0-VND Single-Service All-in-One)
+# Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: nexus-ecommerce-backend
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: corepack enable && pnpm --pm-on-fail=ignore install --frozen-lockfile && pnpm --pm-on-fail=ignore build
+    startCommand: pnpm --pm-on-fail=ignore start:cloud
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_OPTIONS
+        value: --max-old-space-size=400
+      - key: DB_POOL_MAX
+        value: '5'
+      - key: DB_SSL
+        value: 'true'
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: FRONTEND_URL
+        sync: false
+      - key: USER_DB_URL
+        sync: false
+      - key: CATALOG_DB_URL
+        sync: false
+      - key: COMMERCE_DB_URL
+        sync: false
+      - key: AUCTION_DB_URL
+        sync: false
+      - key: FULFILLMENT_DB_URL
+        sync: false
+      - key: NOTIFICATION_DB_URL
+        sync: false
+      - key: CHAT_DB_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
