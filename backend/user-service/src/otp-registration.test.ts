@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import test from 'node:test';
 import { createApplication } from './app';
+import { SendRegistrationOtpUseCase } from './application/use-cases/SendRegistrationOtpUseCase';
 import { OtpRedisClient, RedisOtpStore } from './infrastructure/cache/RedisOtpStore';
+import { InMemoryUserRepository } from './infrastructure/repositories/InMemoryUserRepository';
 
 async function withUserServer<T>(run: (baseUrl: string) => Promise<T>): Promise<T> {
   process.env.NODE_ENV = 'test';
@@ -383,5 +385,41 @@ test('RedisOtpStore: Rejects RAM replay after Redis authoritative OTP expires or
     );
   } finally {
     store.close();
+  }
+});
+
+test('SendRegistrationOtpUseCase: Honors ALLOW_DEMO_OTP_FALLBACK in production only when email delivery fails', async () => {
+  const prevEnv = process.env.NODE_ENV;
+  const prevFallback = process.env.ALLOW_DEMO_OTP_FALLBACK;
+  const store = new RedisOtpStore();
+  const repo = new InMemoryUserRepository();
+
+  try {
+    process.env.NODE_ENV = 'production';
+
+    const failingUseCase = new SendRegistrationOtpUseCase(repo, store, {
+      sendOtpEmail: async () => false,
+    } as any);
+
+    delete process.env.ALLOW_DEMO_OTP_FALLBACK;
+    await assert.rejects(() => failingUseCase.execute('strict.prod@gmail.com', 'Strict User'));
+
+    process.env.ALLOW_DEMO_OTP_FALLBACK = 'true';
+    const fallbackRes = await failingUseCase.execute('demo.fallback@gmail.com', 'Demo Fallback');
+    assert.equal(fallbackRes.success, true);
+    assert.match(String(fallbackRes.devOtp), /^\d{6}$/);
+
+    const realMailUseCase = new SendRegistrationOtpUseCase(repo, store, {
+      sendOtpEmail: async () => true,
+    } as any);
+    const realMailRes = await realMailUseCase.execute('real.mail@gmail.com', 'Real Mail');
+    assert.equal(realMailRes.success, true);
+    assert.equal(realMailRes.devOtp, undefined);
+  } finally {
+    store.close();
+    if (prevEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = prevEnv;
+    if (prevFallback === undefined) delete process.env.ALLOW_DEMO_OTP_FALLBACK;
+    else process.env.ALLOW_DEMO_OTP_FALLBACK = prevFallback;
   }
 });

@@ -81,29 +81,32 @@ export class SendRegistrationOtpUseCase {
     // 6. Kích hoạt Cooldown 60 giây cho email này
     await this.otpStore.setCooldown(normalizedEmail, 60);
 
-    // 7. Bắn email qua Notification Service (Gmail SMTP)
+    // 7. Bắn email qua Notification Service (HTTPS API / Gmail SMTP)
     const emailSent = await this.notificationClient.sendOtpEmail(
       normalizedEmail,
       otpCode,
       fullName,
     );
-    if (!emailSent && process.env.NODE_ENV !== 'test') {
+    const allowDemoFallback = process.env.ALLOW_DEMO_OTP_FALLBACK === 'true';
+    if (!emailSent && process.env.NODE_ENV !== 'test' && !allowDemoFallback) {
       throw new Error(
-        'Không thể gửi email OTP. Kiểm tra Notification Service (cổng 4006) đã chạy chưa và log SMTP của nó.',
+        'Không thể gửi email OTP. Trên Render Free, cổng SMTP bị chặn — hãy cấu hình BREVO_API_KEY / RESEND_API_KEY hoặc bật ALLOW_DEMO_OTP_FALLBACK=true.',
       );
     }
 
     const response: { success: boolean; message: string; devOtp?: string } = {
       success: true,
       message:
-        'Mã xác thực OTP đã được gửi đến hòm thư Gmail của bạn. Vui lòng kiểm tra hộp thư (kể cả mục Spam).',
+        !emailSent && allowDemoFallback
+          ? 'Dịch vụ gửi mail chưa khả dụng trên gói miễn phí; vui lòng nhập mã OTP thử nghiệm hiển thị bên dưới để tiếp tục (hiệu lực 5 phút).'
+          : 'Mã xác thực OTP đã được gửi đến hòm thư Gmail của bạn. Vui lòng kiểm tra hộp thư (kể cả mục Spam).',
     };
 
-    // TUYỆT ĐỐI BẢO MẬT: Chỉ xuất devOtp khi đang chạy tự động trong test suite (NODE_ENV === 'test')
-    // hoặc khi lập trình viên chủ động bật cờ EXPOSE_DEV_OTP === 'true' trên môi trường dev local
+    // Chỉ xuất devOtp khi test tự động, dev local bật EXPOSE_DEV_OTP, hoặc operator bật ALLOW_DEMO_OTP_FALLBACK khi mail lỗi
     if (
       process.env.NODE_ENV === 'test' ||
-      (process.env.NODE_ENV === 'development' && process.env.EXPOSE_DEV_OTP === 'true')
+      (process.env.NODE_ENV === 'development' && process.env.EXPOSE_DEV_OTP === 'true') ||
+      (allowDemoFallback && !emailSent)
     ) {
       response.devOtp = otpCode;
     }

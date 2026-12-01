@@ -26,13 +26,20 @@ export interface SendEmailOptions {
   text?: string;
 }
 
+export interface EmailServiceOptions {
+  fetchImpl?: typeof fetch;
+}
+
 export class EmailService {
   private transporter: Transporter;
   private fromEmail: string;
   private fromName: string;
   private isConfigured: boolean = false;
+  private brevoApiKey: string;
+  private resendApiKey: string;
+  private fetchImpl: typeof fetch;
 
-  constructor() {
+  constructor(options: EmailServiceOptions = {}) {
     const user = process.env.SMTP_USER || process.env.GMAIL_USER;
     const pass = process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD;
     const host = process.env.SMTP_HOST;
@@ -40,19 +47,29 @@ export class EmailService {
 
     this.fromEmail = process.env.SMTP_FROM_EMAIL || user || 'no-reply@nexus.vn';
     this.fromName = process.env.SMTP_FROM_NAME || 'Nexus E-Commerce & Auction';
+    this.brevoApiKey = process.env.BREVO_API_KEY?.trim() || '';
+    this.resendApiKey = process.env.RESEND_API_KEY?.trim() || '';
+    this.fetchImpl = options.fetchImpl || globalThis.fetch;
 
     if (user && pass) {
+      const timeouts = {
+        connectionTimeout: 8000,
+        greetingTimeout: 8000,
+        socketTimeout: 10000,
+      };
       if (host) {
         this.transporter = nodemailer.createTransport({
           host,
           port: port || 587,
           secure: port === 465,
           auth: { user, pass },
+          ...timeouts,
         });
       } else {
         this.transporter = nodemailer.createTransport({
           service: 'gmail',
           auth: { user, pass },
+          ...timeouts,
         });
       }
       this.isConfigured = true;
@@ -63,6 +80,69 @@ export class EmailService {
       });
       this.isConfigured = false;
     }
+  }
+
+  private async sendViaBrevo(
+    to: string,
+    subject: string,
+    html: string,
+    text: string,
+  ): Promise<{ success: boolean; messageId?: string }> {
+    const response = await this.fetchImpl('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'api-key': this.brevoApiKey,
+        'content-type': 'application/json',
+        accept: 'application/json',
+      },
+      body: JSON.stringify({
+        sender: { name: this.fromName, email: this.fromEmail },
+        to: [{ email: to }],
+        subject,
+        htmlContent: html,
+        textContent: text,
+      }),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) {
+      const errBody = await response.text().catch(() => '');
+      console.error(`[EmailService] ❌ Brevo API error (${response.status}):`, errBody);
+      return { success: false };
+    }
+    const payload = (await response.json().catch(() => ({}))) as { messageId?: string };
+    console.log(`[EmailService] ✅ Email sent via Brevo to ${to}.`);
+    return { success: true, messageId: payload.messageId };
+  }
+
+  private async sendViaResend(
+    to: string,
+    subject: string,
+    html: string,
+    text: string,
+  ): Promise<{ success: boolean; messageId?: string }> {
+    const response = await this.fetchImpl('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${this.resendApiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: `${this.fromName} <${this.fromEmail}>`,
+        to: [to],
+        subject,
+        html,
+        text,
+      }),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) {
+      const errBody = await response.text().catch(() => '');
+      console.error(`[EmailService] ❌ Resend API error (${response.status}):`, errBody);
+      return { success: false };
+    }
+    const payload = (await response.json().catch(() => ({}))) as { id?: string };
+    console.log(`[EmailService] ✅ Email sent via Resend to ${to}.`);
+    return { success: true, messageId: payload.id };
   }
 
   public async sendEmail(
@@ -81,9 +161,20 @@ export class EmailService {
         return { success: true, messageId: `<mock-${Date.now()}@nexus.local>` };
       }
 
+      const textBody = options.text || options.html.replace(/<[^>]+>/g, '');
+
+      // Ưu tiên HTTPS API (port 443) vì Render Free chặn các cổng SMTP 25/465/587
+      if (this.brevoApiKey) {
+        return await this.sendViaBrevo(options.to, options.subject, options.html, textBody);
+      }
+
+      if (this.resendApiKey) {
+        return await this.sendViaResend(options.to, options.subject, options.html, textBody);
+      }
+
       if (!this.isConfigured) {
         console.error(
-          '[EmailService] ❌ Thông tin xác thực SMTP (SMTP_USER / SMTP_PASS) chưa được cấu hình qua biến môi trường.',
+          '[EmailService] ❌ Chưa cấu hình BREVO_API_KEY / RESEND_API_KEY hoặc SMTP (SMTP_USER / SMTP_PASS).',
         );
         return { success: false };
       }
@@ -94,7 +185,7 @@ export class EmailService {
         to: options.to,
         subject: options.subject,
         html: options.html,
-        text: options.text || options.html.replace(/<[^>]+>/g, ''),
+        text: textBody,
       });
 
       console.log(`[EmailService] ✅ Email sent to ${options.to}. MessageId: ${info.messageId}`);
@@ -177,7 +268,7 @@ export class EmailService {
         </p>
 
         <div style="text-align: center; margin: 30px 0;">
-          <a href="http://localhost:3000/auctions" style="background-color: #2563eb; color: #ffffff; text-decoration: none; font-weight: 600; font-size: 15px; padding: 12px 28px; border-radius: 8px; display: inline-block;">
+          <a href="${escapeHtml((process.env.FRONTEND_URL || 'http://localhost:3000').replace(/\/$/, ''))}/auctions" style="background-color: #2563eb; color: #ffffff; text-decoration: none; font-weight: 600; font-size: 15px; padding: 12px 28px; border-radius: 8px; display: inline-block;">
             Khám Phá Sàn Đấu Giá Ngay →
           </a>
         </div>

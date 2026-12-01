@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import test from 'node:test';
 import { createApplication } from './app';
+import { EmailService } from './infrastructure/email/EmailService';
 
 const TEST_EMAIL_KEY =
   process.env.EMAIL_DELIVERY_SECRET || 'nexus_email_delivery_secret_for_dev_and_test_32_chars';
@@ -299,4 +300,73 @@ test('GET /api/v1/notifications alias and /preferences endpoints', async () => {
     const putPrefsJson = (await putPrefsRes.json()) as any;
     assert.equal(putPrefsJson.success, true);
   });
+});
+
+test('EmailService delivers real-domain email via Brevo HTTPS API when BREVO_API_KEY is configured', async () => {
+  const prevBrevo = process.env.BREVO_API_KEY;
+  const prevFrom = process.env.SMTP_FROM_EMAIL;
+  process.env.BREVO_API_KEY = 'xkeysib-test-key';
+  process.env.SMTP_FROM_EMAIL = 'sender@gmail.com';
+  const calls: Array<{ url: string; init?: RequestInit }> = [];
+
+  try {
+    const svc = new EmailService({
+      fetchImpl: (async (url: string | URL | Request, init?: RequestInit) => {
+        calls.push({ url: String(url), init });
+        return new Response(JSON.stringify({ messageId: '<brevo-123>' }), {
+          status: 201,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }) as typeof fetch,
+    });
+
+    const ok = await svc.sendOtpEmail('buyer@gmail.com', '456789', 'Test Buyer');
+    assert.equal(ok, true);
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].url, 'https://api.brevo.com/v3/smtp/email');
+    const body = JSON.parse(String(calls[0].init?.body || '{}'));
+    assert.equal(body.sender.email, 'sender@gmail.com');
+    assert.equal(body.to[0].email, 'buyer@gmail.com');
+  } finally {
+    if (prevBrevo === undefined) delete process.env.BREVO_API_KEY;
+    else process.env.BREVO_API_KEY = prevBrevo;
+    if (prevFrom === undefined) delete process.env.SMTP_FROM_EMAIL;
+    else process.env.SMTP_FROM_EMAIL = prevFrom;
+  }
+});
+
+test('EmailService delivers real-domain email via Resend HTTPS API when RESEND_API_KEY is configured', async () => {
+  const prevBrevo = process.env.BREVO_API_KEY;
+  const prevResend = process.env.RESEND_API_KEY;
+  const prevFrom = process.env.SMTP_FROM_EMAIL;
+  delete process.env.BREVO_API_KEY;
+  process.env.RESEND_API_KEY = 're_test_key';
+  process.env.SMTP_FROM_EMAIL = 'sender@nexus.vn';
+  const calls: Array<{ url: string; init?: RequestInit }> = [];
+
+  try {
+    const svc = new EmailService({
+      fetchImpl: (async (url: string | URL | Request, init?: RequestInit) => {
+        calls.push({ url: String(url), init });
+        return new Response(JSON.stringify({ id: 're_msg_1' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }) as typeof fetch,
+    });
+
+    const ok = await svc.sendOtpEmail('buyer@gmail.com', '654321', 'Test Buyer');
+    assert.equal(ok, true);
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].url, 'https://api.resend.com/emails');
+    const body = JSON.parse(String(calls[0].init?.body || '{}'));
+    assert.equal(body.to[0], 'buyer@gmail.com');
+  } finally {
+    if (prevBrevo === undefined) delete process.env.BREVO_API_KEY;
+    else process.env.BREVO_API_KEY = prevBrevo;
+    if (prevResend === undefined) delete process.env.RESEND_API_KEY;
+    else process.env.RESEND_API_KEY = prevResend;
+    if (prevFrom === undefined) delete process.env.SMTP_FROM_EMAIL;
+    else process.env.SMTP_FROM_EMAIL = prevFrom;
+  }
 });
