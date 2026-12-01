@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { GetSkuInventoryUseCase } from '../../../application/use-cases/GetSkuInventoryUseCase';
 import { AdjustInventoryUseCase } from '../../../application/use-cases/AdjustInventoryUseCase';
+import { CreateWarehouseUseCase } from '../../../application/use-cases/CreateWarehouseUseCase';
 import { IInventoryRepository } from '../../../domain/repositories/IInventoryRepository';
 import { AuthenticatedRequest } from '../../../infrastructure/security/auth';
 import { PrismaClientWrapper } from '../../../infrastructure/database/PrismaClient';
@@ -10,12 +11,13 @@ export class InventoryController {
     private readonly getSkuInventoryUseCase: GetSkuInventoryUseCase,
     private readonly adjustInventoryUseCase: AdjustInventoryUseCase,
     private readonly inventoryRepository?: IInventoryRepository,
+    private readonly createWarehouseUseCase?: CreateWarehouseUseCase,
   ) {}
 
   /**
    * GET /api/v1/fulfillments/inventory
-   * Tra cứu tồn kho chuẩn SKU: { sku, productName, warehouseId, warehouseName, onHand, reserved, available }
-   * trong đó available = onHand - reserved (SRS 2.6, 3.6.1).
+   * Tra cứu tồn kho chuẩn SKU: { sku, productName, warehouseId, warehouseName, onHand, reserved, available, quarantineQuantity, damagedQuantity }
+   * với available = Math.max(0, onHand - reserved - quarantineQuantity - damagedQuantity) (SRS 2.6, 3.6.1).
    */
   public async listInventory(req: Request, res: Response): Promise<void> {
     try {
@@ -53,7 +55,8 @@ export class InventoryController {
 
   /**
    * POST /api/v1/fulfillments/inventory/adjust
-   * Điều chỉnh số lượng tồn kho onHand (STOCK_IN, STOCK_OUT, DAMAGE) và lưu sổ cái kiểm toán (SRS 3.6.1).
+   * Điều chỉnh số lượng tồn kho onHand (STOCK_IN, STOCK_OUT, DAMAGE, QUARANTINE, RELEASE_QUARANTINE, DISPOSE_DAMAGED)
+   * và lưu sổ cái kiểm toán (SRS 3.6.1).
    */
   public async adjustInventory(req: Request, res: Response): Promise<void> {
     try {
@@ -123,19 +126,11 @@ export class InventoryController {
    */
   public async listWarehouses(_req: Request, res: Response): Promise<void> {
     try {
-      if (process.env.USE_IN_MEMORY_DB === 'true') {
+      if (this.inventoryRepository) {
+        const warehouses = await this.inventoryRepository.listWarehouses();
         res.status(200).json({
           success: true,
-          data: [
-            {
-              id: 'WH_001',
-              code: 'WH_001',
-              name: 'Kho Tổng TP.HCM',
-              city: 'Hồ Chí Minh',
-              address: 'Khu Công Nghệ Cao, TP. Thủ Đức',
-              isActive: true,
-            },
-          ],
+          data: warehouses.map((w) => w.toResponseDto()),
         });
         return;
       }
@@ -162,6 +157,41 @@ export class InventoryController {
       res.status(500).json({
         success: false,
         error: 'Không thể tải danh sách kho hàng.',
+      });
+    }
+  }
+
+  /**
+   * POST /api/v1/fulfillments/inventory/warehouses
+   * Tạo thêm kho vật lý mới (SRS 3.6.1 Multi-Warehouse Management).
+   */
+  public async createWarehouse(req: Request, res: Response): Promise<void> {
+    try {
+      if (!this.createWarehouseUseCase) {
+        res.status(500).json({
+          success: false,
+          error: 'CreateWarehouseUseCase chưa được khởi tạo.',
+        });
+        return;
+      }
+
+      const { code, name, address, city } = req.body || {};
+      const result = await this.createWarehouseUseCase.execute({
+        code,
+        name,
+        address,
+        city,
+      });
+
+      res.status(201).json({
+        success: true,
+        message: `Đã tạo kho vật lý "${result.name}" (${result.code}) thành công.`,
+        data: result,
+      });
+    } catch (error: any) {
+      res.status(400).json({
+        success: false,
+        error: error.message || 'Không thể tạo kho vật lý.',
       });
     }
   }

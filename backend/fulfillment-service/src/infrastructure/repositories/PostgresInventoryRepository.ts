@@ -6,6 +6,7 @@ import {
   InventoryLedgerEntry,
   InventoryAdjustmentType,
 } from '../../domain/entities/Inventory';
+import { Warehouse } from '../../domain/entities/Warehouse';
 import {
   IInventoryRepository,
   InventorySearchCriteria,
@@ -48,23 +49,39 @@ export class PostgresInventoryRepository implements IInventoryRepository {
   }
 
   private async seedInitialInventories(): Promise<void> {
-    // 1. Đảm bảo Warehouse WH_001 tồn tại
-    let defaultWarehouse = await this.prisma.warehouse.findUnique({
-      where: { code: SkuInventory.DEFAULT_WAREHOUSE_ID },
-    });
+    // 1. Đảm bảo các kho mẫu WH_001, WH_002, WH_003 tồn tại
+    const defaultWarehouses = [
+      {
+        code: 'WH_001',
+        name: 'Kho Tổng TP.HCM',
+        address: 'Khu Công Nghệ Cao, TP. Thủ Đức',
+        city: 'Hồ Chí Minh',
+      },
+      {
+        code: 'WH_002',
+        name: 'Kho Phân Phối Hà Nội',
+        address: 'Khu Công Nghiệp Thăng Long, Đông Anh',
+        city: 'Hà Nội',
+      },
+      {
+        code: 'WH_003',
+        name: 'Kho Miền Trung - Đà Nẵng',
+        address: 'Khu Công Nghiệp Hòa Khánh, Quận Liên Chiểu',
+        city: 'Đà Nẵng',
+      },
+    ];
 
-    if (!defaultWarehouse) {
-      defaultWarehouse = await this.prisma.warehouse.create({
-        data: {
-          code: SkuInventory.DEFAULT_WAREHOUSE_ID,
-          name: SkuInventory.DEFAULT_WAREHOUSE_NAME,
-          address: 'Khu Công Nghệ Cao, TP. Thủ Đức',
-          city: 'Hồ Chí Minh',
-          isActive: true,
-        },
+    const whMap = new Map<string, any>();
+    for (const w of defaultWarehouses) {
+      const createdWh = await this.prisma.warehouse.upsert({
+        where: { code: w.code },
+        update: { name: w.name, address: w.address, city: w.city, isActive: true },
+        create: { code: w.code, name: w.name, address: w.address, city: w.city, isActive: true },
       });
+      whMap.set(w.code, createdWh);
     }
 
+    const defaultWarehouse = whMap.get(SkuInventory.DEFAULT_WAREHOUSE_ID);
     const samples = loadSeedInventory();
     // Bổ sung SKU mẫu theo tài liệu đặc tả Người 3
     const specSample = new SkuInventory({
@@ -75,7 +92,9 @@ export class PostgresInventoryRepository implements IInventoryRepository {
       warehouseName: SkuInventory.DEFAULT_WAREHOUSE_NAME,
       onHand: 20,
       reserved: 4,
-      unavailableQuantity: 0,
+      quarantineQuantity: 1,
+      damagedQuantity: 0,
+      unavailableQuantity: 1,
     });
     const allSamples = [...samples, specSample];
 
@@ -88,6 +107,8 @@ export class PostgresInventoryRepository implements IInventoryRepository {
           totalQuantity: inv.onHand,
           availableQuantity: inv.available,
           reservedQuantity: inv.reserved,
+          quarantineQuantity: inv.quarantineQuantity,
+          damagedQuantity: inv.damagedQuantity,
           unavailableQuantity: inv.unavailableQuantity,
         },
         create: {
@@ -97,6 +118,8 @@ export class PostgresInventoryRepository implements IInventoryRepository {
           totalQuantity: inv.onHand,
           availableQuantity: inv.available,
           reservedQuantity: inv.reserved,
+          quarantineQuantity: inv.quarantineQuantity,
+          damagedQuantity: inv.damagedQuantity,
           unavailableQuantity: inv.unavailableQuantity,
         },
       });
@@ -156,7 +179,7 @@ export class PostgresInventoryRepository implements IInventoryRepository {
       };
     }
 
-    if (criteria.warehouseId && criteria.warehouseId.trim()) {
+    if (criteria.warehouseId && criteria.warehouseId.trim() && criteria.warehouseId !== 'ALL') {
       where.warehouse = {
         code: criteria.warehouseId.trim(),
       };
@@ -190,7 +213,7 @@ export class PostgresInventoryRepository implements IInventoryRepository {
     const targetWarehouseCode = (inventory.warehouseId || SkuInventory.DEFAULT_WAREHOUSE_ID).trim();
 
     await this.prisma.$transaction(async (tx) => {
-      const warehouse = await tx.warehouse.findUnique({
+      let warehouse = await tx.warehouse.findUnique({
         where: { code: targetWarehouseCode },
       });
 
@@ -214,6 +237,8 @@ export class PostgresInventoryRepository implements IInventoryRepository {
               totalQuantity: inventory.onHand,
               availableQuantity: inventory.available,
               reservedQuantity: inventory.reserved,
+              quarantineQuantity: inventory.quarantineQuantity,
+              damagedQuantity: inventory.damagedQuantity,
               unavailableQuantity: inventory.unavailableQuantity,
             },
           })
@@ -225,6 +250,8 @@ export class PostgresInventoryRepository implements IInventoryRepository {
               totalQuantity: inventory.onHand,
               availableQuantity: inventory.available,
               reservedQuantity: inventory.reserved,
+              quarantineQuantity: inventory.quarantineQuantity,
+              damagedQuantity: inventory.damagedQuantity,
               unavailableQuantity: inventory.unavailableQuantity,
             },
           });
@@ -277,6 +304,66 @@ export class PostgresInventoryRepository implements IInventoryRepository {
     }));
   }
 
+  public async listWarehouses(): Promise<Warehouse[]> {
+    const rows = await this.prisma.warehouse.findMany({
+      where: { isActive: true },
+      orderBy: { id: 'asc' },
+    });
+    return rows.map(
+      (w) =>
+        new Warehouse({
+          id: String(w.id),
+          code: w.code,
+          name: w.name,
+          address: w.address,
+          city: w.city,
+          isActive: w.isActive,
+          createdAt: w.createdAt,
+          updatedAt: w.updatedAt,
+        }),
+    );
+  }
+
+  public async createWarehouse(warehouse: Warehouse): Promise<Warehouse> {
+    const created = await this.prisma.warehouse.create({
+      data: {
+        code: warehouse.code,
+        name: warehouse.name,
+        address: warehouse.address,
+        city: warehouse.city,
+        isActive: warehouse.isActive,
+      },
+    });
+
+    return new Warehouse({
+      id: String(created.id),
+      code: created.code,
+      name: created.name,
+      address: created.address,
+      city: created.city,
+      isActive: created.isActive,
+      createdAt: created.createdAt,
+      updatedAt: created.updatedAt,
+    });
+  }
+
+  public async findWarehouseByCode(code: string): Promise<Warehouse | null> {
+    const row = await this.prisma.warehouse.findUnique({
+      where: { code: code.trim().toUpperCase() },
+    });
+    if (!row) return null;
+    return new Warehouse({
+      id: String(row.id),
+      code: row.code,
+      name: row.name,
+      address: row.address,
+      city: row.city,
+      isActive: row.isActive,
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
+    });
+  }
+
   private mapToDomain(row: any): SkuInventory {
     const defaultWarehouseId = SkuInventory.DEFAULT_WAREHOUSE_ID;
     const defaultWarehouseName = SkuInventory.DEFAULT_WAREHOUSE_NAME;
@@ -284,12 +371,14 @@ export class PostgresInventoryRepository implements IInventoryRepository {
     return new SkuInventory({
       id: String(row.id),
       sku: row.skuCode,
-      productName: row.skuCode, // Tên SKU đại diện
+      productName: row.skuCode,
       warehouseId: row.warehouse?.code || defaultWarehouseId,
       warehouseName: row.warehouse?.name || defaultWarehouseName,
       onHand: row.totalQuantity,
       reserved: row.reservedQuantity,
-      unavailableQuantity: row.unavailableQuantity,
+      quarantineQuantity: row.quarantineQuantity ?? 0,
+      damagedQuantity: row.damagedQuantity ?? 0,
+      unavailableQuantity: row.unavailableQuantity ?? 0,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
     });
