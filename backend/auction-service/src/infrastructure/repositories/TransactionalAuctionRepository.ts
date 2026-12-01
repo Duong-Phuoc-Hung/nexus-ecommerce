@@ -215,6 +215,7 @@ export class TransactionalAuctionRepository implements IAuctionRepository {
     orderId?: string | null;
     status?: 'PENDING_PAYMENT' | 'PAID' | 'TIMEOUT_PENALIZED';
     settledAt?: Date;
+    forceResetPayment?: boolean;
   }): Promise<PersistedSettlement> {
     const row = await this.prisma.auctionSettlement.upsert({
       where: { auctionId: data.auctionId },
@@ -232,7 +233,15 @@ export class TransactionalAuctionRepository implements IAuctionRepository {
         winnerId: data.winnerId,
         winningBidAmount: data.winningBidAmount,
         ...(data.orderId !== undefined ? { orderId: data.orderId } : {}),
-        ...(data.status && data.status !== 'PENDING_PAYMENT' ? { status: data.status } : {}),
+        ...(data.forceResetPayment
+          ? {
+              paymentDeadline: data.paymentDeadline,
+              settledAt: data.settledAt ?? new Date(),
+              status: data.status ?? 'PENDING_PAYMENT',
+            }
+          : data.status && data.status !== 'PENDING_PAYMENT'
+            ? { status: data.status }
+            : {}),
       },
     });
     return {

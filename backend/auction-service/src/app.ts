@@ -88,14 +88,14 @@ export function createApplication(
   const transaction = inMemory
     ? createInMemoryAuctionTransaction(auctionRepository)
     : createPostgresAuctionTransaction();
-  const mutations = createAuctionMutations(transaction, userReputationClient);
+  const eventPublisher = new RabbitMqEventPublisher();
+  const mutations = createAuctionMutations(transaction, userReputationClient, eventPublisher);
 
   const getAuctionDetailUseCase = new GetAuctionDetailUseCase(auctionRepository);
   const createAuctionRoomUseCase = new CreateAuctionRoomUseCase(auctionRepository);
   const getBidHistoryUseCase = new GetBidHistoryUseCase(auctionRepository);
   const commerceOrderClient = new HttpCommerceOrderClient();
   const auctionCheckoutUseCase = new AuctionCheckoutUseCase(auctionRepository, commerceOrderClient);
-  const eventPublisher = new RabbitMqEventPublisher();
   const settleAuctionUseCase: Pick<SettleAuctionUseCase, 'execute'> = {
     execute: (input) =>
       transaction.run(input.auctionId, (repo) =>
@@ -120,7 +120,7 @@ export function createApplication(
 
   // Khởi chạy background worker mở/đóng/chốt phiên theo lịch khi không chạy test unit cô lập
   if (process.env.DISABLE_AUCTION_WORKER !== 'true' && process.env.NODE_ENV !== 'test') {
-    const worker = new AuctionLifecycleWorker(auctionRepository);
+    const worker = new AuctionLifecycleWorker(auctionRepository, 15_000, eventPublisher);
     worker.start();
   }
 

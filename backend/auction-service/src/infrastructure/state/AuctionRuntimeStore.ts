@@ -30,7 +30,7 @@ export interface AuctionTimelineEvent {
 export interface AuctionSettlementRecord {
   auctionId: string;
   outcome: AuctionSettlementOutcome;
-  closedReason?: 'TIME_EXPIRED' | 'BUY_NOW' | 'ADMIN_CANCELLED';
+  closedReason?: 'TIME_EXPIRED' | 'BUY_NOW' | 'ADMIN_CANCELLED' | 'RUNNER_UP_PROMOTED';
   winnerId?: string;
   winnerAlias?: string;
   winnerName?: string | null;
@@ -73,7 +73,7 @@ export interface BidIdempotencyRecord {
   createdAt: number;
 }
 
-export const PAYMENT_DEADLINE_MS = 60 * 60 * 1000;
+export const PAYMENT_DEADLINE_MS = 48 * 60 * 60 * 1000;
 
 class AuctionRuntimeStoreImpl {
   private readonly meta = new Map<string, AuctionMetaRecord>();

@@ -41,6 +41,7 @@ export interface IAuctionRepository {
     orderId?: string | null;
     status?: 'PENDING_PAYMENT' | 'PAID' | 'TIMEOUT_PENALIZED';
     settledAt?: Date;
+    forceResetPayment?: boolean;
   }): Promise<PersistedSettlement>;
   saveRoomAcl?(
     auctionId: string,

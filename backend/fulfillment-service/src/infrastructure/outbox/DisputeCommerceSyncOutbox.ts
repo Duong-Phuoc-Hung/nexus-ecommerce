@@ -50,7 +50,7 @@ export class DisputeCommerceSyncOutbox {
       const existing = this.memory.get(input.idempotencyKey);
       if (existing) return existing;
       const rec: DisputeSyncOutboxRecord = {
-        id: `outbox_${crypto.randomUUID().slice(0, 12)}`,
+        id: crypto.randomUUID(),
         ...input,
         status: 'PENDING',
         attemptCount: 0,
@@ -65,7 +65,7 @@ export class DisputeCommerceSyncOutbox {
       return rec;
     }
 
-    const id = `outbox_${crypto.randomUUID().slice(0, 12)}`;
+    const id = crypto.randomUUID();
     await this.prisma.$executeRawUnsafe(
       `INSERT INTO fulfillment_dispute_sync_outbox (
          id, case_id, order_id, decision, refund_amount, note, arbitrator_id,

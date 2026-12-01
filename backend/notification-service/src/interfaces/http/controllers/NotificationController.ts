@@ -409,7 +409,7 @@ export class NotificationController {
 
       const { recipientId, recipientEmail, channel, category, title, body, href } = req.body || {};
       const now = new Date();
-      const id = `ntf_${crypto.randomUUID().slice(0, 12)}`;
+      const id = crypto.randomUUID();
       const resolvedRecipient = String(recipientId || authUser.sub).trim();
       const resolvedChannel = Object.values(NotificationChannel).includes(channel)
         ? channel
@@ -530,7 +530,7 @@ export class NotificationController {
       }
 
       const now = new Date();
-      const id = `ntf_${crypto.randomUUID().slice(0, 12)}`;
+      const id = crypto.randomUUID();
       const resolvedChannel = Object.values(NotificationChannel).includes(channel)
         ? channel
         : NotificationChannel.IN_APP;

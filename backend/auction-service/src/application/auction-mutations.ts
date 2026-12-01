@@ -4,6 +4,7 @@ import { CancelAuctionInput, CancelAuctionUseCase } from './use-cases/CancelAuct
 import { PlaceBidInput, PlaceBidUseCase } from './use-cases/PlaceBidUseCase';
 import { UpdateAuctionInput, UpdateAuctionUseCase } from './use-cases/UpdateAuctionUseCase';
 import { IUserReputationClient } from './ports/IUserReputationClient';
+import { IEventPublisher } from './ports/IEventPublisher';
 
 export interface AuctionMutationTransaction {
   run<T>(id: string, operation: (repository: IAuctionRepository) => Promise<T>): Promise<T>;
@@ -12,6 +13,7 @@ export interface AuctionMutationTransaction {
 export function createAuctionMutations(
   transaction: AuctionMutationTransaction,
   userReputationClient?: IUserReputationClient,
+  eventPublisher?: IEventPublisher,
 ) {
   return {
     bid: {
@@ -22,7 +24,9 @@ export function createAuctionMutations(
     },
     buy: {
       execute: (input: BuyNowInput) =>
-        transaction.run(input.auctionId, (repo) => new BuyNowUseCase(repo).execute(input)),
+        transaction.run(input.auctionId, (repo) =>
+          new BuyNowUseCase(repo, eventPublisher).execute(input),
+        ),
     },
     cancel: {
       execute: (input: CancelAuctionInput) =>

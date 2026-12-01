@@ -1,5 +1,6 @@
 import { IAuctionRepository } from '../../domain/repositories/IAuctionRepository';
 import { AuctionNotFoundException } from '../../domain/exceptions/AuctionNotFoundException';
+import { IEventPublisher } from '../ports/IEventPublisher';
 import {
   auctionRuntimeStore,
   PAYMENT_DEADLINE_MS,
@@ -22,7 +23,10 @@ export interface BuyNowResult {
 }
 
 export class BuyNowUseCase {
-  constructor(private readonly auctionRepository: IAuctionRepository) {}
+  constructor(
+    private readonly auctionRepository: IAuctionRepository,
+    private readonly eventPublisher?: IEventPublisher,
+  ) {}
 
   public async execute(input: BuyNowInput): Promise<BuyNowResult> {
     const { auctionId, buyerId } = input;
@@ -97,6 +101,18 @@ export class BuyNowUseCase {
       occurredAt: settledAt,
       metadata: { winnerId: buyerId, purchasePrice: auction.currentHighestBid, paymentDueAt },
     });
+
+    if (this.eventPublisher) {
+      await this.eventPublisher.publish('auction.settled.won', {
+        auctionId: auction.id,
+        winnerId: buyerId,
+        sellerId: auction.sellerId,
+        productId: auction.productId,
+        finalPrice: auction.currentHighestBid,
+        paymentDeadline: paymentDueAt,
+        settledAt,
+      });
+    }
 
     return {
       auctionId: auction.id,

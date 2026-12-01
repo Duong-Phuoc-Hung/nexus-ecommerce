@@ -2400,7 +2400,6 @@ export namespace Prisma {
   export type SkuInventoryAvgAggregateOutputType = {
     id: number | null
     warehouseId: number | null
-    productId: number | null
     totalQuantity: number | null
     availableQuantity: number | null
     reservedQuantity: number | null
@@ -2410,7 +2409,6 @@ export namespace Prisma {
   export type SkuInventorySumAggregateOutputType = {
     id: bigint | null
     warehouseId: bigint | null
-    productId: bigint | null
     totalQuantity: number | null
     availableQuantity: number | null
     reservedQuantity: number | null
@@ -2420,7 +2418,7 @@ export namespace Prisma {
   export type SkuInventoryMinAggregateOutputType = {
     id: bigint | null
     warehouseId: bigint | null
-    productId: bigint | null
+    productId: string | null
     skuCode: string | null
     totalQuantity: number | null
     availableQuantity: number | null
@@ -2433,7 +2431,7 @@ export namespace Prisma {
   export type SkuInventoryMaxAggregateOutputType = {
     id: bigint | null
     warehouseId: bigint | null
-    productId: bigint | null
+    productId: string | null
     skuCode: string | null
     totalQuantity: number | null
     availableQuantity: number | null
@@ -2461,7 +2459,6 @@ export namespace Prisma {
   export type SkuInventoryAvgAggregateInputType = {
     id?: true
     warehouseId?: true
-    productId?: true
     totalQuantity?: true
     availableQuantity?: true
     reservedQuantity?: true
@@ -2471,7 +2468,6 @@ export namespace Prisma {
   export type SkuInventorySumAggregateInputType = {
     id?: true
     warehouseId?: true
-    productId?: true
     totalQuantity?: true
     availableQuantity?: true
     reservedQuantity?: true
@@ -2607,7 +2603,7 @@ export namespace Prisma {
   export type SkuInventoryGroupByOutputType = {
     id: bigint
     warehouseId: bigint
-    productId: bigint
+    productId: string
     skuCode: string
     totalQuantity: number
     availableQuantity: number
@@ -2697,7 +2693,7 @@ export namespace Prisma {
     scalars: $Extensions.GetPayloadResult<{
       id: bigint
       warehouseId: bigint
-      productId: bigint
+      productId: string
       skuCode: string
       totalQuantity: number
       availableQuantity: number
@@ -3102,7 +3098,7 @@ export namespace Prisma {
   interface SkuInventoryFieldRefs {
     readonly id: FieldRef<"SkuInventory", 'BigInt'>
     readonly warehouseId: FieldRef<"SkuInventory", 'BigInt'>
-    readonly productId: FieldRef<"SkuInventory", 'BigInt'>
+    readonly productId: FieldRef<"SkuInventory", 'String'>
     readonly skuCode: FieldRef<"SkuInventory", 'String'>
     readonly totalQuantity: FieldRef<"SkuInventory", 'Int'>
     readonly availableQuantity: FieldRef<"SkuInventory", 'Int'>
@@ -7881,7 +7877,7 @@ export namespace Prisma {
     NOT?: SkuInventoryWhereInput | SkuInventoryWhereInput[]
     id?: BigIntFilter<"SkuInventory"> | bigint | number
     warehouseId?: BigIntFilter<"SkuInventory"> | bigint | number
-    productId?: BigIntFilter<"SkuInventory"> | bigint | number
+    productId?: StringFilter<"SkuInventory"> | string
     skuCode?: StringFilter<"SkuInventory"> | string
     totalQuantity?: IntFilter<"SkuInventory"> | number
     availableQuantity?: IntFilter<"SkuInventory"> | number
@@ -7915,7 +7911,7 @@ export namespace Prisma {
     OR?: SkuInventoryWhereInput[]
     NOT?: SkuInventoryWhereInput | SkuInventoryWhereInput[]
     warehouseId?: BigIntFilter<"SkuInventory"> | bigint | number
-    productId?: BigIntFilter<"SkuInventory"> | bigint | number
+    productId?: StringFilter<"SkuInventory"> | string
     skuCode?: StringFilter<"SkuInventory"> | string
     totalQuantity?: IntFilter<"SkuInventory"> | number
     availableQuantity?: IntFilter<"SkuInventory"> | number
@@ -7951,7 +7947,7 @@ export namespace Prisma {
     NOT?: SkuInventoryScalarWhereWithAggregatesInput | SkuInventoryScalarWhereWithAggregatesInput[]
     id?: BigIntWithAggregatesFilter<"SkuInventory"> | bigint | number
     warehouseId?: BigIntWithAggregatesFilter<"SkuInventory"> | bigint | number
-    productId?: BigIntWithAggregatesFilter<"SkuInventory"> | bigint | number
+    productId?: StringWithAggregatesFilter<"SkuInventory"> | string
     skuCode?: StringWithAggregatesFilter<"SkuInventory"> | string
     totalQuantity?: IntWithAggregatesFilter<"SkuInventory"> | number
     availableQuantity?: IntWithAggregatesFilter<"SkuInventory"> | number
@@ -8408,7 +8404,7 @@ export namespace Prisma {
 
   export type SkuInventoryCreateInput = {
     id?: bigint | number
-    productId: bigint | number
+    productId: string
     skuCode: string
     totalQuantity?: number
     availableQuantity?: number
@@ -8423,7 +8419,7 @@ export namespace Prisma {
   export type SkuInventoryUncheckedCreateInput = {
     id?: bigint | number
     warehouseId: bigint | number
-    productId: bigint | number
+    productId: string
     skuCode: string
     totalQuantity?: number
     availableQuantity?: number
@@ -8436,7 +8432,7 @@ export namespace Prisma {
 
   export type SkuInventoryUpdateInput = {
     id?: BigIntFieldUpdateOperationsInput | bigint | number
-    productId?: BigIntFieldUpdateOperationsInput | bigint | number
+    productId?: StringFieldUpdateOperationsInput | string
     skuCode?: StringFieldUpdateOperationsInput | string
     totalQuantity?: IntFieldUpdateOperationsInput | number
     availableQuantity?: IntFieldUpdateOperationsInput | number
@@ -8451,7 +8447,7 @@ export namespace Prisma {
   export type SkuInventoryUncheckedUpdateInput = {
     id?: BigIntFieldUpdateOperationsInput | bigint | number
     warehouseId?: BigIntFieldUpdateOperationsInput | bigint | number
-    productId?: BigIntFieldUpdateOperationsInput | bigint | number
+    productId?: StringFieldUpdateOperationsInput | string
     skuCode?: StringFieldUpdateOperationsInput | string
     totalQuantity?: IntFieldUpdateOperationsInput | number
     availableQuantity?: IntFieldUpdateOperationsInput | number
@@ -8465,7 +8461,7 @@ export namespace Prisma {
   export type SkuInventoryCreateManyInput = {
     id?: bigint | number
     warehouseId: bigint | number
-    productId: bigint | number
+    productId: string
     skuCode: string
     totalQuantity?: number
     availableQuantity?: number
@@ -8477,7 +8473,7 @@ export namespace Prisma {
 
   export type SkuInventoryUpdateManyMutationInput = {
     id?: BigIntFieldUpdateOperationsInput | bigint | number
-    productId?: BigIntFieldUpdateOperationsInput | bigint | number
+    productId?: StringFieldUpdateOperationsInput | string
     skuCode?: StringFieldUpdateOperationsInput | string
     totalQuantity?: IntFieldUpdateOperationsInput | number
     availableQuantity?: IntFieldUpdateOperationsInput | number
@@ -8490,7 +8486,7 @@ export namespace Prisma {
   export type SkuInventoryUncheckedUpdateManyInput = {
     id?: BigIntFieldUpdateOperationsInput | bigint | number
     warehouseId?: BigIntFieldUpdateOperationsInput | bigint | number
-    productId?: BigIntFieldUpdateOperationsInput | bigint | number
+    productId?: StringFieldUpdateOperationsInput | string
     skuCode?: StringFieldUpdateOperationsInput | string
     totalQuantity?: IntFieldUpdateOperationsInput | number
     availableQuantity?: IntFieldUpdateOperationsInput | number
@@ -9124,7 +9120,6 @@ export namespace Prisma {
   export type SkuInventoryAvgOrderByAggregateInput = {
     id?: SortOrder
     warehouseId?: SortOrder
-    productId?: SortOrder
     totalQuantity?: SortOrder
     availableQuantity?: SortOrder
     reservedQuantity?: SortOrder
@@ -9160,7 +9155,6 @@ export namespace Prisma {
   export type SkuInventorySumOrderByAggregateInput = {
     id?: SortOrder
     warehouseId?: SortOrder
-    productId?: SortOrder
     totalQuantity?: SortOrder
     availableQuantity?: SortOrder
     reservedQuantity?: SortOrder
@@ -10073,7 +10067,7 @@ export namespace Prisma {
 
   export type SkuInventoryCreateWithoutWarehouseInput = {
     id?: bigint | number
-    productId: bigint | number
+    productId: string
     skuCode: string
     totalQuantity?: number
     availableQuantity?: number
@@ -10086,7 +10080,7 @@ export namespace Prisma {
 
   export type SkuInventoryUncheckedCreateWithoutWarehouseInput = {
     id?: bigint | number
-    productId: bigint | number
+    productId: string
     skuCode: string
     totalQuantity?: number
     availableQuantity?: number
@@ -10179,7 +10173,7 @@ export namespace Prisma {
     NOT?: SkuInventoryScalarWhereInput | SkuInventoryScalarWhereInput[]
     id?: BigIntFilter<"SkuInventory"> | bigint | number
     warehouseId?: BigIntFilter<"SkuInventory"> | bigint | number
-    productId?: BigIntFilter<"SkuInventory"> | bigint | number
+    productId?: StringFilter<"SkuInventory"> | string
     skuCode?: StringFilter<"SkuInventory"> | string
     totalQuantity?: IntFilter<"SkuInventory"> | number
     availableQuantity?: IntFilter<"SkuInventory"> | number
@@ -10352,7 +10346,7 @@ export namespace Prisma {
 
   export type SkuInventoryCreateWithoutLedgersInput = {
     id?: bigint | number
-    productId: bigint | number
+    productId: string
     skuCode: string
     totalQuantity?: number
     availableQuantity?: number
@@ -10366,7 +10360,7 @@ export namespace Prisma {
   export type SkuInventoryUncheckedCreateWithoutLedgersInput = {
     id?: bigint | number
     warehouseId: bigint | number
-    productId: bigint | number
+    productId: string
     skuCode: string
     totalQuantity?: number
     availableQuantity?: number
@@ -10394,7 +10388,7 @@ export namespace Prisma {
 
   export type SkuInventoryUpdateWithoutLedgersInput = {
     id?: BigIntFieldUpdateOperationsInput | bigint | number
-    productId?: BigIntFieldUpdateOperationsInput | bigint | number
+    productId?: StringFieldUpdateOperationsInput | string
     skuCode?: StringFieldUpdateOperationsInput | string
     totalQuantity?: IntFieldUpdateOperationsInput | number
     availableQuantity?: IntFieldUpdateOperationsInput | number
@@ -10408,7 +10402,7 @@ export namespace Prisma {
   export type SkuInventoryUncheckedUpdateWithoutLedgersInput = {
     id?: BigIntFieldUpdateOperationsInput | bigint | number
     warehouseId?: BigIntFieldUpdateOperationsInput | bigint | number
-    productId?: BigIntFieldUpdateOperationsInput | bigint | number
+    productId?: StringFieldUpdateOperationsInput | string
     skuCode?: StringFieldUpdateOperationsInput | string
     totalQuantity?: IntFieldUpdateOperationsInput | number
     availableQuantity?: IntFieldUpdateOperationsInput | number
@@ -10484,7 +10478,7 @@ export namespace Prisma {
 
   export type SkuInventoryCreateManyWarehouseInput = {
     id?: bigint | number
-    productId: bigint | number
+    productId: string
     skuCode: string
     totalQuantity?: number
     availableQuantity?: number
@@ -10516,7 +10510,7 @@ export namespace Prisma {
 
   export type SkuInventoryUpdateWithoutWarehouseInput = {
     id?: BigIntFieldUpdateOperationsInput | bigint | number
-    productId?: BigIntFieldUpdateOperationsInput | bigint | number
+    productId?: StringFieldUpdateOperationsInput | string
     skuCode?: StringFieldUpdateOperationsInput | string
     totalQuantity?: IntFieldUpdateOperationsInput | number
     availableQuantity?: IntFieldUpdateOperationsInput | number
@@ -10529,7 +10523,7 @@ export namespace Prisma {
 
   export type SkuInventoryUncheckedUpdateWithoutWarehouseInput = {
     id?: BigIntFieldUpdateOperationsInput | bigint | number
-    productId?: BigIntFieldUpdateOperationsInput | bigint | number
+    productId?: StringFieldUpdateOperationsInput | string
     skuCode?: StringFieldUpdateOperationsInput | string
     totalQuantity?: IntFieldUpdateOperationsInput | number
     availableQuantity?: IntFieldUpdateOperationsInput | number
@@ -10542,7 +10536,7 @@ export namespace Prisma {
 
   export type SkuInventoryUncheckedUpdateManyWithoutWarehouseInput = {
     id?: BigIntFieldUpdateOperationsInput | bigint | number
-    productId?: BigIntFieldUpdateOperationsInput | bigint | number
+    productId?: StringFieldUpdateOperationsInput | string
     skuCode?: StringFieldUpdateOperationsInput | string
     totalQuantity?: IntFieldUpdateOperationsInput | number
     availableQuantity?: IntFieldUpdateOperationsInput | number
