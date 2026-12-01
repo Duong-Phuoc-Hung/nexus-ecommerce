@@ -141,6 +141,8 @@ exports.Prisma.SkuInventoryScalarFieldEnum = {
   totalQuantity: 'totalQuantity',
   availableQuantity: 'availableQuantity',
   reservedQuantity: 'reservedQuantity',
+  quarantineQuantity: 'quarantineQuantity',
+  damagedQuantity: 'damagedQuantity',
   unavailableQuantity: 'unavailableQuantity',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -206,6 +208,31 @@ exports.Prisma.SupportCaseScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.WarehouseTransferScalarFieldEnum = {
+  id: 'id',
+  transferCode: 'transferCode',
+  fromWarehouseId: 'fromWarehouseId',
+  toWarehouseId: 'toWarehouseId',
+  status: 'status',
+  reason: 'reason',
+  notes: 'notes',
+  createdById: 'createdById',
+  dispatchedAt: 'dispatchedAt',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.WarehouseTransferItemScalarFieldEnum = {
+  id: 'id',
+  transferId: 'transferId',
+  skuCode: 'skuCode',
+  productName: 'productName',
+  quantity: 'quantity',
+  notes: 'notes',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -239,7 +266,9 @@ exports.Prisma.ModelName = {
   InventoryLedger: 'InventoryLedger',
   Shipment: 'Shipment',
   Carrier: 'Carrier',
-  SupportCase: 'SupportCase'
+  SupportCase: 'SupportCase',
+  WarehouseTransfer: 'WarehouseTransfer',
+  WarehouseTransferItem: 'WarehouseTransferItem'
 };
 
 /**

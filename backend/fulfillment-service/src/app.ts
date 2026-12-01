@@ -3,12 +3,15 @@ import cors from 'cors';
 import { IShipmentRepository } from './domain/repositories/IShipmentRepository';
 import { ISupportCaseRepository } from './domain/repositories/ISupportCaseRepository';
 import { IInventoryRepository } from './domain/repositories/IInventoryRepository';
+import { IWarehouseTransferRepository } from './domain/repositories/IWarehouseTransferRepository';
 import { InMemoryShipmentRepository } from './infrastructure/repositories/InMemoryShipmentRepository';
 import { InMemoryInventoryRepository } from './infrastructure/repositories/InMemoryInventoryRepository';
 import { InMemorySupportCaseRepository } from './infrastructure/repositories/InMemorySupportCaseRepository';
+import { InMemoryWarehouseTransferRepository } from './infrastructure/repositories/InMemoryWarehouseTransferRepository';
 import { PostgresShipmentRepository } from './infrastructure/repositories/PostgresShipmentRepository';
 import { PostgresSupportCaseRepository } from './infrastructure/repositories/PostgresSupportCaseRepository';
 import { PostgresInventoryRepository } from './infrastructure/repositories/PostgresInventoryRepository';
+import { PostgresWarehouseTransferRepository } from './infrastructure/repositories/PostgresWarehouseTransferRepository';
 import { PrismaClientWrapper } from './infrastructure/database/PrismaClient';
 
 import { GetShipmentDetailUseCase } from './application/use-cases/GetShipmentDetailUseCase';
@@ -23,6 +26,14 @@ import { ConfirmReturnUseCase } from './application/use-cases/ConfirmReturnUseCa
 
 import { GetSkuInventoryUseCase } from './application/use-cases/GetSkuInventoryUseCase';
 import { AdjustInventoryUseCase } from './application/use-cases/AdjustInventoryUseCase';
+import { CreateWarehouseUseCase } from './application/use-cases/CreateWarehouseUseCase';
+import { CreateWarehouseTransferUseCase } from './application/use-cases/CreateWarehouseTransferUseCase';
+import { DispatchWarehouseTransferUseCase } from './application/use-cases/DispatchWarehouseTransferUseCase';
+import { ReceiveWarehouseTransferUseCase } from './application/use-cases/ReceiveWarehouseTransferUseCase';
+import { CancelWarehouseTransferUseCase } from './application/use-cases/CancelWarehouseTransferUseCase';
+import { ListWarehouseTransfersUseCase } from './application/use-cases/ListWarehouseTransfersUseCase';
+import { GetWarehouseTransferDetailUseCase } from './application/use-cases/GetWarehouseTransferDetailUseCase';
+
 import { ListSupportCasesUseCase } from './application/use-cases/ListSupportCasesUseCase';
 import { ResolveSupportCaseUseCase } from './application/use-cases/ResolveSupportCaseUseCase';
 import { GetDisputesUseCase } from './application/use-cases/GetDisputesUseCase';
@@ -33,10 +44,12 @@ import { CommerceOrderClient } from './infrastructure/clients/CommerceOrderClien
 import { ShipmentController } from './interfaces/http/controllers/ShipmentController';
 import { InventoryController } from './interfaces/http/controllers/InventoryController';
 import { SupportCaseController } from './interfaces/http/controllers/SupportCaseController';
+import { WarehouseTransferController } from './interfaces/http/controllers/WarehouseTransferController';
 
 import { createShipmentRoutes } from './interfaces/http/routes/ShipmentRoutes';
 import { createInventoryRoutes } from './interfaces/http/routes/InventoryRoutes';
 import { createSupportCaseRoutes } from './interfaces/http/routes/SupportCaseRoutes';
+import { createWarehouseTransferRoutes } from './interfaces/http/routes/WarehouseTransferRoutes';
 
 export function createApplication(): Application {
   const app = express();
@@ -54,7 +67,7 @@ export function createApplication(): Application {
     res.status(200).json({
       status: 'UP',
       service: 'fulfillment-service',
-      boundedContext: 'Shipping, Inventory & Support (SRS 2.3, 2.6, 3.6)',
+      boundedContext: 'Shipping, Multi-Warehouse Inventory & Support (SRS 2.3, 2.6, 3.6)',
       persistence: process.env.USE_IN_MEMORY_DB === 'true' ? 'in-memory' : 'postgresql',
       autoSeed,
       port: process.env.PORT || process.env.FULFILLMENT_SERVICE_PORT || 4005,
@@ -66,20 +79,21 @@ export function createApplication(): Application {
   let shipmentRepository: IShipmentRepository;
   let supportCaseRepository: ISupportCaseRepository;
   let inventoryRepository: IInventoryRepository;
+  let warehouseTransferRepository: IWarehouseTransferRepository;
 
   if (process.env.USE_IN_MEMORY_DB === 'true') {
     shipmentRepository = new InMemoryShipmentRepository();
     supportCaseRepository = new InMemorySupportCaseRepository();
     inventoryRepository = new InMemoryInventoryRepository();
+    warehouseTransferRepository = new InMemoryWarehouseTransferRepository();
   } else {
     const prisma = PrismaClientWrapper.getInstance();
     const pgShipmentRepo = new PostgresShipmentRepository(prisma);
     const pgSupportCaseRepo = new PostgresSupportCaseRepository(prisma);
     const pgInventoryRepo = new PostgresInventoryRepository(prisma);
+    const pgTransferRepo = new PostgresWarehouseTransferRepository(prisma);
 
-    // Kiểm soát nạp dữ liệu mẫu (Auto-Seeding):
-    // - Vô hiệu hóa hoàn toàn khi chạy Production hoặc khi đặt ENABLE_AUTO_SEED=false.
-    // - Chỉ tự động nạp mồi trong môi trường Development khi chưa tắt cờ.
+    // Kiểm soát nạp dữ liệu mẫu (Auto-Seeding)
     const shouldAutoSeed =
       process.env.ENABLE_AUTO_SEED === 'true' ||
       (process.env.NODE_ENV !== 'production' &&
@@ -101,6 +115,7 @@ export function createApplication(): Application {
     shipmentRepository = pgShipmentRepo;
     supportCaseRepository = pgSupportCaseRepo;
     inventoryRepository = pgInventoryRepo;
+    warehouseTransferRepository = pgTransferRepo;
   }
 
   // 2. Use Cases - Vận đơn (Shipments)
@@ -128,9 +143,32 @@ export function createApplication(): Application {
     inventoryRepository,
   );
 
-  // 3. Use Cases - Tồn kho (Inventory)
+  // 3. Use Cases - Tồn kho đa kho & Điều chuyển (Multi-Warehouse Inventory & Transfers)
   const getSkuInventoryUseCase = new GetSkuInventoryUseCase(inventoryRepository);
   const adjustInventoryUseCase = new AdjustInventoryUseCase(inventoryRepository);
+  const createWarehouseUseCase = new CreateWarehouseUseCase(inventoryRepository);
+  const createWarehouseTransferUseCase = new CreateWarehouseTransferUseCase(
+    warehouseTransferRepository,
+    inventoryRepository,
+  );
+  const dispatchWarehouseTransferUseCase = new DispatchWarehouseTransferUseCase(
+    warehouseTransferRepository,
+    inventoryRepository,
+  );
+  const receiveWarehouseTransferUseCase = new ReceiveWarehouseTransferUseCase(
+    warehouseTransferRepository,
+    inventoryRepository,
+  );
+  const cancelWarehouseTransferUseCase = new CancelWarehouseTransferUseCase(
+    warehouseTransferRepository,
+    inventoryRepository,
+  );
+  const listWarehouseTransfersUseCase = new ListWarehouseTransfersUseCase(
+    warehouseTransferRepository,
+  );
+  const getWarehouseTransferDetailUseCase = new GetWarehouseTransferDetailUseCase(
+    warehouseTransferRepository,
+  );
 
   // 4. Use Cases - Hồ sơ khiếu nại (Support Cases)
   const listSupportCasesUseCase = new ListSupportCasesUseCase(supportCaseRepository);
@@ -156,6 +194,7 @@ export function createApplication(): Application {
     getSkuInventoryUseCase,
     adjustInventoryUseCase,
     inventoryRepository,
+    createWarehouseUseCase,
   );
   const supportCaseController = new SupportCaseController(
     listSupportCasesUseCase,
@@ -165,15 +204,26 @@ export function createApplication(): Application {
     submitSellerEvidenceUseCase,
     supportCaseRepository,
   );
+  const warehouseTransferController = new WarehouseTransferController(
+    createWarehouseTransferUseCase,
+    dispatchWarehouseTransferUseCase,
+    receiveWarehouseTransferUseCase,
+    cancelWarehouseTransferUseCase,
+    listWarehouseTransfersUseCase,
+    getWarehouseTransferDetailUseCase,
+  );
 
   // 6. Routes
   const shipmentRoutes = createShipmentRoutes(shipmentController);
   const inventoryRoutes = createInventoryRoutes(inventoryController);
   const supportCaseRoutes = createSupportCaseRoutes(supportCaseController);
+  const warehouseTransferRoutes = createWarehouseTransferRoutes(warehouseTransferController);
 
   // Mount routes
   app.use('/api/v1/fulfillments/inventory', inventoryRoutes);
   app.use('/api/v1/fulfillment/inventory', inventoryRoutes);
+  app.use('/api/v1/fulfillments/transfers', warehouseTransferRoutes);
+  app.use('/api/v1/fulfillment/transfers', warehouseTransferRoutes);
   app.use('/api/v1/fulfillments', shipmentRoutes);
   app.use('/api/v1/fulfillment', shipmentRoutes);
 
