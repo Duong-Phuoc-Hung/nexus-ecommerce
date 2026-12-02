@@ -366,8 +366,14 @@ export class Order {
   }
 
   public cancel(reason?: string): void {
-    if (this._status === OrderStatus.DELIVERED) {
-      throw new Error('Không thể hủy đơn hàng đã giao thành công.');
+    if (
+      this._status === OrderStatus.DELIVERED ||
+      this._status === OrderStatus.SHIPPED ||
+      this._status === OrderStatus.COMPLETED ||
+      this._status === OrderStatus.REFUNDED ||
+      this._status === OrderStatus.RETURN_PENDING
+    ) {
+      throw new Error(`Không thể hủy đơn hàng đang ở trạng thái "${this._status}".`);
     }
     this._status = OrderStatus.CANCELLED;
     this._timeline.push({

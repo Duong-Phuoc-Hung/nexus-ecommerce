@@ -886,12 +886,16 @@ export default function BuyerOrderDetailPage({ orderId }: { orderId: string }) {
 
   const auctionOrder = isAuctionOrder(order);
   const receivedAuctionOrder = Boolean(order?.buyerReceivedAt) || order?.status === 'COMPLETED';
+  const isCodOrder = String(order?.paymentMethod || '').toUpperCase() === 'COD';
+  const hasHandedOverToCarrier =
+    order?.status === 'SHIPPED' ||
+    Boolean(order?.timeline?.some((t) => String(t.status || '').toUpperCase() === 'SHIPPED'));
   const canCancel =
     !auctionOrder &&
     user.role === 'BUYER' &&
-    ['PENDING', 'PENDING_PAYMENT', 'CREATED', 'PLACED', 'PAID', 'PROCESSING'].includes(
-      order?.status ?? '',
-    );
+    !hasHandedOverToCarrier &&
+    (['PENDING', 'PENDING_PAYMENT', 'CREATED', 'PLACED'].includes(order?.status ?? '') ||
+      (order?.status === 'PROCESSING' && isCodOrder));
   const canOpenCase =
     user.role === 'BUYER' &&
     isDelivered &&

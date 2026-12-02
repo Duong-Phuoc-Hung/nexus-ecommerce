@@ -364,8 +364,18 @@ export class PostgresOrderRepository implements IOrderRepository {
             refund_status = COALESCE(${order.refundStatus ?? null}, refund_status)
           WHERE id = ${cleanId} OR order_code = ${cleanId}
         `;
-      } catch {
-        // Bỏ qua nếu migration V12 chưa chạy trên môi trường test
+      } catch (err: any) {
+        const message = String(err?.message || '');
+        const isMissingColumnError =
+          err?.code === '42703' ||
+          message.includes('42703') ||
+          /column .* does not exist/i.test(message);
+        if (!isMissingColumnError) {
+          console.warn(
+            `[PostgresOrderRepository] Không thể cập nhật metadata hoàn tiền cho đơn ${cleanId}:`,
+            message || err,
+          );
+        }
       }
     }
   }
