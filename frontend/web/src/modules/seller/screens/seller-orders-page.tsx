@@ -598,101 +598,192 @@ export function SellerOrdersPage() {
           </div>
 
           {/* Thẻ Kết Quả Phán Quyết Trọng Tài Sàn dành cho Người Bán */}
-          {(selectedOrder as any).disputeVerdict && (
-            <div
-              style={{
-                background: '#f0fdf4',
-                border: '2px solid #16a34a',
-                borderRadius: '10px',
-                padding: '16px 20px',
-                marginBottom: '20px',
-                boxShadow: '0 4px 12px rgba(22, 163, 74, 0.08)',
-              }}
-            >
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  marginBottom: '8px',
-                  flexWrap: 'wrap',
-                  gap: '8px',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ fontSize: '1.4rem' }}>🛡️</span>
-                  <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: '#166534' }}>
-                    {(selectedOrder as any).disputeVerdict.status === 'REJECTED'
-                      ? 'Trọng tài Sàn đã giải quyết: Bác bỏ khiếu nại của Người mua (Shop đúng)'
-                      : 'Trọng tài Sàn đã hoàn tất phân xử khiếu nại'}
-                  </h3>
-                </div>
-                <span
-                  style={{
-                    background: '#dcfce7',
-                    color: '#15803d',
-                    fontSize: '0.7rem',
-                    fontWeight: 700,
-                    padding: '3px 8px',
-                    borderRadius: '20px',
-                    border: '1px solid #86efac',
-                  }}
-                >
-                  ✓ ĐÃ PHÂN XỬ XONG · BẢO VỆ SHOP
-                </span>
-              </div>
+          {(selectedOrder as any).disputeVerdict &&
+            (() => {
+              const dv = (selectedOrder as any).disputeVerdict;
+              const decisionUpper = String(dv.decision || '').toUpperCase();
+              const liableUpper = String(dv.liableParty || '').toUpperCase();
+              const isRefundBuyer = decisionUpper === 'REFUND_BUYER';
+              const isReturnFirst = decisionUpper === 'REQUIRE_RETURN_FIRST';
+              const isSellerLiable = isRefundBuyer && (liableUpper === 'SELLER' || !liableUpper);
+              const isCarrierLiable = isRefundBuyer && liableUpper === 'CARRIER';
 
-              <div
-                style={{
-                  background: '#dcfce7',
-                  borderLeft: '4px solid #16a34a',
-                  padding: '10px 14px',
-                  borderRadius: '0 6px 6px 0',
-                  margin: '10px 0 12px',
-                  fontSize: '0.8rem',
-                  color: '#14532d',
-                  lineHeight: 1.5,
-                }}
-              >
+              const theme = isSellerLiable
+                ? {
+                    bg: '#fef2f2',
+                    border: '#dc2626',
+                    shadow: 'rgba(220, 38, 38, 0.08)',
+                    titleColor: '#991b1b',
+                    badgeBg: '#fee2e2',
+                    badgeColor: '#b91c1c',
+                    badgeBorder: '#fca5a5',
+                    quoteBg: '#fee2e2',
+                    quoteBorder: '#dc2626',
+                    quoteText: '#7f1d1d',
+                    icon: '⚠️',
+                    heading: 'Trọng tài Sàn đã phán quyết: Chấp thuận hoàn tiền cho Người mua',
+                    badge: '⚠ ĐÃ PHÂN XỬ · SHOP CHỊU TRÁCH NHIỆM',
+                    financeText:
+                      typeof dv.refundAmount === 'number' && dv.refundAmount > 0
+                        ? `Hoàn trả ${currency(dv.refundAmount)} cho Người mua (lỗi thuộc Gian hàng)`
+                        : `Hoàn trả 100% giá trị đơn (${currency(selectedOrder.totalAmount)}) cho Người mua (lỗi thuộc Gian hàng)`,
+                    reputationText: 'Ghi nhận vi phạm tranh chấp (ảnh hưởng điểm uy tín)',
+                  }
+                : isCarrierLiable
+                  ? {
+                      bg: '#fffbeb',
+                      border: '#d97706',
+                      shadow: 'rgba(217, 119, 6, 0.08)',
+                      titleColor: '#92400e',
+                      badgeBg: '#fef3c7',
+                      badgeColor: '#b45309',
+                      badgeBorder: '#fcd34d',
+                      quoteBg: '#fef3c7',
+                      quoteBorder: '#d97706',
+                      quoteText: '#78350f',
+                      icon: '🛡️',
+                      heading: 'Trọng tài Sàn đã hoàn tiền cho Người mua (Lỗi vận chuyển)',
+                      badge: '✓ LỖI VẬN CHUYỂN · BẢO VỆ SHOP',
+                      financeText: 'Đơn vị vận chuyển chịu trách nhiệm · Bảo toàn doanh thu Shop',
+                      reputationText: 'Giữ nguyên điểm uy tín của Gian hàng',
+                    }
+                  : isReturnFirst
+                    ? {
+                        bg: '#fffbeb',
+                        border: '#f59e0b',
+                        shadow: 'rgba(245, 158, 11, 0.08)',
+                        titleColor: '#92400e',
+                        badgeBg: '#fef3c7',
+                        badgeColor: '#b45309',
+                        badgeBorder: '#fcd34d',
+                        quoteBg: '#fef3c7',
+                        quoteBorder: '#f59e0b',
+                        quoteText: '#78350f',
+                        icon: '📦',
+                        heading: 'Trọng tài Sàn yêu cầu Người mua hoàn trả hàng về kho trước',
+                        badge: '⏳ CHỜ HÀNG HOÀN VỀ KHO',
+                        financeText: 'Tạm giữ đối soát cho tới khi Shop nhận & kiểm tra hàng hoàn',
+                        reputationText: 'Chưa ghi nhận trừ điểm uy tín',
+                      }
+                    : {
+                        bg: '#f0fdf4',
+                        border: '#16a34a',
+                        shadow: 'rgba(22, 163, 74, 0.08)',
+                        titleColor: '#166534',
+                        badgeBg: '#dcfce7',
+                        badgeColor: '#15803d',
+                        badgeBorder: '#86efac',
+                        quoteBg: '#dcfce7',
+                        quoteBorder: '#16a34a',
+                        quoteText: '#14532d',
+                        icon: '🛡️',
+                        heading:
+                          dv.status === 'REJECTED' || decisionUpper === 'REJECT_BUYER'
+                            ? 'Trọng tài Sàn đã giải quyết: Bác bỏ khiếu nại của Người mua (Shop đúng)'
+                            : 'Trọng tài Sàn đã hoàn tất phân xử khiếu nại',
+                        badge: '✓ ĐÃ PHÂN XỬ XONG · BẢO VỆ SHOP',
+                        financeText: 'Được bảo toàn 100% doanh thu đơn hàng',
+                        reputationText: 'Giữ nguyên điểm uy tín cao',
+                      };
+
+              return (
                 <div
                   style={{
-                    fontWeight: 600,
-                    fontSize: '0.72rem',
-                    textTransform: 'uppercase',
-                    color: '#15803d',
-                    marginBottom: '2px',
+                    background: theme.bg,
+                    border: `2px solid ${theme.border}`,
+                    borderRadius: '10px',
+                    padding: '16px 20px',
+                    marginBottom: '20px',
+                    boxShadow: `0 4px 12px ${theme.shadow}`,
                   }}
                 >
-                  ⚖️ Căn cứ phán quyết từ Trọng tài & AI Copilot Sàn Nexus:
-                </div>
-                <em>"{(selectedOrder as any).disputeVerdict.note}"</em>
-              </div>
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      marginBottom: '8px',
+                      flexWrap: 'wrap',
+                      gap: '8px',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <span style={{ fontSize: '1.4rem' }}>{theme.icon}</span>
+                      <h3
+                        style={{
+                          margin: 0,
+                          fontSize: '0.95rem',
+                          fontWeight: 700,
+                          color: theme.titleColor,
+                        }}
+                      >
+                        {theme.heading}
+                      </h3>
+                    </div>
+                    <span
+                      style={{
+                        background: theme.badgeBg,
+                        color: theme.badgeColor,
+                        fontSize: '0.7rem',
+                        fontWeight: 700,
+                        padding: '3px 8px',
+                        borderRadius: '20px',
+                        border: `1px solid ${theme.badgeBorder}`,
+                      }}
+                    >
+                      {theme.badge}
+                    </span>
+                  </div>
 
-              <div
-                style={{
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  gap: '14px',
-                  fontSize: '0.72rem',
-                  color: '#166534',
-                  fontWeight: 500,
-                }}
-              >
-                <span>
-                  Hồ sơ tranh chấp:{' '}
-                  <strong>
-                    #{(selectedOrder as any).disputeVerdict.caseId || 'CS-ARBITRATION'}
-                  </strong>
-                </span>
-                <span>
-                  • Quyền lợi Người bán: <strong>Được bảo toàn 100% doanh thu đơn hàng</strong>
-                </span>
-                <span>
-                  • Điểm uy tín: <strong>Giữ nguyên điểm uy tín cao (100 điểm)</strong>
-                </span>
-              </div>
-            </div>
-          )}
+                  <div
+                    style={{
+                      background: theme.quoteBg,
+                      borderLeft: `4px solid ${theme.quoteBorder}`,
+                      padding: '10px 14px',
+                      borderRadius: '0 6px 6px 0',
+                      margin: '10px 0 12px',
+                      fontSize: '0.8rem',
+                      color: theme.quoteText,
+                      lineHeight: 1.5,
+                    }}
+                  >
+                    <div
+                      style={{
+                        fontWeight: 600,
+                        fontSize: '0.72rem',
+                        textTransform: 'uppercase',
+                        color: theme.badgeColor,
+                        marginBottom: '2px',
+                      }}
+                    >
+                      ⚖️ Căn cứ phán quyết từ Trọng tài & AI Copilot Sàn Nexus:
+                    </div>
+                    <em>"{dv.note}"</em>
+                  </div>
+
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      gap: '14px',
+                      fontSize: '0.72rem',
+                      color: theme.titleColor,
+                      fontWeight: 500,
+                    }}
+                  >
+                    <span>
+                      Hồ sơ tranh chấp: <strong>#{dv.caseId || 'CS-ARBITRATION'}</strong>
+                    </span>
+                    <span>
+                      • Trách nhiệm & Doanh thu: <strong>{theme.financeText}</strong>
+                    </span>
+                    <span>
+                      • Điểm uy tín: <strong>{theme.reputationText}</strong>
+                    </span>
+                  </div>
+                </div>
+              );
+            })()}
 
           {/* Task FE-05: Thẻ Cảnh Báo Đối Soát AI trên Màn Hình Seller */}
           {!(selectedOrder as any).disputeVerdict &&
