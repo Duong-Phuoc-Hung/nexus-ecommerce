@@ -188,7 +188,7 @@ const config = {
       "value": "prisma-client-js"
     },
     "output": {
-      "value": "C:\\Users\\thanh\\Desktop\\NexusFPT\\nexus-ecommerce\\backend\\chat-service\\src\\infrastructure\\database\\generated\\client",
+      "value": "D:\\CodeProject\\nexus-ecommerce\\nexus-ecommerce-main\\backend\\chat-service\\src\\infrastructure\\database\\generated\\client",
       "fromEnvVar": null
     },
     "config": {
@@ -202,7 +202,7 @@ const config = {
       }
     ],
     "previewFeatures": [],
-    "sourceFilePath": "C:\\Users\\thanh\\Desktop\\NexusFPT\\nexus-ecommerce\\backend\\chat-service\\prisma\\schema.prisma",
+    "sourceFilePath": "D:\\CodeProject\\nexus-ecommerce\\nexus-ecommerce-main\\backend\\chat-service\\prisma\\schema.prisma",
     "isCustomOutput": true
   },
   "relativeEnvPaths": {

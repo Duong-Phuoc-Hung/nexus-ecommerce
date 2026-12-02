@@ -96,7 +96,11 @@ export function AuctionList() {
 
     const off = auctionApi.subscribe(scheduleLoad);
     const socket = getAuctionSocket();
-    socket.emit('join_auctions_feed');
+    const joinFeed = () => {
+      socket.emit('join_auctions_feed');
+    };
+    socket.on('connect', joinFeed);
+    if (socket.connected) joinFeed();
     socket.on('auctions:changed', scheduleLoad);
     socket.on('auction:bid_placed', scheduleLoad);
     socket.on('auction:buy_now', scheduleLoad);
@@ -110,7 +114,8 @@ export function AuctionList() {
       ignore = true;
       if (debounceTimer) window.clearTimeout(debounceTimer);
       off();
-      socket.emit('leave_auctions_feed');
+      socket.off('connect', joinFeed);
+      if (socket.connected) socket.emit('leave_auctions_feed');
       socket.off('auctions:changed', scheduleLoad);
       socket.off('auction:bid_placed', scheduleLoad);
       socket.off('auction:buy_now', scheduleLoad);

@@ -330,9 +330,32 @@ export class OrderController {
           return;
         }
         const currentStatus = (existingOrder.status || '').toUpperCase();
+        const isCodOrder = (existingOrder.paymentMethod || '').toUpperCase() === 'COD';
+        const hasHandedOverToCarrier =
+          currentStatus === 'SHIPPED' ||
+          Boolean(
+            existingOrder.timeline?.some((t) => (t.status || '').toUpperCase() === 'SHIPPED'),
+          );
+
+        if (hasHandedOverToCarrier) {
+          res.status(400).json({
+            success: false,
+            error: 'Không thể hủy đơn hàng đã bàn giao cho đơn vị vận chuyển.',
+          });
+          return;
+        }
+        if (currentStatus === 'PAID' || (currentStatus === 'PROCESSING' && !isCodOrder)) {
+          res.status(400).json({
+            success: false,
+            error:
+              'Đơn hàng đã thanh toán trực tuyến không thể tự hủy trực tiếp. Vui lòng liên hệ CSKH để được hủy và hoàn tiền.',
+          });
+          return;
+        }
         if (
           currentStatus === 'DELIVERED' ||
-          currentStatus === 'SHIPPED' ||
+          currentStatus === 'COMPLETED' ||
+          currentStatus === 'RETURN_PENDING' ||
           currentStatus === 'CANCELLED' ||
           currentStatus === 'REFUNDED'
         ) {

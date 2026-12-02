@@ -233,11 +233,14 @@ export interface INotificationClient {
     title: string;
     body: string;
     data?: Record<string, unknown>;
+    idempotencyKey?: string;
   }): Promise<boolean>;
   sendOrderConfirmationEmail?(params: {
     email: string;
     title: string;
     body: string;
+    recipientId?: string;
+    idempotencyKey?: string;
   }): Promise<boolean>;
 }
 

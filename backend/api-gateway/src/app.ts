@@ -57,6 +57,38 @@ export function createApplication(): Application {
     });
   });
 
+  app.get('/health/ready', async (_req: Request, res: Response) => {
+    const auctionRedisUrl = `${SERVICE_ENDPOINTS.auction}/health/redis`;
+    let auctionRedisStatus: 'UP' | 'DOWN' = 'DOWN';
+    let auctionRedisCode: number | undefined;
+    try {
+      const probeRes = await fetch(auctionRedisUrl, {
+        method: 'GET',
+        signal: AbortSignal.timeout(2500),
+      });
+      auctionRedisCode = probeRes.status;
+      if (probeRes.ok) {
+        auctionRedisStatus = 'UP';
+      }
+    } catch {
+      auctionRedisStatus = 'DOWN';
+    }
+
+    const ready = auctionRedisStatus === 'UP';
+    res.status(ready ? 200 : 503).json({
+      status: ready ? 'UP' : 'DEGRADED',
+      gateway: 'api-gateway',
+      timestamp: new Date().toISOString(),
+      dependencies: {
+        auctionRedis: {
+          status: auctionRedisStatus,
+          endpoint: auctionRedisUrl,
+          httpStatus: auctionRedisCode ?? null,
+        },
+      },
+    });
+  });
+
   app.get('/api/v1', (_req: Request, res: Response) => {
     res.status(200).json({
       name: 'Nexus E-Commerce & Auction API Gateway',

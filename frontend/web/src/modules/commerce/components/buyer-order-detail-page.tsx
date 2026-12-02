@@ -886,10 +886,16 @@ export default function BuyerOrderDetailPage({ orderId }: { orderId: string }) {
 
   const auctionOrder = isAuctionOrder(order);
   const receivedAuctionOrder = Boolean(order?.buyerReceivedAt) || order?.status === 'COMPLETED';
+  const isCodOrder = String(order?.paymentMethod || '').toUpperCase() === 'COD';
+  const hasHandedOverToCarrier =
+    order?.status === 'SHIPPED' ||
+    Boolean(order?.timeline?.some((t) => String(t.status || '').toUpperCase() === 'SHIPPED'));
   const canCancel =
     !auctionOrder &&
     user.role === 'BUYER' &&
-    ['PENDING', 'PENDING_PAYMENT', 'CREATED', 'PLACED', 'PAID'].includes(order?.status ?? '');
+    !hasHandedOverToCarrier &&
+    (['PENDING', 'PENDING_PAYMENT', 'CREATED', 'PLACED'].includes(order?.status ?? '') ||
+      (order?.status === 'PROCESSING' && isCodOrder));
   const canOpenCase =
     user.role === 'BUYER' &&
     isDelivered &&
@@ -1406,12 +1412,23 @@ export default function BuyerOrderDetailPage({ orderId }: { orderId: string }) {
                       heading = 'Bác bỏ khiếu nại';
                       detailText = `Khiếu nại không được chấp thuận.${v?.note ? ` Căn cứ: ${v.note}.` : ''}`;
                     } else if (decision === 'REQUIRE_RETURN_FIRST') {
-                      toneBox = 'border-amber-300 bg-amber-50/75 text-amber-950';
-                      toneBadge = 'bg-amber-100 text-amber-900 border-amber-300';
-                      heading = 'Cần trả hàng trước khi hoàn tiền';
-                      detailText = v?.note
-                        ? `Hướng dẫn hoàn trả: ${v.note}`
-                        : 'Chờ hướng dẫn địa chỉ hoàn trả từ Bộ phận Hỗ trợ.';
+                      if (isRefunded || isCancelled) {
+                        toneBox = 'border-emerald-300 bg-emerald-50/75 text-emerald-950';
+                        toneBadge = 'bg-emerald-100 text-emerald-900 border-emerald-300';
+                        heading = isRefunded
+                          ? 'Đã hoàn tất trả hàng & hoàn tiền'
+                          : 'Đã hoàn tất trả hàng & đóng đơn';
+                        detailText = isRefunded
+                          ? 'Hàng hoàn đã được xác nhận và tiền đã được hoàn trả.'
+                          : 'Hàng hoàn đã về kho người bán và đơn hàng đã được đóng.';
+                      } else {
+                        toneBox = 'border-amber-300 bg-amber-50/75 text-amber-950';
+                        toneBadge = 'bg-amber-100 text-amber-900 border-amber-300';
+                        heading = 'Cần trả hàng trước khi hoàn tiền';
+                        detailText = v?.note
+                          ? `Hướng dẫn hoàn trả: ${v.note}`
+                          : 'Chờ hướng dẫn địa chỉ hoàn trả từ Bộ phận Hỗ trợ.';
+                      }
                     } else if (!isOpen) {
                       toneBox = 'border-stone-300 bg-stone-50 text-stone-900';
                       toneBadge = 'bg-white text-stone-800 border-stone-300';
@@ -1461,7 +1478,7 @@ export default function BuyerOrderDetailPage({ orderId }: { orderId: string }) {
                         </p>
 
                         {/* D4: Form gửi mã vận đơn trả hàng khi phán quyết là REQUIRE_RETURN_FIRST */}
-                        {decision === 'REQUIRE_RETURN_FIRST' && !isRefunded && (
+                        {decision === 'REQUIRE_RETURN_FIRST' && !isRefunded && !isCancelled && (
                           <div className="rounded-xl border border-amber-200 bg-white p-3.5 text-xs text-stone-900 space-y-2.5">
                             <p className="font-semibold">
                               Gửi mã vận đơn trả hàng để xác nhận hoàn tiền

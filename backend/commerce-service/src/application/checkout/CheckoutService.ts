@@ -108,7 +108,10 @@ export function parseShippingAddress(body: unknown): ShippingAddress {
 }
 
 export class CheckoutService {
-  private readonly completedPostPaymentOrderIds = new Set<string>();
+  private readonly postPaymentStateByOrderId = new Map<
+    string,
+    { deductedProductIds: Set<string>; stockDeducted: boolean; notified: boolean }
+  >();
 
   constructor(
     private readonly repository: ICheckoutRepository,
@@ -714,10 +717,18 @@ export class CheckoutService {
     },
     amount?: number,
   ): Promise<void> {
-    if (!order?.id || this.completedPostPaymentOrderIds.has(order.id)) {
+    if (!order?.id) {
       return;
     }
-    this.completedPostPaymentOrderIds.add(order.id);
+    let state = this.postPaymentStateByOrderId.get(order.id);
+    if (!state) {
+      state = {
+        deductedProductIds: new Set<string>(),
+        stockDeducted: false,
+        notified: false,
+      };
+      this.postPaymentStateByOrderId.set(order.id, state);
+    }
 
     let items = order.items;
     if ((!items || items.length === 0) && this.repository.findOrder) {
@@ -731,31 +742,51 @@ export class CheckoutService {
       }
     }
 
-    if (this.catalog.deductStock && items && items.length > 0) {
-      for (const item of items) {
-        try {
-          await this.catalog.deductStock(item.productId, item.quantity, order.id);
-        } catch (err: any) {
-          console.warn(
-            `[CheckoutService] Deduct stock failed for product ${item.productId}:`,
-            err?.message || err,
-          );
+    if (!state.stockDeducted) {
+      if (!this.catalog.deductStock || !items || items.length === 0) {
+        state.stockDeducted = true;
+      } else {
+        for (const item of items) {
+          if (state.deductedProductIds.has(item.productId)) {
+            continue;
+          }
+          try {
+            const ok = await this.catalog.deductStock(item.productId, item.quantity, order.id);
+            if (ok !== false) {
+              state.deductedProductIds.add(item.productId);
+            } else {
+              console.warn(
+                `[CheckoutService] Deduct stock returned false for product ${item.productId} (order ${order.id})`,
+              );
+            }
+          } catch (err: any) {
+            console.warn(
+              `[CheckoutService] Deduct stock failed for product ${item.productId}:`,
+              err?.message || err,
+            );
+          }
         }
+        state.stockDeducted = items.every((item) => state!.deductedProductIds.has(item.productId));
       }
     }
-    if (this.notificationClient && order.buyerId) {
+
+    if (!state.notified && this.notificationClient && order.buyerId) {
       const orderCode = order.orderCode || order.id;
       const formattedAmount = new Intl.NumberFormat('vi-VN').format(
         amount ?? order.totalAmount ?? 0,
       );
       try {
-        await this.notificationClient.sendInAppNotification({
+        const sent = await this.notificationClient.sendInAppNotification({
           recipientId: order.buyerId,
           channel: 'IN_APP',
           title: `Xác nhận thanh toán thành công #${orderCode}`,
           body: `Đơn hàng #${orderCode} đã thanh toán thành công qua PayOS (${formattedAmount} ₫). Đơn hàng đang được chuẩn bị để giao tới bạn.`,
           data: { orderId: order.id, orderCode, status: 'PAID' },
+          idempotencyKey: `payos-paid:${order.id}:in-app`,
         });
+        if (sent !== false) {
+          state.notified = true;
+        }
       } catch {
         // Safe non-blocking
       }

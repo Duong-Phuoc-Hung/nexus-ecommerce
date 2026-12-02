@@ -539,28 +539,90 @@ export class NotificationController {
           ? category
           : 'ORDER';
 
+      let resolvedRecipientEmail =
+        typeof recipientEmail === 'string' && recipientEmail.trim()
+          ? recipientEmail.trim()
+          : undefined;
+      if (
+        !resolvedRecipientEmail &&
+        resolvedChannel === NotificationChannel.EMAIL &&
+        typeof recipientId === 'string' &&
+        recipientId.includes('@')
+      ) {
+        resolvedRecipientEmail = recipientId.trim();
+      }
+
+      if (resolvedChannel === NotificationChannel.EMAIL) {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!resolvedRecipientEmail || !emailRegex.test(resolvedRecipientEmail)) {
+          res.status(400).json({
+            success: false,
+            error: 'Valid recipientEmail is required for EMAIL channel.',
+          });
+          return;
+        }
+        if (!this.emailService) {
+          res.status(503).json({
+            success: false,
+            error: 'Email service is unavailable.',
+          });
+          return;
+        }
+      }
+
+      let finalStatus = NotificationStatus.SENT;
+      let sentAt: Date | undefined = now;
+
+      if (
+        resolvedChannel === NotificationChannel.EMAIL &&
+        this.emailService &&
+        resolvedRecipientEmail
+      ) {
+        const emailResult = await this.emailService.sendEmail({
+          to: resolvedRecipientEmail,
+          subject: String(title).trim(),
+          html: String(body).trim(),
+        });
+        if (!emailResult?.success) {
+          finalStatus = NotificationStatus.FAILED;
+          sentAt = undefined;
+        }
+      }
+
       const entity = new Notification({
         id,
         recipientId: String(recipientId).trim(),
-        recipientEmail: typeof recipientEmail === 'string' ? recipientEmail : undefined,
+        recipientEmail: resolvedRecipientEmail,
         channel: resolvedChannel,
         category: resolvedCategory,
         title: String(title).trim(),
         body: String(body).trim(),
-        status: NotificationStatus.SENT,
+        status: finalStatus,
         href: typeof href === 'string' ? href : undefined,
-        sentAt: now,
+        sentAt,
         createdAt: now,
         updatedAt: now,
       });
 
+      const idempotencyKeyToPersist =
+        finalStatus === NotificationStatus.SENT && resolvedKey ? resolvedKey : undefined;
+
       if (this.notificationRepository instanceof PostgresNotificationRepository) {
-        await this.notificationRepository.save(entity, resolvedKey || undefined);
+        await this.notificationRepository.save(entity, idempotencyKeyToPersist);
       } else if (this.notificationRepository) {
         await this.notificationRepository.save(entity);
-        if (resolvedKey) {
-          this.idempotencyMemory.set(resolvedKey, entity);
+        if (idempotencyKeyToPersist) {
+          this.idempotencyMemory.set(idempotencyKeyToPersist, entity);
         }
+      }
+
+      if (finalStatus !== NotificationStatus.SENT) {
+        res.status(502).json({
+          success: false,
+          error: 'Failed to deliver email notification.',
+          data: entity.toJSON(),
+        });
+        return;
       }
 
       if (this.eventPublisher) {
