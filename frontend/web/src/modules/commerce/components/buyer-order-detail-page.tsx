@@ -889,7 +889,9 @@ export default function BuyerOrderDetailPage({ orderId }: { orderId: string }) {
   const canCancel =
     !auctionOrder &&
     user.role === 'BUYER' &&
-    ['PENDING', 'PENDING_PAYMENT', 'CREATED', 'PLACED', 'PAID'].includes(order?.status ?? '');
+    ['PENDING', 'PENDING_PAYMENT', 'CREATED', 'PLACED', 'PAID', 'PROCESSING'].includes(
+      order?.status ?? '',
+    );
   const canOpenCase =
     user.role === 'BUYER' &&
     isDelivered &&
