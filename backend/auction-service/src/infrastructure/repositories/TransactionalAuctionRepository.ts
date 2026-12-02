@@ -204,6 +204,9 @@ export class TransactionalAuctionRepository implements IAuctionRepository {
       orderId: row.orderId ? String(row.orderId) : null,
       status: (row.status as PersistedSettlement['status']) || 'PENDING_PAYMENT',
       settledAt: row.settledAt,
+      penalizedBidderIds: Array.isArray(row.penalizedBidderIds)
+        ? row.penalizedBidderIds.map(String)
+        : [],
     };
   }
 
@@ -215,6 +218,8 @@ export class TransactionalAuctionRepository implements IAuctionRepository {
     orderId?: string | null;
     status?: 'PENDING_PAYMENT' | 'PAID' | 'TIMEOUT_PENALIZED';
     settledAt?: Date;
+    forceResetPayment?: boolean;
+    penalizedBidderIds?: string[];
   }): Promise<PersistedSettlement> {
     const row = await this.prisma.auctionSettlement.upsert({
       where: { auctionId: data.auctionId },
@@ -227,12 +232,22 @@ export class TransactionalAuctionRepository implements IAuctionRepository {
         orderId: data.orderId ?? null,
         status: data.status ?? 'PENDING_PAYMENT',
         settledAt: data.settledAt ?? new Date(),
+        ...(data.penalizedBidderIds ? { penalizedBidderIds: data.penalizedBidderIds } : {}),
       },
       update: {
         winnerId: data.winnerId,
         winningBidAmount: data.winningBidAmount,
         ...(data.orderId !== undefined ? { orderId: data.orderId } : {}),
-        ...(data.status && data.status !== 'PENDING_PAYMENT' ? { status: data.status } : {}),
+        ...(data.penalizedBidderIds ? { penalizedBidderIds: data.penalizedBidderIds } : {}),
+        ...(data.forceResetPayment
+          ? {
+              paymentDeadline: data.paymentDeadline,
+              settledAt: data.settledAt ?? new Date(),
+              status: data.status ?? 'PENDING_PAYMENT',
+            }
+          : data.status && data.status !== 'PENDING_PAYMENT'
+            ? { status: data.status }
+            : {}),
       },
     });
     return {

@@ -135,8 +135,11 @@ model AuctionSettlement {
   // Tham chiếu đơn hàng tạo bên commerce_orders của commerce-service khi người thắng bấm thanh toán
   orderId          String?     @map("order_id") @db.VarChar(36)
 
-  // Trạng thái nộp tiền: PENDING_PAYMENT (Chờ trả), PAID (Đã trả), TIMEOUT_PENALIZED (Bùng kèo quá 24h)
-  status           String      @default("PENDING_PAYMENT") @db.VarChar(20)
+  // Trạng thái nộp tiền: PENDING_PAYMENT (Chờ trả), PAID (Đã trả), TIMEOUT_PENALIZED (Bùng kèo quá hạn)
+  status             String      @default("PENDING_PAYMENT") @db.VarChar(20)
+
+  // Danh sách userId đã quá hạn thanh toán / bị phạt để tránh chọn lại khi nhường người về nhì
+  penalizedBidderIds Json        @default("[]") @map("penalized_bidder_ids")
 
   // Thời điểm hệ thống chốt người thắng
   settledAt        DateTime    @default(now()) @map("settled_at") @db.Timestamptz()

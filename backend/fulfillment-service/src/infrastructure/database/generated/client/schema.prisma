@@ -60,7 +60,7 @@ model SkuInventory {
   warehouseId BigInt @map("warehouse_id")
 
   // Tham chiếu sản phẩm gốc (Lấy 'id' từ catalog_products bên catalog-service)
-  productId BigInt @map("product_id")
+  productId String @map("product_id") @db.VarChar(36)
 
   // Mã phân loại sản phẩm chi tiết (VD: "IPHONE-15-BLUE-256") — duy nhất trong từng kho
   skuCode String @map("sku_code") @db.VarChar(100)

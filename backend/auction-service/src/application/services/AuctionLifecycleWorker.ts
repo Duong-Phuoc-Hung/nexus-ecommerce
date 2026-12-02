@@ -1,5 +1,6 @@
 import { AuctionStatus } from '../../domain/entities/Auction';
 import { IAuctionRepository } from '../../domain/repositories/IAuctionRepository';
+import { IEventPublisher } from '../ports/IEventPublisher';
 import {
   auctionRuntimeStore,
   PAYMENT_DEADLINE_MS,
@@ -12,7 +13,8 @@ import { hydrateAuctionSettlement } from '../use-cases/GetAuctionDetailUseCase';
  * - Chạy bù ngay khi service khởi động lại và định kỳ mỗi 15 giây.
  * - Mở phiên SCHEDULED -> ACTIVE đúng giờ server.
  * - Đóng phiên ACTIVE/EXTENDED -> ENDED đúng giờ hiệu lực, chốt kết quả đúng 1 lần
- *   (có người thắng -> WON + hạn thanh toán 1h; không có lượt -> NO_BIDS).
+ *   (có người thắng -> WON + hạn thanh toán; không có lượt -> NO_BIDS).
+ * - Quét đơn quá hạn thanh toán: hủy đơn, trừ 10 điểm uy tín và nhường quyền cho người về nhì.
  */
 export class AuctionLifecycleWorker {
   private timer: NodeJS.Timeout | null = null;
@@ -21,6 +23,7 @@ export class AuctionLifecycleWorker {
   constructor(
     private readonly auctionRepository: IAuctionRepository,
     private readonly intervalMs: number = 15_000,
+    private readonly eventPublisher?: IEventPublisher,
   ) {}
 
   public start(): void {
@@ -83,6 +86,8 @@ export class AuctionLifecycleWorker {
               auction.currentHighestBid,
               now,
               auction.endTime,
+              auction.sellerId,
+              auction.productId,
             );
           }
         } else if (
@@ -98,6 +103,8 @@ export class AuctionLifecycleWorker {
               auction.currentHighestBid,
               now,
               auction.endTime,
+              auction.sellerId,
+              auction.productId,
             );
           }
 
@@ -112,8 +119,30 @@ export class AuctionLifecycleWorker {
             latestSettlement.paymentDueAt &&
             now.getTime() > new Date(latestSettlement.paymentDueAt).getTime()
           ) {
+            const previousWinnerId = latestSettlement.winnerId;
             const hydrated = await hydrateAuctionSettlement(auction, this.auctionRepository, now);
-            if (hydrated?.paymentStatus === 'TIMEOUT' || hydrated?.paymentStatus === 'PAID') {
+            if (hydrated?.paymentStatus === 'TIMEOUT') {
+              await this.promoteRunnerUpIfAvailable(
+                auction.id,
+                auction.sellerId,
+                auction.productId,
+                now,
+                previousWinnerId,
+              );
+              transitioned += 1;
+              const updatedSettlement = auctionRuntimeStore.getSettlement(auction.id);
+              emitAuctionEvent(
+                'auction:updated',
+                {
+                  auctionId: auction.id,
+                  status: auction.status,
+                  paymentStatus: updatedSettlement?.paymentStatus ?? hydrated.paymentStatus,
+                  winnerId: updatedSettlement?.winnerId,
+                  serverTime: now.toISOString(),
+                },
+                auction.id,
+              );
+            } else if (hydrated?.paymentStatus === 'PAID') {
               transitioned += 1;
               emitAuctionEvent(
                 'auction:updated',
@@ -144,6 +173,8 @@ export class AuctionLifecycleWorker {
     finalPrice: number,
     now: Date = new Date(),
     auctionEndTime?: Date,
+    sellerId?: string,
+    productId?: string,
   ): Promise<void> {
     if (auctionRuntimeStore.getSettlement(auctionId)) return;
 
@@ -271,6 +302,25 @@ export class AuctionLifecycleWorker {
         },
         auctionId,
       );
+
+      if (this.eventPublisher) {
+        let resolvedSellerId = sellerId;
+        let resolvedProductId = productId;
+        if (!resolvedSellerId || !resolvedProductId) {
+          const loaded = await this.auctionRepository.findById(auctionId).catch(() => null);
+          resolvedSellerId = resolvedSellerId || loaded?.sellerId;
+          resolvedProductId = resolvedProductId || loaded?.productId;
+        }
+        await this.eventPublisher.publish('auction.settled.won', {
+          auctionId,
+          winnerId: effectiveWinner,
+          sellerId: resolvedSellerId || '',
+          productId: resolvedProductId || '',
+          finalPrice: effectiveFinalPrice,
+          paymentDeadline: paymentDueAt,
+          settledAt,
+        });
+      }
     } else {
       auctionRuntimeStore.setSettlement({
         auctionId,
@@ -295,5 +345,148 @@ export class AuctionLifecycleWorker {
         auctionId,
       );
     }
+  }
+
+  /**
+   * Khi người thắng quá hạn thanh toán và bị phạt, đọc danh sách bidder đã bị phạt từ DB
+   * (bền vững qua restart), bổ sung người vừa quá hạn, tìm người đặt giá cao tiếp theo
+   * và phát lại event `auction.settled.won`.
+   */
+  private async promoteRunnerUpIfAvailable(
+    auctionId: string,
+    sellerId: string,
+    productId: string,
+    now: Date,
+    previousWinnerId?: string,
+  ): Promise<boolean> {
+    const persistedSettlement = this.auctionRepository.findSettlementByAuctionId
+      ? await this.auctionRepository.findSettlementByAuctionId(auctionId).catch(() => null)
+      : null;
+    const penalizedSet = new Set<string>(persistedSettlement?.penalizedBidderIds ?? []);
+    if (previousWinnerId) {
+      penalizedSet.add(previousWinnerId);
+    }
+    const penalizedBidderIds = Array.from(penalizedSet);
+
+    // Lưu bền vững danh sách penalizedBidderIds kể cả khi chưa/không có runner-up
+    const persistPenalizedOnly = async () => {
+      const winnerToKeep = previousWinnerId || persistedSettlement?.winnerId || '';
+      if (!winnerToKeep) return;
+      if (this.auctionRepository.upsertSettlement) {
+        await this.auctionRepository.upsertSettlement({
+          auctionId,
+          winnerId: winnerToKeep,
+          winningBidAmount: persistedSettlement?.winningBidAmount ?? 0,
+          paymentDeadline: persistedSettlement?.paymentDeadline ?? now,
+          status: 'TIMEOUT_PENALIZED',
+          settledAt: persistedSettlement?.settledAt ?? now,
+          penalizedBidderIds,
+        });
+      } else if (this.auctionRepository.saveSettlement && persistedSettlement) {
+        await this.auctionRepository.saveSettlement({
+          ...persistedSettlement,
+          status: 'TIMEOUT_PENALIZED',
+          penalizedBidderIds,
+        });
+      }
+    };
+
+    if (!this.auctionRepository.findBidsByAuctionId) {
+      await persistPenalizedOnly();
+      return false;
+    }
+    const rawBids = await this.auctionRepository.findBidsByAuctionId(auctionId).catch(() => []);
+    if (!rawBids || rawBids.length === 0) {
+      await persistPenalizedOnly();
+      return false;
+    }
+
+    const sortedBids = [...rawBids].sort((a, b) => {
+      const diff = Number(b.amount) - Number(a.amount);
+      if (diff !== 0) return diff;
+      const ta = a.bidTime instanceof Date ? a.bidTime.getTime() : new Date(a.bidTime).getTime();
+      const tb = b.bidTime instanceof Date ? b.bidTime.getTime() : new Date(b.bidTime).getTime();
+      return ta - tb;
+    });
+
+    const runnerUp = sortedBids.find((b) => b.bidderId && !penalizedSet.has(b.bidderId));
+    if (!runnerUp) {
+      await persistPenalizedOnly();
+      return false;
+    }
+
+    const nextWinnerId = runnerUp.bidderId;
+    const nextPrice = Number(runnerUp.amount);
+    const paymentDeadline = new Date(now.getTime() + PAYMENT_DEADLINE_MS);
+    const paymentDueAt = paymentDeadline.toISOString();
+    const settledAt = now.toISOString();
+
+    if (this.auctionRepository.upsertSettlement) {
+      await this.auctionRepository.upsertSettlement({
+        auctionId,
+        winnerId: nextWinnerId,
+        winningBidAmount: nextPrice,
+        paymentDeadline,
+        orderId: null,
+        status: 'PENDING_PAYMENT',
+        settledAt: now,
+        forceResetPayment: true,
+        penalizedBidderIds,
+      });
+    } else if (this.auctionRepository.saveSettlement) {
+      await this.auctionRepository.saveSettlement({
+        auctionId,
+        winnerId: nextWinnerId,
+        winningBidAmount: nextPrice,
+        paymentDeadline,
+        orderId: null,
+        status: 'PENDING_PAYMENT',
+        settledAt: now,
+        penalizedBidderIds,
+      });
+    }
+
+    auctionRuntimeStore.setSettlement({
+      auctionId,
+      outcome: 'WON',
+      closedReason: 'RUNNER_UP_PROMOTED',
+      winnerId: nextWinnerId,
+      finalPrice: nextPrice,
+      winningBidAmount: nextPrice,
+      settledAt,
+      paymentReadyAt: settledAt,
+      paymentDueAt,
+      orderId: undefined,
+      orderCode: undefined,
+      paymentUrl: undefined,
+      paymentStatus: 'PENDING',
+    });
+
+    auctionRuntimeStore.appendTimeline(auctionId, {
+      type: 'SETTLED',
+      actorRole: 'SYSTEM',
+      summary: `Người thắng trước quá hạn thanh toán. Đã nhường quyền mua cho người về nhì với giá ${nextPrice.toLocaleString('vi-VN')} ₫.`,
+      occurredAt: settledAt,
+      metadata: {
+        winnerId: nextWinnerId,
+        finalPrice: nextPrice,
+        paymentDueAt,
+        runnerUpPromoted: true,
+      },
+    });
+
+    if (this.eventPublisher) {
+      await this.eventPublisher.publish('auction.settled.won', {
+        auctionId,
+        winnerId: nextWinnerId,
+        sellerId,
+        productId,
+        finalPrice: nextPrice,
+        paymentDeadline: paymentDueAt,
+        settledAt,
+      });
+    }
+
+    return true;
   }
 }

@@ -2,6 +2,7 @@ import dotenv from 'dotenv';
 import path from 'path';
 import { createApplication } from './app';
 import { ExpiredOrderCleanupWorker } from './infrastructure/workers/ExpiredOrderCleanupWorker';
+import { AuctionWonConsumer } from './infrastructure/messaging/AuctionWonConsumer';
 
 dotenv.config();
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
@@ -29,5 +30,8 @@ app.listen(PORT, () => {
     console.log(
       '[ExpiredOrderCleanupWorker] Started periodic expired order cleanup (1m interval).',
     );
+
+    const auctionWonConsumer = new AuctionWonConsumer();
+    void auctionWonConsumer.start();
   }
 });

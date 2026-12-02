@@ -29,15 +29,15 @@ test('Fulfillment Persistence Integration Test Suite', async (t) => {
     const pageRes = await supportRepo.search({ page: 1, limit: 10 });
     assert.ok(pageRes.total >= 3, `Expected at least 3 support cases, got ${pageRes.total}`);
 
-    const caseItem = await supportRepo.findById('CS-4021');
-    assert.ok(caseItem !== null, 'Case CS-4021 should exist');
+    const caseItem = await supportRepo.findById('01a2314b-c2cd-741c-8995-8a44deb2bc2e');
+    assert.ok(caseItem !== null, 'Case should exist');
     assert.equal(caseItem.customer, 'Minh Anh');
     assert.equal(caseItem.priority, 'Cao');
     assert.equal(caseItem.orderCode, 'NX-ORD-8021');
   });
 
   await t.test('2. PostgresSupportCaseRepository: xử lý giải quyết ticket (resolve)', async () => {
-    const caseItem = await supportRepo.findById('CS-4021');
+    const caseItem = await supportRepo.findById('01a2314b-c2cd-741c-8995-8a44deb2bc2e');
     assert.ok(caseItem !== null);
 
     caseItem.resolve(
@@ -47,7 +47,7 @@ test('Fulfillment Persistence Integration Test Suite', async (t) => {
     );
     await supportRepo.save(caseItem);
 
-    const reloaded = await supportRepo.findById('CS-4021');
+    const reloaded = await supportRepo.findById('01a2314b-c2cd-741c-8995-8a44deb2bc2e');
     assert.ok(reloaded !== null);
     assert.equal(reloaded.status, 'RESOLVED');
     assert.equal(reloaded.resolutionNote, 'Đã duyệt yêu cầu hoàn tiền cho khách qua PayOS');
@@ -57,10 +57,10 @@ test('Fulfillment Persistence Integration Test Suite', async (t) => {
   await t.test('3. PostgresShipmentRepository: nạp dữ liệu mẫu và tra cứu vận đơn', async () => {
     await shipmentRepo.seedIfEmpty();
 
-    const s = await shipmentRepo.findById('shp_01hqz222trk');
-    assert.ok(s !== null, 'Shipment shp_01hqz222trk should exist');
+    const s = await shipmentRepo.findById('01a2314b-ab5b-7449-9059-5dc796a55f3e');
+    assert.ok(s !== null, 'Shipment should exist');
     assert.ok(s.trackingCode.startsWith('GHN88'), 'Tracking code should start with GHN88');
-    assert.equal(s.orderId, 'NX-ORD-8021');
+    assert.equal(s.orderId, '01a230fb-590f-7966-b955-3c9c40b41646');
     assert.equal(s.carrier, CarrierCode.GHN);
     assert.equal(s.recipientName, 'Minh Anh');
   });
@@ -68,13 +68,13 @@ test('Fulfillment Persistence Integration Test Suite', async (t) => {
   await t.test(
     '4. PostgresShipmentRepository: cập nhật trạng thái vận chuyển và vị trí',
     async () => {
-      const s = await shipmentRepo.findById('shp_01hqz222trk');
+      const s = await shipmentRepo.findById('01a2314b-ab5b-7449-9059-5dc796a55f3e');
       assert.ok(s !== null);
 
       s.updateStatus(ShipmentStatus.IN_TRANSIT, 'Bưu cục Quận 1 · Đang giao đến người nhận');
       await shipmentRepo.update(s);
 
-      const reloaded = await shipmentRepo.findById('shp_01hqz222trk');
+      const reloaded = await shipmentRepo.findById('01a2314b-ab5b-7449-9059-5dc796a55f3e');
       assert.ok(reloaded !== null);
       assert.equal(reloaded.status, ShipmentStatus.IN_TRANSIT);
       assert.equal(reloaded.currentLocation, 'Bưu cục Quận 1 · Đang giao đến người nhận');
