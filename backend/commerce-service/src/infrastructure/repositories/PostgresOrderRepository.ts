@@ -306,27 +306,6 @@ export class PostgresOrderRepository implements IOrderRepository {
         },
       });
 
-      // 2b. Lưu bền vững metadata hoàn tiền nếu bảng có cột V10
-      if (
-        (order.refundTransactionId !== undefined ||
-          order.refundAmount !== undefined ||
-          order.refundStatus !== undefined) &&
-        typeof tx.$executeRaw === 'function'
-      ) {
-        try {
-          await tx.$executeRaw`
-            UPDATE commerce_orders
-            SET
-              refund_transaction_id = COALESCE(${order.refundTransactionId ?? null}, refund_transaction_id),
-              refund_amount = COALESCE(${order.refundAmount ?? null}, refund_amount),
-              refund_status = COALESCE(${order.refundStatus ?? null}, refund_status)
-            WHERE id = ${targetOrderId}::uuid OR order_code = ${cleanId}
-          `;
-        } catch {
-          // Bỏ qua nếu migration V10 chưa chạy trên môi trường test
-        }
-      }
-
       // 3. Hoàn trả voucher, nhả giữ kho & hủy payment PENDING nguyên tử trong cùng transaction khi hủy đơn
       if (order.status === 'CANCELLED' && currentStatus !== 'CANCELLED') {
         if (tx.stockReservation) {
@@ -367,6 +346,27 @@ export class PostgresOrderRepository implements IOrderRepository {
       await (this.prisma as any).$transaction(runInTx);
     } else {
       await runInTx(this.prisma);
+    }
+
+    // 2b. Lưu bền vững metadata hoàn tiền sau khi transaction chính đã commit (không làm abort transaction nếu thiếu cột)
+    if (
+      (order.refundTransactionId !== undefined ||
+        order.refundAmount !== undefined ||
+        order.refundStatus !== undefined) &&
+      typeof (this.prisma as any)?.$executeRaw === 'function'
+    ) {
+      try {
+        await (this.prisma as any).$executeRaw`
+          UPDATE commerce_orders
+          SET
+            refund_transaction_id = COALESCE(${order.refundTransactionId ?? null}, refund_transaction_id),
+            refund_amount = COALESCE(${order.refundAmount ?? null}, refund_amount),
+            refund_status = COALESCE(${order.refundStatus ?? null}, refund_status)
+          WHERE id = ${cleanId} OR order_code = ${cleanId}
+        `;
+      } catch {
+        // Bỏ qua nếu migration V12 chưa chạy trên môi trường test
+      }
     }
   }
 

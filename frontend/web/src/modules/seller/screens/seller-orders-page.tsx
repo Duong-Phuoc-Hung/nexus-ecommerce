@@ -254,12 +254,15 @@ export function SellerOrdersPage() {
               } catch {}
             }
           }
+          const isTerminal = ['CANCELLED', 'REFUNDED', 'COMPLETED'].includes(
+            String(it.status || '').toUpperCase(),
+          );
           return {
             ...it,
             isDisputed,
             hasDispute: isDisputed,
             disputeSummary,
-            status: isDisputed ? 'REFUND_REQUESTED' : it.status,
+            status: isDisputed && !isTerminal ? 'REFUND_REQUESTED' : it.status,
           };
         });
         const finalItems =
@@ -295,7 +298,10 @@ export function SellerOrdersPage() {
           } catch {}
         }
       }
-      if (isDisputed) {
+      const isTerminalDetail = ['CANCELLED', 'REFUNDED', 'COMPLETED'].includes(
+        String(detail.status || '').toUpperCase(),
+      );
+      if (isDisputed && !isTerminalDetail) {
         (detail as any).status = 'REFUND_REQUESTED';
         (detail as any).disputeInfo = {
           summary:
@@ -605,6 +611,10 @@ export function SellerOrdersPage() {
               const liableUpper = String(dv.liableParty || '').toUpperCase();
               const isRefundBuyer = decisionUpper === 'REFUND_BUYER';
               const isReturnFirst = decisionUpper === 'REQUIRE_RETURN_FIRST';
+              const orderStatusUpper = String(selectedOrder.status || '').toUpperCase();
+              const isReturnCompleted =
+                isReturnFirst &&
+                (orderStatusUpper === 'CANCELLED' || orderStatusUpper === 'REFUNDED');
               const isSellerLiable = isRefundBuyer && (liableUpper === 'SELLER' || !liableUpper);
               const isCarrierLiable = isRefundBuyer && liableUpper === 'CARRIER';
 
@@ -647,25 +657,8 @@ export function SellerOrdersPage() {
                       financeText: 'Đơn vị vận chuyển chịu trách nhiệm · Bảo toàn doanh thu Shop',
                       reputationText: 'Giữ nguyên điểm uy tín của Gian hàng',
                     }
-                  : isReturnFirst
+                  : isReturnCompleted
                     ? {
-                        bg: '#fffbeb',
-                        border: '#f59e0b',
-                        shadow: 'rgba(245, 158, 11, 0.08)',
-                        titleColor: '#92400e',
-                        badgeBg: '#fef3c7',
-                        badgeColor: '#b45309',
-                        badgeBorder: '#fcd34d',
-                        quoteBg: '#fef3c7',
-                        quoteBorder: '#f59e0b',
-                        quoteText: '#78350f',
-                        icon: '📦',
-                        heading: 'Trọng tài Sàn yêu cầu Người mua hoàn trả hàng về kho trước',
-                        badge: '⏳ CHỜ HÀNG HOÀN VỀ KHO',
-                        financeText: 'Tạm giữ đối soát cho tới khi Shop nhận & kiểm tra hàng hoàn',
-                        reputationText: 'Chưa ghi nhận trừ điểm uy tín',
-                      }
-                    : {
                         bg: '#f0fdf4',
                         border: '#16a34a',
                         shadow: 'rgba(22, 163, 74, 0.08)',
@@ -676,15 +669,54 @@ export function SellerOrdersPage() {
                         quoteBg: '#dcfce7',
                         quoteBorder: '#16a34a',
                         quoteText: '#14532d',
-                        icon: '🛡️',
-                        heading:
-                          dv.status === 'REJECTED' || decisionUpper === 'REJECT_BUYER'
-                            ? 'Trọng tài Sàn đã giải quyết: Bác bỏ khiếu nại của Người mua (Shop đúng)'
-                            : 'Trọng tài Sàn đã hoàn tất phân xử khiếu nại',
-                        badge: '✓ ĐÃ PHÂN XỬ XONG · BẢO VỆ SHOP',
-                        financeText: 'Được bảo toàn 100% doanh thu đơn hàng',
-                        reputationText: 'Giữ nguyên điểm uy tín cao',
-                      };
+                        icon: '📦',
+                        heading: 'Đã hoàn tất nhận hàng hoàn & đóng đơn hàng',
+                        badge: '✓ ĐÃ HOÀN HÀNG VỀ KHO',
+                        financeText:
+                          orderStatusUpper === 'REFUNDED'
+                            ? 'Đã hoàn tiền cho Người mua sau khi kiểm tra hàng hoàn'
+                            : 'Đã nhận lại hàng hoàn về kho và đóng đơn hàng',
+                        reputationText: 'Chưa ghi nhận trừ điểm uy tín',
+                      }
+                    : isReturnFirst
+                      ? {
+                          bg: '#fffbeb',
+                          border: '#f59e0b',
+                          shadow: 'rgba(245, 158, 11, 0.08)',
+                          titleColor: '#92400e',
+                          badgeBg: '#fef3c7',
+                          badgeColor: '#b45309',
+                          badgeBorder: '#fcd34d',
+                          quoteBg: '#fef3c7',
+                          quoteBorder: '#f59e0b',
+                          quoteText: '#78350f',
+                          icon: '📦',
+                          heading: 'Trọng tài Sàn yêu cầu Người mua hoàn trả hàng về kho trước',
+                          badge: '⏳ CHỜ HÀNG HOÀN VỀ KHO',
+                          financeText:
+                            'Tạm giữ đối soát cho tới khi Shop nhận & kiểm tra hàng hoàn',
+                          reputationText: 'Chưa ghi nhận trừ điểm uy tín',
+                        }
+                      : {
+                          bg: '#f0fdf4',
+                          border: '#16a34a',
+                          shadow: 'rgba(22, 163, 74, 0.08)',
+                          titleColor: '#166534',
+                          badgeBg: '#dcfce7',
+                          badgeColor: '#15803d',
+                          badgeBorder: '#86efac',
+                          quoteBg: '#dcfce7',
+                          quoteBorder: '#16a34a',
+                          quoteText: '#14532d',
+                          icon: '🛡️',
+                          heading:
+                            dv.status === 'REJECTED' || decisionUpper === 'REJECT_BUYER'
+                              ? 'Trọng tài Sàn đã giải quyết: Bác bỏ khiếu nại của Người mua (Shop đúng)'
+                              : 'Trọng tài Sàn đã hoàn tất phân xử khiếu nại',
+                          badge: '✓ ĐÃ PHÂN XỬ XONG · BẢO VỆ SHOP',
+                          financeText: 'Được bảo toàn 100% doanh thu đơn hàng',
+                          reputationText: 'Giữ nguyên điểm uy tín cao',
+                        };
 
               return (
                 <div
