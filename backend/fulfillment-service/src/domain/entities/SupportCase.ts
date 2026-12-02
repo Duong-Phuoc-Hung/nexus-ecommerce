@@ -207,6 +207,11 @@ export class SupportCase {
    * Cập nhật kết quả phán quyết trọng tài tranh chấp (Dispute Verdict)
    */
   public issueVerdict(verdict: ArbitrationVerdict, arbitratorId?: string): void {
+    if (this._status === 'RESOLVED' || this._status === 'REJECTED') {
+      throw new Error(
+        `Hồ sơ tranh chấp đã được phân xử và đóng (${this._status}); không thể ban hành lại phán quyết.`,
+      );
+    }
     if (!verdict.decision) {
       throw new Error('Quyết định phán quyết (decision) là bắt buộc.');
     }

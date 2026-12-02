@@ -229,9 +229,11 @@ export class SupportCaseController {
         data: result,
       });
     } catch (error: any) {
-      res.status(400).json({
+      const msg = error?.message || 'Không thể ban hành phán quyết trọng tài.';
+      const statusCode = msg.includes('đã được phân xử và đóng') ? 409 : 400;
+      res.status(statusCode).json({
         success: false,
-        error: error.message || 'Không thể ban hành phán quyết trọng tài.',
+        error: msg,
       });
     }
   }

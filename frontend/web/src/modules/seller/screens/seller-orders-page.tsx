@@ -96,6 +96,15 @@ export function SellerOrdersPage() {
   const [isSubmittingEvidence, setIsSubmittingEvidence] = useState(false);
   const [evidenceSuccess, setEvidenceSuccess] = useState(false);
 
+  function readFileAsDataUrl(file: File): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+      reader.onerror = () => reject(reader.error || new Error('Không thể đọc tệp đính kèm.'));
+      reader.readAsDataURL(file);
+    });
+  }
+
   async function handleEvidenceFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const files = e.target.files;
     if (!files || files.length === 0) return;
@@ -120,7 +129,14 @@ export function SellerOrdersPage() {
           compressed = finalFile.size < rawBytes;
         }
 
-        const previewUrl = URL.createObjectURL(finalFile);
+        const canEmbedDataUrl =
+          finalFile.type.startsWith('image/') || finalFile.size <= 5 * 1024 * 1024;
+        const previewUrl = canEmbedDataUrl
+          ? await readFileAsDataUrl(finalFile)
+          : URL.createObjectURL(finalFile);
+
+        if (!previewUrl) continue;
+
         newItems.push({
           name: finalFile.name,
           size: formatBytes(finalFile.size),
@@ -130,6 +146,8 @@ export function SellerOrdersPage() {
         });
       }
       setEvidenceFiles((prev) => [...prev, ...newItems]);
+    } catch (err) {
+      alert(userMessage(err));
     } finally {
       setIsCompressingFile(false);
     }
@@ -199,9 +217,7 @@ export function SellerOrdersPage() {
 
       setEvidenceSuccess(true);
     } catch (err: any) {
-      console.warn('submitSellerEvidence notice:', err?.message);
-      // Fallback graceful UI update
-      setEvidenceSuccess(true);
+      alert(userMessage(err) || 'Không thể gửi bằng chứng đối soát. Vui lòng thử lại.');
     } finally {
       setIsSubmittingEvidence(false);
     }
