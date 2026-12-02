@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { supportApi, type DisputeItem } from '../api/support.api';
+import { ordersApi } from '@/modules/commerce/api/orders.api';
 import { chatApi } from '@/modules/chat/api/chat.api';
 import { userMessage } from '@/lib/axios/http';
 import { Heading, DemoBanner, money, supportStatusClass } from '../components/support-shared';
@@ -959,7 +960,41 @@ export function SupportDisputesPage() {
                       </p>
                     )}
                   </div>
-                  <div className="flex justify-end pt-1">
+                  <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+                    {v.decision === 'REFUND_BUYER' && (
+                      <button
+                        type="button"
+                        disabled={isSubmittingVerdict}
+                        onClick={async () => {
+                          const targetOrder =
+                            selectedDispute?.orderId || selectedDispute?.orderCode || '';
+                          if (!targetOrder) return;
+                          setIsSubmittingVerdict(true);
+                          try {
+                            const res = await ordersApi.executeRefund(targetOrder, {
+                              refundAmount:
+                                typeof v.refundAmount === 'number' && v.refundAmount > 0
+                                  ? v.refundAmount
+                                  : undefined,
+                              reason: v.note || 'Xác nhận hoàn tiền theo phán quyết trọng tài',
+                            });
+                            showToast(
+                              `Đã hoàn tiền thành công cho đơn #${targetOrder} (Mã GD: ${res.refundTransactionId || 'COD'})`,
+                            );
+                            await fetchDisputes();
+                          } catch (err: any) {
+                            showToast(`Không thể kích hoạt hoàn tiền: ${userMessage(err)}`);
+                          } finally {
+                            setIsSubmittingVerdict(false);
+                          }
+                        }}
+                        className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-50"
+                      >
+                        {isSubmittingVerdict
+                          ? 'Đang xử lý hoàn tiền...'
+                          : '⚡ Xác nhận / Kích hoạt hoàn tiền ngay'}
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => setModalOpen(false)}

@@ -1,6 +1,6 @@
 import { ExpiredOrderCleanupWorker } from '../../../infrastructure/workers/ExpiredOrderCleanupWorker';
 import { Request, Response, Router } from 'express';
-import { generateUuidV7 } from '../../../infrastructure/utils/uuid';
+import { generateOrderCode, generateUuidV7 } from '../../../infrastructure/utils/uuid';
 import { Pool } from 'pg';
 import {
   AuthenticatedRequest,
@@ -88,10 +88,7 @@ async function fetchAuthoritativeSettlement(
 }
 
 function buildAuctionOrderCode(): string {
-  const d = new Date();
-  const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
-  const rand = Math.floor(100000 + Math.random() * 900000);
-  return `ORD-AUC-${ymd}-${rand}`;
+  return generateOrderCode('AUCTION');
 }
 
 function hasCompleteShippingAddress(addr: unknown): boolean {
