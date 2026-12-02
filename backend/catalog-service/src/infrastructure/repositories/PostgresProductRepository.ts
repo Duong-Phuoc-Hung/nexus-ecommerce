@@ -238,12 +238,24 @@ export class PostgresProductRepository implements IProductRepository {
     const pId = product.id;
 
     await this.prisma.$transaction(async (tx: any) => {
+      let resolvedCategoryId: bigint;
+      const rawCat = String(product.categoryId || '').trim();
+      if (/^\d+$/.test(rawCat)) {
+        resolvedCategoryId = BigInt(rawCat);
+      } else {
+        const cat = await tx.category.findUnique({ where: { slug: rawCat } });
+        if (!cat) {
+          throw new Error(`Danh mục '${rawCat}' không tồn tại.`);
+        }
+        resolvedCategoryId = cat.id;
+      }
+
       await tx.product.update({
         where: { id: pId },
         data: {
           title: product.title,
           description: product.description,
-          categoryId: BigInt(product.categoryId),
+          categoryId: resolvedCategoryId,
           basePrice: product.price,
           stockQuantity: product.stockQuantity,
           status: product.status,
@@ -252,10 +264,13 @@ export class PostgresProductRepository implements IProductRepository {
         },
       });
 
-      if (product.images && product.images.length > 0) {
+      const validImages = (product.images || []).filter(
+        (url) => typeof url === 'string' && url.trim().length > 0 && url.length <= 500,
+      );
+      if (validImages.length > 0) {
         await tx.productImage.deleteMany({ where: { productId: pId } });
         await tx.productImage.createMany({
-          data: product.images.map((url, idx) => ({
+          data: validImages.map((url, idx) => ({
             productId: pId,
             imageUrl: url,
             displayOrder: idx + 1,

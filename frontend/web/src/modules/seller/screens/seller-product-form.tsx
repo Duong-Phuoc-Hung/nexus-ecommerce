@@ -45,25 +45,65 @@ export function SellerProductForm({ productId }: { productId?: string }) {
       .then((data) => {
         if (!controller.signal.aborted) {
           setCategories(data);
-          if (!selectedCategory && data.length > 0) {
-            setSelectedCategory(data[0].id);
-          }
+          setSelectedCategory((prev) => prev || (data[0]?.id ?? ''));
         }
       })
       .catch(() => {
-        // Fallback default danh mục
+        // Fallback default danh mục phong phú nếu service tạm thời không phản hồi
         if (!controller.signal.aborted) {
-          const fallbackCats = [
-            { id: '1', name: 'Thiết bị điện tử', rawName: 'Điện tử', level: 0 },
-            { id: '100', name: '— iPhone', rawName: 'iPhone', level: 1 },
-            { id: '102', name: '— MacBook', rawName: 'MacBook', level: 1 },
-            { id: '16', name: 'Đồng hồ cao cấp', rawName: 'Đồng hồ', level: 0 },
-            { id: '2', name: 'Thời trang & Phụ kiện', rawName: 'Thời trang', level: 0 },
+          const fallbackCats: FlatCategory[] = [
+            { id: '1', name: 'Thiết bị điện tử', rawName: 'Thiết bị điện tử', level: 0 },
+            { id: '10', name: 'Điện thoại & Tablet', rawName: 'Điện thoại & Tablet', level: 1 },
+            { id: '100', name: 'iPhone', rawName: 'iPhone', level: 2 },
+            { id: '101', name: 'Samsung Galaxy', rawName: 'Samsung Galaxy', level: 2 },
+            { id: '11', name: 'Laptop & Máy tính', rawName: 'Laptop & Máy tính', level: 1 },
+            { id: '102', name: 'MacBook', rawName: 'MacBook', level: 2 },
+            { id: '103', name: 'Laptop Gaming', rawName: 'Laptop Gaming', level: 2 },
+            { id: '14', name: 'Âm thanh & Tai nghe', rawName: 'Âm thanh & Tai nghe', level: 1 },
+            { id: '15', name: 'Máy ảnh & Nhiếp ảnh', rawName: 'Máy ảnh & Nhiếp ảnh', level: 1 },
+            {
+              id: '19',
+              name: 'Thiết bị mạng & Gaming Gear',
+              rawName: 'Thiết bị mạng & Gaming Gear',
+              level: 1,
+            },
+            {
+              id: '104',
+              name: 'Switch & Router Wi-Fi',
+              rawName: 'Switch & Router Wi-Fi',
+              level: 2,
+            },
+            { id: '20', name: 'TV & Màn hình', rawName: 'TV & Màn hình', level: 1 },
+            { id: '2', name: 'Thời trang & Phụ kiện', rawName: 'Thời trang & Phụ kiện', level: 0 },
+            { id: '12', name: 'Thời trang Nam', rawName: 'Thời trang Nam', level: 1 },
+            { id: '13', name: 'Thời trang Nữ', rawName: 'Thời trang Nữ', level: 1 },
+            { id: '16', name: 'Đồng hồ cao cấp', rawName: 'Đồng hồ cao cấp', level: 1 },
+            { id: '21', name: 'Giày dép & Túi xách', rawName: 'Giày dép & Túi xách', level: 1 },
+            {
+              id: '3',
+              name: 'Đồ gia dụng & Đời sống',
+              rawName: 'Đồ gia dụng & Đời sống',
+              level: 0,
+            },
+            {
+              id: '17',
+              name: 'Nhà thông minh & Đời sống',
+              rawName: 'Nhà thông minh & Đời sống',
+              level: 1,
+            },
+            {
+              id: '18',
+              name: 'Đồ sưu tầm & Nghệ thuật',
+              rawName: 'Đồ sưu tầm & Nghệ thuật',
+              level: 1,
+            },
+            { id: '22', name: 'Nội thất & Trang trí', rawName: 'Nội thất & Trang trí', level: 1 },
+            { id: '4', name: 'Thể thao & Dã ngoại', rawName: 'Thể thao & Dã ngoại', level: 0 },
+            { id: '5', name: 'Sức khỏe & Làm đẹp', rawName: 'Sức khỏe & Làm đẹp', level: 0 },
+            { id: '6', name: 'Sách & Văn phòng phẩm', rawName: 'Sách & Văn phòng phẩm', level: 0 },
           ];
           setCategories(fallbackCats);
-          if (!selectedCategory) {
-            setSelectedCategory(fallbackCats[0].id);
-          }
+          setSelectedCategory((prev) => prev || (fallbackCats[0]?.id ?? ''));
         }
       })
       .finally(() => {
@@ -308,8 +348,19 @@ export function SellerProductForm({ productId }: { productId?: string }) {
                   </SelectTrigger>
                   <SelectContent>
                     {categories.map((cat) => (
-                      <SelectItem key={cat.id} value={cat.id}>
-                        {cat.name}
+                      <SelectItem
+                        key={cat.id}
+                        value={cat.id}
+                        style={{ paddingLeft: `${12 + cat.level * 14}px` }}
+                      >
+                        <span
+                          style={{
+                            fontWeight: cat.level === 0 ? 600 : 400,
+                            color: cat.level === 0 ? '#111827' : '#374151',
+                          }}
+                        >
+                          {cat.rawName || cat.name}
+                        </span>
                       </SelectItem>
                     ))}
                   </SelectContent>

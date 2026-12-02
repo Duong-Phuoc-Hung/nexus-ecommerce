@@ -978,9 +978,15 @@ export function SupportDisputesPage() {
                                   : undefined,
                               reason: v.note || 'Xác nhận hoàn tiền theo phán quyết trọng tài',
                             });
-                            showToast(
-                              `Đã hoàn tiền thành công cho đơn #${targetOrder} (Mã GD: ${res.refundTransactionId || 'COD'})`,
-                            );
+                            if (res.status === 'PENDING') {
+                              showToast(
+                                `Hoàn tiền đang chờ xác nhận từ cổng thanh toán (Mã GD: ${res.refundTransactionId || 'PENDING'}). Vui lòng kiểm tra lại trạng thái trước khi thử lại.`,
+                              );
+                            } else {
+                              showToast(
+                                `Đã hoàn tiền thành công cho đơn #${targetOrder} (Mã GD: ${res.refundTransactionId || 'COD'})`,
+                              );
+                            }
                             await fetchDisputes();
                           } catch (err: any) {
                             showToast(`Không thể kích hoạt hoàn tiền: ${userMessage(err)}`);

@@ -15,6 +15,24 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 
+function toLocalDatetimeInput(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+function formatDurationLabel(ms: number): string {
+  if (!Number.isFinite(ms) || ms <= 0) return 'Chưa hợp lệ';
+  const totalMinutes = Math.round(ms / 60000);
+  const days = Math.floor(totalMinutes / (60 * 24));
+  const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
+  const minutes = totalMinutes % 60;
+  const parts: string[] = [];
+  if (days > 0) parts.push(`${days} ngày`);
+  if (hours > 0) parts.push(`${hours} giờ`);
+  if (minutes > 0) parts.push(`${minutes} phút`);
+  return parts.join(' ') || '0 phút';
+}
+
 export function SellerAuctionForm() {
   const router = useRouter();
   const [products, setProducts] = useState<BackendProduct[]>([]);
@@ -25,19 +43,58 @@ export function SellerAuctionForm() {
   const [loadingProducts, setLoadingProducts] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
-  const defaultStartDateTime = useMemo(() => {
-    const now = new Date();
-    now.setMinutes(now.getMinutes() - 2);
-    const pad = (n: number) => String(n).padStart(2, '0');
-    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  const initialTimes = useMemo(() => {
+    const start = new Date();
+    start.setMinutes(start.getMinutes() - 2);
+    const end = new Date(start.getTime() + 24 * 3600 * 1000);
+    return {
+      start: toLocalDatetimeInput(start),
+      end: toLocalDatetimeInput(end),
+    };
   }, []);
+
+  const [startDateTime, setStartDateTime] = useState(initialTimes.start);
+  const [endDateTime, setEndDateTime] = useState(initialTimes.end);
+  const [durationHours, setDurationHours] = useState('24');
+
+  function applyDurationHours(hours: number, baseStart = startDateTime) {
+    const startMs = new Date(baseStart).getTime();
+    if (Number.isNaN(startMs) || !Number.isFinite(hours) || hours <= 0) return;
+    const nextEnd = new Date(startMs + hours * 3600 * 1000);
+    setEndDateTime(toLocalDatetimeInput(nextEnd));
+    setDurationHours(String(Math.round(hours * 100) / 100));
+  }
+
+  function handleStartChange(nextStart: string) {
+    setStartDateTime(nextStart);
+    const hrs = Number(durationHours);
+    if (Number.isFinite(hrs) && hrs > 0) {
+      applyDurationHours(hrs, nextStart);
+    }
+  }
+
+  function handleEndChange(nextEnd: string) {
+    setEndDateTime(nextEnd);
+    const startMs = new Date(startDateTime).getTime();
+    const endMs = new Date(nextEnd).getTime();
+    if (!Number.isNaN(startMs) && !Number.isNaN(endMs) && endMs > startMs) {
+      const hrs = Math.round(((endMs - startMs) / 3600000) * 100) / 100;
+      setDurationHours(String(hrs));
+    }
+  }
 
   useEffect(() => {
     const controller = new AbortController();
     setLoadingProducts(true);
 
     sellerProductsApi
-      .getMine('ACTIVE', controller.signal)
+      .getMine('ALL', controller.signal)
+      .then((items) =>
+        (Array.isArray(items) ? items : []).filter((item) => {
+          const st = String(item.status || '').toUpperCase();
+          return st !== 'DELETED' && st !== 'BANNED' && st !== 'REJECTED' && st !== 'ARCHIVED';
+        }),
+      )
       .catch(() => sellerProductsApi.list(controller.signal))
       .then((items) => {
         if (!controller.signal.aborted) {
@@ -89,7 +146,6 @@ export function SellerAuctionForm() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    const duration = Number(data.get('duration'));
     const price = Number(data.get('price'));
     const bidStep = Number(data.get('increment')) || 10;
     const buyNowPriceRaw = Number(data.get('buyNow'));
@@ -104,25 +160,32 @@ export function SellerAuctionForm() {
     if (buyNowPrice && buyNowPrice <= price) {
       return setError('Giá mua ngay (Buy It Now) phải lớn hơn giá khởi điểm.');
     }
+
+    const startDate = new Date(startDateTime);
+    const endDate = new Date(endDateTime);
+    if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) {
+      return setError('Thời gian bắt đầu hoặc kết thúc không hợp lệ.');
+    }
+    if (endDate.getTime() <= startDate.getTime()) {
+      return setError('Thời gian kết thúc phải sau thời gian bắt đầu.');
+    }
+    const durationMs = endDate.getTime() - startDate.getTime();
+    const duration = durationMs / 3600000;
     if (duration < 1 || duration > 168) {
-      return setError(
-        'Thời lượng phiên phải từ 1 đến 168 giờ (tối thiểu 60 phút) theo đúng SRS 2.6.',
-      );
+      return setError('Thời lượng phiên phải từ 1 giờ đến 168 giờ (7 ngày) theo đúng SRS 2.6.');
     }
 
     setError('');
     setSubmitting(true);
 
     const chosenProd = products.find((p) => String(p.id) === String(selectedProduct));
-    const startIso = data.get('start')
-      ? new Date(String(data.get('start'))).toISOString()
-      : new Date().toISOString();
-    const endIso = new Date(new Date(startIso).getTime() + duration * 3600 * 1000).toISOString();
+    const startIso = startDate.toISOString();
+    const endIso = endDate.toISOString();
 
-    if (new Date(endIso).getTime() <= Date.now()) {
+    if (endDate.getTime() <= Date.now()) {
       setSubmitting(false);
       return setError(
-        'Thời gian kết thúc phiên đấu giá phải ở tương lai. Vui lòng chọn thời gian bắt đầu gần hiện tại hơn hoặc tăng thời lượng phiên (giờ).',
+        'Thời gian kết thúc phiên đấu giá phải ở tương lai. Vui lòng chọn thời gian kết thúc muộn hơn.',
       );
     }
 
@@ -158,54 +221,8 @@ export function SellerAuctionForm() {
         err?.response?.data?.message ||
         err?.message ||
         userMessage(err);
-      if (
-        typeof errMsg === 'string' &&
-        (errMsg.includes('tương lai') ||
-          errMsg.includes('thời gian') ||
-          errMsg.includes('trước') ||
-          errMsg.includes('không hợp lệ'))
-      ) {
-        setSubmitting(false);
-        return setError(errMsg);
-      }
-
-      // Dự phòng lưu local nếu service local chưa mount DB
-      const auctionId = `AUC-${Date.now().toString().slice(-6)}`;
-      const newAuction = {
-        id: auctionId,
-        productId: selectedProduct,
-        title: chosenProd?.title || `Sản phẩm #${selectedProduct}`,
-        imageUrl: imageUrl || undefined,
-        startingPrice: price,
-        currentHighestBid: price,
-        increment: bidStep,
-        buyNowPrice,
-        startAt: startIso,
-        endAt: endIso,
-        status: 'ACTIVE',
-        bids: [],
-      };
-
-      if (typeof window !== 'undefined') {
-        try {
-          const currentAuctions = JSON.parse(localStorage.getItem('nexus_seller_auctions') || '[]');
-          currentAuctions.unshift(newAuction);
-          localStorage.setItem('nexus_seller_auctions', JSON.stringify(currentAuctions));
-          if (imageUrl) {
-            localStorage.setItem(`nexus_auction_img_${auctionId}`, imageUrl);
-          }
-        } catch (e) {
-          console.error(e);
-        }
-      }
-
-      setMessage(
-        `Đã khởi tạo thành công phiên đấu giá "${newAuction.title}"! Đang chuyển hướng về danh sách phiên...`,
-      );
-
-      setTimeout(() => {
-        router.push('/seller/auctions');
-      }, 1000);
+      setSubmitting(false);
+      setError(typeof errMsg === 'string' && errMsg.trim() ? errMsg : userMessage(err));
     }
   }
 
@@ -263,6 +280,9 @@ export function SellerAuctionForm() {
                   {products.map((p) => (
                     <SelectItem key={p.id} value={p.id}>
                       {p.title} (SKU: {p.slug ? p.slug.slice(0, 12).toUpperCase() : p.id})
+                      {p.status && String(p.status).toUpperCase() !== 'ACTIVE'
+                        ? ` [${String(p.status).toUpperCase() === 'DRAFT' ? 'Nháp' : p.status}]`
+                        : ''}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -376,22 +396,68 @@ export function SellerAuctionForm() {
           </label>
 
           <label>
-            Thời lượng (giờ) *
-            <input name="duration" type="number" min="1" max="168" defaultValue="24" required />
-            <small>Từ 1 đến 168 giờ (tối thiểu 60 phút)</small>
+            Thời lượng (giờ — có thể nhập lẻ như 1.5, 2.5) *
+            <input
+              name="duration"
+              type="number"
+              step="0.5"
+              min="1"
+              max="168"
+              value={durationHours}
+              onChange={(e) => {
+                setDurationHours(e.target.value);
+                const val = Number(e.target.value);
+                if (Number.isFinite(val) && val >= 1 && val <= 168) {
+                  applyDurationHours(val);
+                }
+              }}
+              required
+            />
+            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '6px' }}>
+              {[1, 3, 12, 24, 72, 168].map((h) => (
+                <button
+                  key={h}
+                  type="button"
+                  className="seller-button seller-button-quiet"
+                  style={{ padding: '3px 8px', fontSize: '0.7rem' }}
+                  onClick={() => applyDurationHours(h)}
+                >
+                  {h >= 24 ? `${h / 24} ngày` : `${h} giờ`}
+                </button>
+              ))}
+            </div>
           </label>
 
-          <label className="seller-form-full">
+          <label>
             Thời gian bắt đầu *
             <input
               name="start"
               type="datetime-local"
-              defaultValue={defaultStartDateTime}
+              value={startDateTime}
+              onChange={(e) => handleStartChange(e.target.value)}
               required
             />
             <small style={{ color: '#6b7280', marginTop: '4px', display: 'block' }}>
-              Mặc định đặt trước 2 phút để phiên mở ngay lập tức (ACTIVE). Nếu muốn lên lịch phiên
-              trong tương lai (SCHEDULED), bạn hãy chọn ngày giờ sau thời điểm hiện tại.
+              Mặc định đặt trước 2 phút để mở ngay (ACTIVE), hoặc chọn giờ tương lai để hẹn lịch.
+            </small>
+          </label>
+
+          <label>
+            Thời gian kết thúc *
+            <input
+              name="end"
+              type="datetime-local"
+              value={endDateTime}
+              onChange={(e) => handleEndChange(e.target.value)}
+              required
+            />
+            <small
+              style={{ color: '#0369a1', marginTop: '4px', display: 'block', fontWeight: 500 }}
+            >
+              Thời lượng thực tế:{' '}
+              {formatDurationLabel(
+                new Date(endDateTime).getTime() - new Date(startDateTime).getTime(),
+              )}
             </small>
           </label>
         </div>

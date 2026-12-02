@@ -28,12 +28,20 @@ export class CommerceNotificationClient implements INotificationClient {
     title: string;
     body: string;
     data?: Record<string, unknown>;
+    idempotencyKey?: string;
   }): Promise<boolean> {
     try {
       const orderId = typeof params.data?.orderId === 'string' ? params.data.orderId : undefined;
+      const statusTag = typeof params.data?.status === 'string' ? params.data.status : 'IN_APP';
+      const idempotencyKey =
+        params.idempotencyKey || (orderId ? `order:${orderId}:IN_APP:${statusTag}` : undefined);
+      const headers = this.getInternalHeaders();
+      if (idempotencyKey) {
+        headers['Idempotency-Key'] = idempotencyKey;
+      }
       const res = await fetch(`${this.baseUrl}/api/v1/notifications/internal/dispatch`, {
         method: 'POST',
-        headers: this.getInternalHeaders(),
+        headers,
         body: JSON.stringify({
           recipientId: params.recipientId,
           channel: 'IN_APP',
@@ -41,6 +49,7 @@ export class CommerceNotificationClient implements INotificationClient {
           title: params.title,
           body: params.body,
           href: orderId ? `/orders/${encodeURIComponent(orderId)}` : undefined,
+          idempotencyKey,
         }),
         signal: AbortSignal.timeout(4000),
       });
@@ -59,11 +68,16 @@ export class CommerceNotificationClient implements INotificationClient {
     title: string;
     body: string;
     recipientId?: string;
+    idempotencyKey?: string;
   }): Promise<boolean> {
     try {
+      const headers = this.getInternalHeaders();
+      if (params.idempotencyKey) {
+        headers['Idempotency-Key'] = params.idempotencyKey;
+      }
       const res = await fetch(`${this.baseUrl}/api/v1/notifications/internal/dispatch`, {
         method: 'POST',
-        headers: this.getInternalHeaders(),
+        headers,
         body: JSON.stringify({
           recipientId: params.recipientId || params.email,
           recipientEmail: params.email,
@@ -71,6 +85,7 @@ export class CommerceNotificationClient implements INotificationClient {
           category: 'ORDER',
           title: params.title,
           body: params.body,
+          idempotencyKey: params.idempotencyKey,
         }),
         signal: AbortSignal.timeout(4000),
       });
