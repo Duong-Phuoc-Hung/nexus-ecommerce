@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import { Pool } from 'pg';
 import { PrismaClient } from '../database/generated/client';
 import { PrismaClientWrapper } from '../database/PrismaClient';
-import { generateUuidV7 } from '../utils/uuid';
+import { generateOrderCode, generateUuidV7 } from '../utils/uuid';
 import {
   ApplyPaymentOutcome,
   CheckoutError,
@@ -305,11 +305,9 @@ export class PostgresCheckoutRepository implements ICheckoutRepository {
         }
       }
 
-      // Sinh mã đơn hàng ngẫu nhiên 6 chữ số (không tuần tự) theo ngày
+      // Sinh mã đơn hàng ngẫu nhiên 8 ký tự chữ+số (không tuần tự)
+      const orderCode = generateOrderCode(params.orderType === 'AUCTION' ? 'AUCTION' : 'DIRECT');
       const randDigits = String(Math.floor(100000 + Math.random() * 900000));
-      const nowFormatted = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-      const prefix = params.orderType === 'AUCTION' ? 'ORD-AUC' : 'ORD';
-      const orderCode = `${prefix}-${nowFormatted}-${randDigits}`;
 
       const initialStatus = params.paymentMethod === 'COD' ? 'PROCESSING' : 'PENDING_PAYMENT';
       const initialCarrier = params.shippingCarrier || 'GHN';

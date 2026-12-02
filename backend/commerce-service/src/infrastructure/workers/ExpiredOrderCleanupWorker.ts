@@ -120,9 +120,9 @@ export class ExpiredOrderCleanupWorker {
         }
         if (paid || uncertain) continue;
 
-        const isAuctionOrder = String(order.orderCode || '')
-          .toUpperCase()
-          .startsWith('ORD-AUC-');
+        const upperOrderCode = String(order.orderCode || '').toUpperCase();
+        const isAuctionOrder =
+          upperOrderCode.startsWith('NX-ORD-AUC-') || upperOrderCode.startsWith('ORD-AUC-');
         const executeOrderCleanup = async (tx: any) => {
           const rawTimeline = Array.isArray(order.timeline) ? order.timeline : [];
           const updatedTimeline = [

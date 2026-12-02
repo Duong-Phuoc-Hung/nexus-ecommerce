@@ -99,7 +99,12 @@ export class OrderController {
         byId.get(code);
       if (required && this.dbPool && process.env.USE_IN_MEMORY_DB !== 'true' && !found)
         throw new Error('Không thể xác minh nguồn đơn hàng.');
-      const inferredSource = code.toUpperCase().startsWith('ORD-AUC-') ? 'AUCTION' : 'DIRECT';
+      const upperCode = code.toUpperCase();
+      const inferredSource =
+        upperCode.startsWith('NX-ORD-AUC-') || upperCode.startsWith('ORD-AUC-')
+          ? 'AUCTION'
+          : 'DIRECT';
+      const foundUpper = found?.orderCode?.toUpperCase() || '';
       return {
         ...item,
         internalId: found?.internalId || item.internalId || item.id,
@@ -108,7 +113,8 @@ export class OrderController {
           found?.auctionId ||
           found?.orderSource === 'AUCTION' ||
           inferredSource === 'AUCTION' ||
-          found?.orderCode?.toUpperCase().startsWith('ORD-AUC-')
+          foundUpper.startsWith('NX-ORD-AUC-') ||
+          foundUpper.startsWith('ORD-AUC-')
             ? 'AUCTION'
             : 'DIRECT',
         auctionId: found?.auctionId ?? null,
