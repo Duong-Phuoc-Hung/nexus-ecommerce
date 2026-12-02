@@ -55,6 +55,7 @@ export function MarketplaceHome() {
         }
         if (!active) return;
         setAuctionRows(rows);
+        scheduleBoundaryRefresh(rows);
         const toCategory = (name: string): MarketplaceProduct['category'] => {
           const value = name.toLocaleLowerCase('vi');
           if (value.includes('đồng hồ') || value.includes('watch')) return 'watches';
@@ -152,8 +153,8 @@ export function MarketplaceHome() {
         if (active) setApiError(userMessage(error));
       }
     };
-    void load();
     let debounceTimer: number | null = null;
+    let boundaryTimer: number | null = null;
     const scheduleLoad = () => {
       if (debounceTimer) window.clearTimeout(debounceTimer);
       debounceTimer = window.setTimeout(() => {
@@ -161,6 +162,28 @@ export function MarketplaceHome() {
         void load();
       }, 350);
     };
+
+    const scheduleBoundaryRefresh = (rows: Auction[]) => {
+      if (boundaryTimer) {
+        window.clearTimeout(boundaryTimer);
+        boundaryTimer = null;
+      }
+      const nowMs = Date.now();
+      const nextStartAt = rows
+        .filter((r) => r.status === 'SCHEDULED' && r.startAt > nowMs)
+        .reduce((min, r) => Math.min(min, r.startAt), Infinity);
+      if (Number.isFinite(nextStartAt)) {
+        const delayMs = Math.max(350, nextStartAt - nowMs + 350);
+        if (delayMs <= 2_147_483_647) {
+          boundaryTimer = window.setTimeout(() => {
+            boundaryTimer = null;
+            void load();
+          }, delayMs);
+        }
+      }
+    };
+
+    void load();
 
     const off = auctionApi.subscribe(scheduleLoad);
     const socket = appConfig.auctionSource === 'api' ? getAuctionSocket() : null;
@@ -178,6 +201,7 @@ export function MarketplaceHome() {
     return () => {
       active = false;
       if (debounceTimer) window.clearTimeout(debounceTimer);
+      if (boundaryTimer) window.clearTimeout(boundaryTimer);
       off();
       socket?.off('connect', joinFeed);
       if (socket?.connected) socket.emit('leave_auctions_feed');

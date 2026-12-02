@@ -480,6 +480,15 @@ export class ProductController {
         return;
       }
       const msg = String(error?.message || '');
+      if (msg.includes('PRODUCT_MODERATION_REQUIRED')) {
+        res.status(409).json({
+          success: false,
+          code: 'PRODUCT_MODERATION_REQUIRED',
+          error:
+            'Sản phẩm mới tạo cần được Admin/Kiểm duyệt viên phê duyệt trước khi chuyển sang trạng thái Đang bán (ACTIVE).',
+        });
+        return;
+      }
       const isPrismaOrInternal =
         /Invalid `[^`]+` invocation|prisma|postgres|constraint|P20\d\d/i.test(msg);
       if (isPrismaOrInternal) {
@@ -543,6 +552,15 @@ export class ProductController {
         return;
       }
       const msg = String(error?.message || '');
+      if (msg.includes('PRODUCT_MODERATION_REQUIRED')) {
+        res.status(409).json({
+          success: false,
+          code: 'PRODUCT_MODERATION_REQUIRED',
+          error:
+            'Sản phẩm mới tạo cần được Admin/Kiểm duyệt viên phê duyệt trước khi chuyển sang trạng thái Đang bán (ACTIVE).',
+        });
+        return;
+      }
       const isPrismaOrInternal =
         /Invalid `[^`]+` invocation|prisma|postgres|constraint|P20\d\d/i.test(msg);
       if (isPrismaOrInternal) {
@@ -609,6 +627,15 @@ export class ProductController {
         return;
       }
       const msg = String(error?.message || '');
+      if (msg.includes('PRODUCT_MODERATION_REQUIRED')) {
+        res.status(409).json({
+          success: false,
+          code: 'PRODUCT_MODERATION_REQUIRED',
+          error:
+            'Sản phẩm mới tạo cần được Admin/Kiểm duyệt viên phê duyệt trước khi chuyển sang trạng thái Đang bán (ACTIVE).',
+        });
+        return;
+      }
       const isPrismaOrInternal =
         /Invalid `[^`]+` invocation|prisma|postgres|constraint|P20\d\d/i.test(msg);
       if (isPrismaOrInternal) {

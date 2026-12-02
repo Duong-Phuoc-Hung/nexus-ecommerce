@@ -88,7 +88,13 @@ export function SellerAuctionForm() {
     setLoadingProducts(true);
 
     sellerProductsApi
-      .getMine('ACTIVE', controller.signal)
+      .getMine('ALL', controller.signal)
+      .then((items) =>
+        (Array.isArray(items) ? items : []).filter((item) => {
+          const st = String(item.status || '').toUpperCase();
+          return st !== 'DELETED' && st !== 'BANNED' && st !== 'REJECTED' && st !== 'ARCHIVED';
+        }),
+      )
       .catch(() => sellerProductsApi.list(controller.signal))
       .then((items) => {
         if (!controller.signal.aborted) {
@@ -215,54 +221,8 @@ export function SellerAuctionForm() {
         err?.response?.data?.message ||
         err?.message ||
         userMessage(err);
-      if (
-        typeof errMsg === 'string' &&
-        (errMsg.includes('tương lai') ||
-          errMsg.includes('thời gian') ||
-          errMsg.includes('trước') ||
-          errMsg.includes('không hợp lệ'))
-      ) {
-        setSubmitting(false);
-        return setError(errMsg);
-      }
-
-      // Dự phòng lưu local nếu service local chưa mount DB
-      const auctionId = `AUC-${Date.now().toString().slice(-6)}`;
-      const newAuction = {
-        id: auctionId,
-        productId: selectedProduct,
-        title: chosenProd?.title || `Sản phẩm #${selectedProduct}`,
-        imageUrl: imageUrl || undefined,
-        startingPrice: price,
-        currentHighestBid: price,
-        increment: bidStep,
-        buyNowPrice,
-        startAt: startIso,
-        endAt: endIso,
-        status: 'ACTIVE',
-        bids: [],
-      };
-
-      if (typeof window !== 'undefined') {
-        try {
-          const currentAuctions = JSON.parse(localStorage.getItem('nexus_seller_auctions') || '[]');
-          currentAuctions.unshift(newAuction);
-          localStorage.setItem('nexus_seller_auctions', JSON.stringify(currentAuctions));
-          if (imageUrl) {
-            localStorage.setItem(`nexus_auction_img_${auctionId}`, imageUrl);
-          }
-        } catch (e) {
-          console.error(e);
-        }
-      }
-
-      setMessage(
-        `Đã khởi tạo thành công phiên đấu giá "${newAuction.title}"! Đang chuyển hướng về danh sách phiên...`,
-      );
-
-      setTimeout(() => {
-        router.push('/seller/auctions');
-      }, 1000);
+      setSubmitting(false);
+      setError(typeof errMsg === 'string' && errMsg.trim() ? errMsg : userMessage(err));
     }
   }
 
@@ -320,6 +280,9 @@ export function SellerAuctionForm() {
                   {products.map((p) => (
                     <SelectItem key={p.id} value={p.id}>
                       {p.title} (SKU: {p.slug ? p.slug.slice(0, 12).toUpperCase() : p.id})
+                      {p.status && String(p.status).toUpperCase() !== 'ACTIVE'
+                        ? ` [${String(p.status).toUpperCase() === 'DRAFT' ? 'Nháp' : p.status}]`
+                        : ''}
                     </SelectItem>
                   ))}
                 </SelectContent>

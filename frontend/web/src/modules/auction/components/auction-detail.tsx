@@ -313,6 +313,17 @@ export function AuctionDetail({ id }: { id: string }) {
     }
   }, [auction, now, refresh]);
 
+  // Tự động đồng bộ đúng thời điểm phiên SCHEDULED chuyển sang ACTIVE (không cần F5)
+  useEffect(() => {
+    if (!auction || auction.status !== 'SCHEDULED') return;
+    const delayMs = Math.max(300, auction.startAt - now + 300);
+    if (delayMs > 2_147_483_647) return;
+    const t = window.setTimeout(() => {
+      void refresh(true);
+    }, delayMs);
+    return () => window.clearTimeout(t);
+  }, [auction, now, refresh]);
+
   useEffect(() => {
     if (!auction) {
       setAuctionContext(null);
