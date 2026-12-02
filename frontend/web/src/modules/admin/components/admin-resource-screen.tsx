@@ -1,5 +1,6 @@
 'use client';
 
+import { displayReference } from '@/lib/display-reference';
 import Link from 'next/link';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
@@ -59,6 +60,8 @@ const obj = (v: unknown): Row =>
 
 export function displayAdminValue(v: unknown, key?: string): string {
   if (v == null || v === '') return '—';
+  if (key === 'orderId' || key === 'auctionId' || key === 'orderCode')
+    return displayReference(String(v));
   if (key === 'totalAmount' || key === 'total') {
     const n = Number(v);
     if (Number.isFinite(n)) return `${new Intl.NumberFormat('vi-VN').format(n)} ₫`;
@@ -760,7 +763,9 @@ export function AdminResourceScreen({ section }: { section: string }) {
                                 }
                               >
                                 {displayAdminValue(
-                                  row[key] ?? (key === 'totalAmount' ? row.total : undefined),
+                                  section === 'orders' && key === 'id'
+                                    ? displayReference(String(row.orderCode || row.id))
+                                    : (row[key] ?? (key === 'totalAmount' ? row.total : undefined)),
                                   key,
                                 )}
                               </span>
@@ -851,7 +856,9 @@ export function AdminResourceScreen({ section }: { section: string }) {
                 <div key={key} className="grid gap-2 py-3 sm:grid-cols-[150px_1fr]">
                   <dt className="text-xs text-slate-500">{label}</dt>
                   <dd className="break-words text-sm font-medium text-slate-900">
-                    {displayAdminValue(selected?.[key], key)}
+                    {section === 'orders' && key === 'id'
+                      ? displayReference(String(selected?.orderCode || selected?.id || ''))
+                      : displayAdminValue(selected?.[key], key)}
                   </dd>
                 </div>
               ))}

@@ -1,5 +1,6 @@
 'use client';
 
+import { displayReference } from '@/lib/display-reference';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -466,7 +467,7 @@ export function AuctionDetail({ id }: { id: string }) {
         idempotencyKey,
       );
       setCheckoutResult(res);
-      setNotice(`Đã tạo đơn #${res.orderCode || res.orderId}.`);
+      setNotice(`Đã tạo đơn #${displayReference(res.orderCode || res.orderId)}.`);
       try {
         sessionStorage.setItem('nexus-pending-payos-order', res.orderId);
         sessionStorage.setItem('nexus-pending-payos-auction', activeAuction.id);
@@ -781,7 +782,7 @@ export function AuctionDetail({ id }: { id: string }) {
               >
                 <div>
                   <p className="text-xs font-bold tracking-[.18em] text-emerald-800">
-                    NEXUS AUCTIONS · {auction.id}
+                    NEXUS AUCTIONS · {displayReference(auction.id)}
                   </p>
                   <h1 className="mt-2 text-2xl leading-tight font-bold tracking-tight text-stone-950 sm:text-4xl">
                     {auction.title}

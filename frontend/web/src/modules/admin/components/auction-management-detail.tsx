@@ -1,5 +1,6 @@
 'use client';
 
+import { displayReference } from '@/lib/display-reference';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -104,7 +105,7 @@ function buildFallbackTimeline(auction: Auction): AuctionAuditEntry[] {
       label: 'Chuyển sang Commerce tạo đơn',
       timestamp: auction.settlement.settledAt ?? auction.endAt,
       actor: 'Commerce Service',
-      detail: `Mã đơn ${auction.settlement.orderId}.`,
+      detail: `Mã đơn ${displayReference(auction.settlement.orderCode || auction.settlement.orderId)}.`,
     });
   }
 
@@ -374,7 +375,7 @@ export function AuctionManagementDetail({ id }: { id: string }) {
           <div className="flex flex-wrap items-center gap-2 text-xs text-stone-600">
             <span>Mã phiên:</span>
             <code className="rounded-md bg-stone-100 px-2 py-0.5 font-mono text-stone-900">
-              {auction.id}
+              {displayReference(auction.id)}
             </code>
             <button
               type="button"
@@ -484,7 +485,7 @@ export function AuctionManagementDetail({ id }: { id: string }) {
               <div className="flex justify-between gap-4">
                 <dt className="text-stone-500">Mã sản phẩm</dt>
                 <dd className="break-all text-right font-mono text-xs text-stone-700">
-                  {auction.productId}
+                  {displayReference(auction.productId)}
                 </dd>
               </div>
               <div className="flex justify-between gap-4">
@@ -619,7 +620,8 @@ export function AuctionManagementDetail({ id }: { id: string }) {
               <div>
                 <dt className="text-xs text-stone-500">Mã đơn Commerce</dt>
                 <dd className="mt-1 font-mono text-xs font-semibold text-stone-900">
-                  {auction.settlement?.orderId ?? 'Chưa phát sinh đơn'}
+                  {displayReference(auction.settlement?.orderCode || auction.settlement?.orderId) ||
+                    'Chưa phát sinh đơn'}
                 </dd>
               </div>
               <div>
@@ -751,7 +753,9 @@ export function AuctionManagementDetail({ id }: { id: string }) {
                     {pageBids.map((bid, idx) => (
                       <tr key={bid.id}>
                         <td className="py-3 pr-3 align-top">
-                          <p className="font-mono text-xs text-stone-900">{bid.id}</p>
+                          <p className="font-mono text-xs text-stone-900">
+                            {displayReference(bid.id)}
+                          </p>
                           {bid.key && (
                             <p className="mt-0.5 font-mono text-[11px] text-stone-500">
                               Key: {bid.key}
@@ -843,7 +847,9 @@ export function AuctionManagementDetail({ id }: { id: string }) {
                 </div>
                 <p className="mt-0.5 text-xs text-stone-500">Chủ thể: {entry.actor}</p>
                 {entry.detail && (
-                  <p className="mt-1.5 text-xs leading-5 text-stone-700">{entry.detail}</p>
+                  <p className="mt-1.5 text-xs leading-5 text-stone-700">
+                    {displayReference(entry.detail)}
+                  </p>
                 )}
                 {entry.publicReason && (
                   <div className="mt-2 rounded-lg border border-red-200 bg-red-50/70 p-2.5 text-xs text-red-900">
@@ -898,7 +904,9 @@ export function AuctionManagementDetail({ id }: { id: string }) {
 
           <div className="my-4 space-y-2 rounded-xl border border-stone-200 bg-stone-50 p-4 text-sm">
             <p className="font-semibold text-stone-950">{auction.title}</p>
-            <p className="font-mono text-xs text-stone-600">Mã phiên: {auction.id}</p>
+            <p className="font-mono text-xs text-stone-600">
+              Mã phiên: {displayReference(auction.id)}
+            </p>
             <p className="text-xs text-red-800">
               Ảnh hưởng: <strong>{affectedBidCount} lượt trả giá</strong> sẽ bị vô hiệu hóa; phiên
               chuyển sang trạng thái Đã hủy và không phát sinh đơn thắng.

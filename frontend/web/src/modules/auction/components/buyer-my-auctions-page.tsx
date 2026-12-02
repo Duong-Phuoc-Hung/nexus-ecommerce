@@ -1,5 +1,6 @@
 'use client';
 
+import { displayReference } from '@/lib/display-reference';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -184,7 +185,9 @@ function classifyMyAuction(auction: Auction, userId: string): MyAuctionRow | nul
       leadingOrFinalPrice,
       nextDeadlineLabel: auction.settlement?.paymentDueAt ? 'Hạn thanh toán' : 'Kết thúc phiên',
       nextDeadlineAt: auction.settlement?.paymentDueAt ?? auction.endAt,
-      actionLabel: orderId ? `Thanh toán đơn #${orderCode}` : 'Tạo đơn thanh toán',
+      actionLabel: orderId
+        ? `Thanh toán đơn #${displayReference(orderCode)}`
+        : 'Tạo đơn thanh toán',
       actionHref: orderId
         ? `/account/orders/${encodeURIComponent(orderId)}`
         : `/auctions/${encodeURIComponent(auction.id)}#winner-checkout`,
@@ -252,7 +255,7 @@ export function BuyerMyAuctionsPage() {
               return {
                 id: String(item.id),
                 productId: String(item.productId ?? ''),
-                title: String(item.title ?? `Phiên #${item.id}`),
+                title: String(item.title ?? `Phiên #${displayReference(String(item.id ?? ''))}`),
                 image:
                   typeof item.imageUrl === 'string' && item.imageUrl.trim()
                     ? item.imageUrl.trim()
@@ -650,7 +653,8 @@ export function BuyerMyAuctionsPage() {
                               </Link>
                             </h2>
                             <p className="mt-1 text-xs text-stone-500">
-                              Người bán: {item.auction.seller} · Mã phiên: {item.auction.id}
+                              Người bán: {item.auction.seller} · Mã phiên:{' '}
+                              {displayReference(item.auction.id)}
                             </p>
 
                             <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 text-xs sm:flex sm:flex-wrap sm:items-center">

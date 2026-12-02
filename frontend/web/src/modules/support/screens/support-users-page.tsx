@@ -1,5 +1,6 @@
 'use client';
 
+import { displayReference } from '@/lib/display-reference';
 import { useEffect, useMemo, useState } from 'react';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { userApi, type SupportUser } from '@/modules/user/api/user.api';
@@ -805,7 +806,7 @@ export function SupportUsersPage() {
                               className="support-inline-link"
                               href={`/support/orders/${ticket.orderId}`}
                             >
-                              {ticket.orderId}
+                              {displayReference(ticket.orderId)}
                             </Link>
                           </td>
                           <td style={{ maxWidth: '200px' }}>{ticket.reason}</td>

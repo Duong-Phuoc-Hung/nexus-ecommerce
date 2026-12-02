@@ -1,3 +1,4 @@
+import { displayReference } from '@/lib/display-reference';
 import { getOrderStatusBadgeClass } from './order-status';
 import type { OrderDetail, OrderSummary } from '../types/order.types';
 
@@ -57,7 +58,7 @@ export function getOrderPaymentPresentation(
   live?: LivePaymentStatusSnapshot | null,
 ): OrderPaymentPresentation {
   const targetOrderId = order.internalId || order.id;
-  const displayCode = order.orderCode || order.id;
+  const displayCode = displayReference(order.orderCode || order.id);
 
   const rawOrderStatus = (live?.orderStatus || order.orderStatus || order.status || '')
     .trim()

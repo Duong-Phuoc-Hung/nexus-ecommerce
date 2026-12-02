@@ -1,5 +1,6 @@
 'use client';
 
+import { displayReference } from '@/lib/display-reference';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -343,7 +344,7 @@ export function BuyerInboxPanel() {
               </div>
               {activeThread?.orderCode && (
                 <p className="truncate font-mono text-[11px] text-muted">
-                  Đơn #{activeThread.orderCode}
+                  Đơn #{displayReference(activeThread.orderCode)}
                 </p>
               )}
             </div>
@@ -571,7 +572,7 @@ export function BuyerInboxPanel() {
                   </div>
 
                   <p className="truncate font-mono text-[11px] text-stone-500">
-                    Đơn #{thread.orderCode}
+                    Đơn #{displayReference(thread.orderCode)}
                   </p>
 
                   <div className="flex items-center justify-between gap-2">

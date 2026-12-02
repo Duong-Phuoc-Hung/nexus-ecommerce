@@ -1,5 +1,6 @@
 'use client';
 
+import { displayReference } from '@/lib/display-reference';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import {
@@ -462,7 +463,9 @@ export function AdminShipmentsScreen() {
                     <td className="px-5 py-4 font-mono text-xs font-semibold text-slate-900">
                       {r.trackingCode}
                     </td>
-                    <td className="px-5 py-4 font-mono text-xs text-slate-600">{r.orderId}</td>
+                    <td className="px-5 py-4 font-mono text-xs text-slate-600">
+                      {displayReference(r.orderId)}
+                    </td>
                     <td className="px-5 py-4 font-medium text-slate-800">{r.carrier}</td>
                     <td className="px-5 py-4 text-slate-700">{r.recipientName}</td>
                     <td className="px-5 py-4">
@@ -539,7 +542,7 @@ export function AdminShipmentsScreen() {
                     <SelectContent>
                       {eligibleOrders.map((o) => (
                         <SelectItem key={o.id} value={o.id}>
-                          {o.orderCode || o.id.slice(0, 12)} · {o.recipientName || 'Buyer'}
+                          {displayReference(o.orderCode || o.id)} · {o.recipientName || 'Buyer'}
                         </SelectItem>
                       ))}
                     </SelectContent>

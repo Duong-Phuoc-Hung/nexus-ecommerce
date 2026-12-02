@@ -1,5 +1,6 @@
 'use client';
 
+import { displayReference } from '@/lib/display-reference';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -327,14 +328,14 @@ export function BuyerAssistantWidget() {
           if (card.payment.status === 'PAID') {
             if (isCod) {
               summaryText =
-                `💵 Xác nhận thanh toán đơn #${card.orderId}:\n\n` +
+                `💵 Xác nhận thanh toán đơn #${displayReference(card.orderId)}:\n\n` +
                 `• Phương thức: Thanh toán khi nhận hàng (COD)\n` +
                 `• Trạng thái: ĐÃ THU TIỀN KHI GIAO HÀNG\n` +
                 `• Số tiền: ${money(card.totalAmount)}${paidTime}\n` +
                 `• Ghi nhận: Bưu tá đã bàn giao kiện hàng và thu đủ tiền mặt từ người mua.`;
             } else {
               summaryText =
-                `💳 Xác nhận thanh toán đơn #${card.orderId}:\n\n` +
+                `💳 Xác nhận thanh toán đơn #${displayReference(card.orderId)}:\n\n` +
                 `• Phương thức: Chuyển khoản VietQR qua Cổng PayOS\n` +
                 `• Trạng thái: ĐÃ THANH TOÁN THÀNH CÔNG\n` +
                 `• Số tiền: ${money(card.totalAmount)}${paidTime}\n` +
@@ -346,24 +347,24 @@ export function BuyerAssistantWidget() {
               ? ` (Hết hạn lúc: ${formatVietnamTime(card.payment.expiresAt)})`
               : '';
             summaryText =
-              `💳 Tình trạng thanh toán đơn #${card.orderId}:\n\n` +
+              `💳 Tình trạng thanh toán đơn #${displayReference(card.orderId)}:\n\n` +
               `• Phương thức: Chuyển khoản VietQR qua Cổng PayOS\n` +
               `• Trạng thái: CHƯA HOÀN TẤT THANH TOÁN${expTime}\n` +
               `• Số tiền cần thanh toán: ${money(card.totalAmount)}\n` +
               `• Giao dịch PayOS chưa được ghi nhận thành công. Bạn vui lòng quét lại mã VietQR hoặc bấm "Kiểm tra lại" bên dưới nếu đã chuyển tiền.`;
           } else if (card.payment.status === 'COD') {
             summaryText =
-              `💵 Hình thức thanh toán đơn #${card.orderId}:\n\n` +
+              `💵 Hình thức thanh toán đơn #${displayReference(card.orderId)}:\n\n` +
               `• Phương thức: Thanh toán khi nhận hàng (COD)\n` +
               `• Trạng thái: CHỜ GIAO HÀNG & THU TIỀN TẬN NƠI\n` +
               `• Số tiền thu hộ: ${money(card.totalAmount)}\n` +
               `• Quyền lợi kiểm hàng: Bạn được quyền đồng kiểm tra hàng trước khi thanh toán tiền mặt cho nhân viên bưu tá.`;
           } else if (card.payment.status === 'CANCELLED') {
             summaryText =
-              `🚫 Trạng thái thanh toán đơn #${card.orderId}:\n\n` +
+              `🚫 Trạng thái thanh toán đơn #${displayReference(card.orderId)}:\n\n` +
               `• Đơn hàng đã bị hủy. Nếu bạn đã chuyển khoản trước đó qua PayOS, hệ thống sẽ tự động hoàn tiền về tài khoản nguồn trong vòng 24-48 giờ làm việc.`;
           } else {
-            summaryText = `💳 Trạng thái thanh toán đơn #${card.orderId}: ${card.payment.label}.`;
+            summaryText = `💳 Trạng thái thanh toán đơn #${displayReference(card.orderId)}: ${card.payment.label}.`;
           }
         } else if (detectedIntent === 'SHIPMENT') {
           const carrierInfo = [
@@ -384,27 +385,27 @@ export function BuyerAssistantWidget() {
 
           if (card.shipment.state === 'HAS_SHIPMENT') {
             summaryText =
-              `🚚 Tiến trình vận chuyển đơn #${card.orderId}:\n\n` +
+              `🚚 Tiến trình vận chuyển đơn #${displayReference(card.orderId)}:\n\n` +
               `• Trạng thái bưu tá: ${card.shipment.label.toUpperCase()}\n` +
               (carrierInfo ? `• Đơn vị vận chuyển: ${carrierInfo}\n` : '') +
               `${loc}${est}${upd}\n\n` +
               `Đơn vị vận chuyển đang xử lý tiếp nhận để phát kiện hàng đến địa chỉ của bạn.`;
           } else if (card.shipment.state === 'PREPARING') {
             summaryText =
-              `📦 Tiến trình đơn hàng #${card.orderId}:\n\n` +
+              `📦 Tiến trình đơn hàng #${displayReference(card.orderId)}:\n\n` +
               `• Trạng thái: Shop đang chuẩn bị hàng\n` +
               `• Đơn hàng đã được thanh toán thành công. Người bán đang đóng gói sản phẩm trước khi bàn giao cho bưu tá lấy hàng.`;
           } else if (card.shipment.state === 'NO_SHIPMENT_INFO') {
             summaryText =
-              `📦 Tiến trình đơn hàng #${card.orderId}:\n\n` +
+              `📦 Tiến trình đơn hàng #${displayReference(card.orderId)}:\n\n` +
               `• Trạng thái: Đang tiếp nhận xử lý tại kho\n` +
               `• Kiện hàng chưa phát sinh mã vận đơn. Người bán đang chuẩn bị đóng gói sản phẩm.`;
           } else if (card.shipment.state === 'INTERRUPTED') {
             summaryText =
-              `⚠️ Vận chuyển đơn #${card.orderId}:\n\n` +
+              `⚠️ Vận chuyển đơn #${displayReference(card.orderId)}:\n\n` +
               `• Dịch vụ đối tác bưu chính tạm thời gián đoạn cập nhật. Bạn có thể bấm "Xem đơn" để tra cứu thêm hoặc liên hệ nhân viên hỗ trợ.`;
           } else {
-            summaryText = `🚚 Tiến trình vận chuyển đơn #${card.orderId}: ${card.shipment.label}.`;
+            summaryText = `🚚 Tiến trình vận chuyển đơn #${displayReference(card.orderId)}: ${card.shipment.label}.`;
           }
         } else if (detectedIntent === 'ITEMS') {
           const items = ownedOrder.items || [];
@@ -415,14 +416,14 @@ export function BuyerAssistantWidget() {
             )
             .join('\n');
           summaryText =
-            `🛍️ Chi tiết sản phẩm đơn #${card.orderId}:\n\n` +
+            `🛍️ Chi tiết sản phẩm đơn #${displayReference(card.orderId)}:\n\n` +
             `${itemsList || '  Chưa có danh sách món hàng.'}\n\n` +
             `• Tổng thanh toán: ${money(card.totalAmount)}\n` +
             `• Trạng thái: ${card.payment.label} · ${card.shipment.label}`;
         } else {
           // GENERAL: Trạng thái tổng quan cân bằng cả hai
           summaryText =
-            `📋 Tổng quan trạng thái đơn #${card.orderId}:\n\n` +
+            `📋 Tổng quan trạng thái đơn #${displayReference(card.orderId)}:\n\n` +
             `• Tổng giá trị: ${money(card.totalAmount)}\n` +
             `• Thanh toán: ${card.payment.label}\n` +
             `• Vận chuyển: ${card.shipment.label}` +
@@ -819,7 +820,7 @@ export function BuyerAssistantWidget() {
                   : 'Bảng tổng hợp các dòng tiền hiện tại:',
               breakdownCard: {
                 title: checkoutContext.orderId
-                  ? `Đơn #${checkoutContext.orderId}`
+                  ? `Đơn #${displayReference(checkoutContext.orderId)}`
                   : 'Tạm tính thanh toán hiện tại',
                 orderId: checkoutContext.orderId,
                 subtotal: checkoutContext.subtotal,

@@ -1,5 +1,6 @@
 'use client';
 
+import { displayReference } from '@/lib/display-reference';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
@@ -1447,7 +1448,9 @@ export function BuyerOrderConversationPanel({
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <span>
                     Mã đơn:{' '}
-                    <strong className="font-mono font-bold text-stone-900">#{order.id}</strong>
+                    <strong className="font-mono font-bold text-stone-900">
+                      #{displayReference(order.orderCode || order.id)}
+                    </strong>
                   </span>
                   <span className="text-stone-300">•</span>
                   <span>
@@ -1982,11 +1985,14 @@ export function BuyerOrderConversationPanel({
         <DialogContent className="max-w-lg p-6 max-h-[90vh] overflow-y-auto">
           <DialogTitle className="text-base sm:text-lg font-bold text-stone-900 flex items-center gap-2">
             <Headphones className="size-5 text-emerald-700" />
-            <span>Chuyển sang Bộ phận Hỗ trợ · Đơn #{order.id}</span>
+            <span>
+              Chuyển sang Bộ phận Hỗ trợ · Đơn #{displayReference(order.orderCode || order.id)}
+            </span>
           </DialogTitle>
           <DialogDescription className="mt-1.5 text-xs leading-relaxed text-muted">
-            Hệ thống sẽ giữ nguyên mã đơn <strong>#{order.id}</strong> và chỉ đính kèm những tin
-            nhắn với Người bán mà bạn chọn chia sẻ bên dưới.
+            Hệ thống sẽ giữ nguyên mã đơn{' '}
+            <strong>#{displayReference(order.orderCode || order.id)}</strong> và chỉ đính kèm những
+            tin nhắn với Người bán mà bạn chọn chia sẻ bên dưới.
           </DialogDescription>
 
           <div className="mt-4 space-y-3 text-xs">
@@ -2104,9 +2110,12 @@ export function BuyerOrderConversationPanel({
           <DialogTitle className="text-base sm:text-lg font-bold text-stone-900 flex items-center gap-2">
             <ShieldAlert className="size-5 text-red-600" />
             <span>
-              {caseStep === 'FORM' && `Bước 1/2: Soạn yêu cầu khiếu nại · Đơn #${order.id}`}
-              {caseStep === 'REVIEW' && `Bước 2/2: Xem lại trước khi gửi · Đơn #${order.id}`}
-              {caseStep === 'SUCCESS' && `Đã tiếp nhận khiếu nại · Đơn #${order.id}`}
+              {caseStep === 'FORM' &&
+                `Bước 1/2: Soạn yêu cầu khiếu nại · Đơn #${displayReference(order.orderCode || order.id)}`}
+              {caseStep === 'REVIEW' &&
+                `Bước 2/2: Xem lại trước khi gửi · Đơn #${displayReference(order.orderCode || order.id)}`}
+              {caseStep === 'SUCCESS' &&
+                `Đã tiếp nhận khiếu nại · Đơn #${displayReference(order.orderCode || order.id)}`}
             </span>
           </DialogTitle>
 
@@ -2455,7 +2464,9 @@ export function BuyerOrderConversationPanel({
             <div className="mt-4 space-y-4 text-xs sm:text-sm">
               <div className="rounded-2xl border border-line bg-stone-50/80 p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2.5">
-                  <span className="font-bold text-stone-900">Tóm tắt hồ sơ · Đơn #{order.id}</span>
+                  <span className="font-bold text-stone-900">
+                    Tóm tắt hồ sơ · Đơn #{displayReference(order.orderCode || order.id)}
+                  </span>
                   <span className="rounded-full bg-amber-100 border border-amber-300 px-2.5 py-0.5 text-[11px] font-bold text-amber-950">
                     Chờ xác nhận gửi
                   </span>
@@ -2595,8 +2606,9 @@ export function BuyerOrderConversationPanel({
 
                 <p className="text-xs leading-relaxed text-emerald-900">
                   Mã vụ việc <strong className="font-mono">{createdCaseResult.caseId}</strong> đã
-                  được gắn với đơn hàng <strong>#{order.id}</strong>. Bạn có thể theo dõi và nhắn
-                  thêm cho nhân viên Hỗ trợ ngay trong khung trao đổi.
+                  được gắn với đơn hàng{' '}
+                  <strong>#{displayReference(order.orderCode || order.id)}</strong>. Bạn có thể theo
+                  dõi và nhắn thêm cho nhân viên Hỗ trợ ngay trong khung trao đổi.
                 </p>
 
                 {syncingRefund && (

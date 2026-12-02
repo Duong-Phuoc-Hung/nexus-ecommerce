@@ -1,5 +1,6 @@
 'use client';
 
+import { displayReference } from '@/lib/display-reference';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import {
@@ -540,7 +541,7 @@ export function AdminUserReputationDetail({
                                     href={`/admin/orders/${encodeURIComponent(rev.orderId)}`}
                                     className="font-mono text-xs text-emerald-800 underline underline-offset-4"
                                   >
-                                    Đơn #{rev.orderId.slice(0, 14)}
+                                    Đơn #{displayReference(rev.orderId)}
                                   </Link>
                                 )}
                               </div>
@@ -618,7 +619,7 @@ export function AdminUserReputationDetail({
                                 {String(c.status ?? '')}
                               </p>
                               <p className="text-xs text-slate-500">
-                                Đơn hàng: {String(c.orderId ?? '—')}
+                                Đơn hàng: {displayReference(String(c.orderId ?? '—'))}
                               </p>
                             </div>
                             {Boolean(c.orderId) && (
@@ -668,7 +669,7 @@ export function AdminUserReputationDetail({
                           >
                             <div>
                               <p className="font-mono text-xs font-semibold text-slate-900">
-                                {String(o.orderCode ?? o.id ?? '')}
+                                {displayReference(String(o.orderCode ?? o.id ?? ''))}
                               </p>
                               <p className="text-xs text-slate-500">
                                 {String(o.status ?? '')} ·{' '}

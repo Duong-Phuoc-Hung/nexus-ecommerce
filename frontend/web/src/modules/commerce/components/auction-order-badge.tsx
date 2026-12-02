@@ -1,5 +1,6 @@
 'use client';
 
+import { displayReference } from '@/lib/display-reference';
 import Link from 'next/link';
 import { ArrowUpRight, Gavel } from 'lucide-react';
 import { isAuctionOrder } from '../api/orders.api';
@@ -53,7 +54,7 @@ export function AuctionOrderSourceBanner({
               href={href}
               className="inline-flex items-center gap-0.5 font-semibold text-violet-900 underline underline-offset-4 hover:text-violet-700"
             >
-              Phiên đấu giá #{auctionId}
+              Phiên đấu giá #{displayReference(auctionId)}
               <ArrowUpRight className="size-3.5" aria-hidden="true" />
             </Link>
           ) : (

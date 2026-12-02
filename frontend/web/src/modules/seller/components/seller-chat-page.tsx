@@ -1,5 +1,6 @@
 'use client';
 
+import { displayReference } from '@/lib/display-reference';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { chatApi } from '@/modules/chat/api/chat.api';
@@ -409,7 +410,7 @@ export function SellerChatPage() {
                                 whiteSpace: 'nowrap',
                               }}
                             >
-                              {item.orderCode}
+                              {displayReference(item.orderCode)}
                             </div>
                           </div>
                         </div>
@@ -515,7 +516,9 @@ export function SellerChatPage() {
                     </div>
                     <div style={{ fontSize: '12px', color: '#64748b', marginTop: '2px' }}>
                       SĐT: {activeThread.customerPhone || '0963433678'} · Đơn hàng liên kết:{' '}
-                      <strong style={{ color: '#0f172a' }}>{activeThread.orderCode}</strong>
+                      <strong style={{ color: '#0f172a' }}>
+                        {displayReference(activeThread.orderCode)}
+                      </strong>
                     </div>
                   </div>
 
