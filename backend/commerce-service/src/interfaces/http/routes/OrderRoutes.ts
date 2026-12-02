@@ -6,8 +6,10 @@ import {
   requireAdmin,
   requireSellerOrAdmin,
   requireAuthOrScopedService,
+  requireScopedServiceOnly,
   requireOrderPermission,
 } from '../../../infrastructure/security/auth';
+import { getCommerceDbPool } from '../../../infrastructure/database/pgPool';
 
 import { requireAuth as requireOrderReadAuth } from '../../../infrastructure/security/order-read-auth';
 
@@ -62,6 +64,45 @@ export function createOrderRoutes(
 
   router.get('/admin/reports', requireAuth, requireOrderPermission('LIST'), (req, res) =>
     controller.getAdminReports(req, res),
+  );
+
+  // Internal endpoint cho catalog-service kiểm tra sản phẩm có đang nằm trong đơn PROCESSING / SHIPPED không
+  router.get(
+    '/internal/products/:productId/active-orders',
+    requireScopedServiceOnly({
+      requiredScope: 'order:product:check',
+      allowedIssuers: ['catalog-service'],
+      resourceResolver: (req) => String(req.params.productId || ''),
+    }),
+    async (req, res) => {
+      try {
+        const productId = String(req.params.productId || '').trim();
+        if (!productId) {
+          res.status(400).json({ success: false, error: 'Thiếu productId.' });
+          return;
+        }
+        const result = await getCommerceDbPool().query(
+          `SELECT COUNT(*)::int AS active_count
+           FROM commerce_order_items oi
+           JOIN commerce_orders o ON o.id = oi.order_id
+           WHERE oi.product_id = $1
+             AND UPPER(o.status) IN ('PROCESSING', 'SHIPPED')`,
+          [productId],
+        );
+        const activeOrderCount = Number(result.rows[0]?.active_count || 0);
+        res.status(200).json({
+          success: true,
+          data: {
+            productId,
+            hasActiveOrders: activeOrderCount > 0,
+            activeOrderCount,
+          },
+        });
+      } catch (err) {
+        console.error('[OrderRoutes] internal product active-orders check error:', err);
+        res.status(500).json({ success: false, error: 'Không thể kiểm tra đơn hàng đang xử lý.' });
+      }
+    },
   );
 
   router.get('/:id', requireOrderReadAuth, requireOrderPermission('VIEW'), (req, res) =>

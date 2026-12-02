@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { Request, Response } from 'express';
 import { GetOrCreateConversationUseCase } from '../../../application/use-cases/GetOrCreateConversationUseCase';
 import { SendMessageUseCase } from '../../../application/use-cases/SendMessageUseCase';
@@ -834,7 +835,7 @@ export class ChatController {
         await this.conversationRepo.update(conv);
 
         const sysMessage = new ChatMessage({
-          id: `msg_sys_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+          id: crypto.randomUUID(),
           conversationId: conv.id,
           senderId: user.sub,
           senderRole: 'SYSTEM',
@@ -897,7 +898,7 @@ export class ChatController {
         await this.conversationRepo.update(conv);
 
         const sysMessage = new ChatMessage({
-          id: `msg_sys_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+          id: crypto.randomUUID(),
           conversationId: conv.id,
           senderId: user.sub,
           senderRole: 'SYSTEM',

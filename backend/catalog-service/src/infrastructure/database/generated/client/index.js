@@ -228,7 +228,7 @@ const config = {
       "value": "prisma-client-js"
     },
     "output": {
-      "value": "N:\\backend\\catalog-service\\src\\infrastructure\\database\\generated\\client",
+      "value": "C:\\Users\\thanh\\Desktop\\NexusFPT\\nexus-ecommerce\\backend\\catalog-service\\src\\infrastructure\\database\\generated\\client",
       "fromEnvVar": null
     },
     "config": {
@@ -246,11 +246,12 @@ const config = {
       }
     ],
     "previewFeatures": [],
-    "sourceFilePath": "N:\\backend\\catalog-service\\prisma\\schema.prisma",
+    "sourceFilePath": "C:\\Users\\thanh\\Desktop\\NexusFPT\\nexus-ecommerce\\backend\\catalog-service\\prisma\\schema.prisma",
     "isCustomOutput": true
   },
   "relativeEnvPaths": {
-    "rootEnvPath": null
+    "rootEnvPath": null,
+    "schemaEnvPath": "../../../../../.env"
   },
   "relativePath": "../../../../../prisma",
   "clientVersion": "5.22.0",

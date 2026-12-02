@@ -7,6 +7,7 @@ import { ProductController } from './interfaces/http/controllers/ProductControll
 import { createProductRoutes } from './interfaces/http/routes/ProductRoutes';
 import { createAdminCatalogRoutes } from './interfaces/http/routes/AdminCatalogRoutes';
 import { HttpSellerDirectory } from './infrastructure/clients/HttpSellerDirectory';
+import { HttpCommerceOrderSafetyClient } from './infrastructure/clients/HttpCommerceOrderSafetyClient';
 import { SearchProductsUseCase } from './application/use-cases/SearchProductsUseCase';
 import { CreateProductUseCase } from './application/use-cases/CreateProductUseCase';
 import { UpdateProductUseCase } from './application/use-cases/UpdateProductUseCase';
@@ -72,7 +73,8 @@ export function createApplication(): Application {
   const searchProductsUseCase = new SearchProductsUseCase(productRepository);
   const createProductUseCase = new CreateProductUseCase(productRepository, categoryRepository);
   const updateProductUseCase = new UpdateProductUseCase(productRepository, categoryRepository);
-  const deleteProductUseCase = new DeleteProductUseCase(productRepository);
+  const orderSafetyClient = isTest ? undefined : new HttpCommerceOrderSafetyClient();
+  const deleteProductUseCase = new DeleteProductUseCase(productRepository, orderSafetyClient);
   const getSellerProductsUseCase = new GetSellerProductsUseCase(productRepository);
   const recoverProductUseCase = new RecoverProductUseCase(productRepository);
   const listCatalogProductsUseCase = new ListCatalogProductsUseCase(productRepository);

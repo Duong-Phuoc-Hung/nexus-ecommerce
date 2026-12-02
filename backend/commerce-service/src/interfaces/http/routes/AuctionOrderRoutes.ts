@@ -94,10 +94,75 @@ function buildAuctionOrderCode(): string {
   return `ORD-AUC-${ymd}-${rand}`;
 }
 
+function hasCompleteShippingAddress(addr: unknown): boolean {
+  if (!addr || typeof addr !== 'object' || Array.isArray(addr)) return false;
+  const record = addr as Record<string, unknown>;
+  const fullName = String(record.fullName || '').trim();
+  const phone = String(record.phone || '').trim();
+  const addressLine = String(record.addressLine || record.street || '').trim();
+  return Boolean(fullName && phone && addressLine);
+}
+
 export function createAuctionOrderRoutes(pool: Pool): Router {
   const router = Router();
   const payOs = new PayOsGateway();
   const expiryWorker = new ExpiredOrderCleanupWorker(undefined, 15, payOs);
+
+  // PATCH /api/v1/orders/:id/shipping-address — Cập nhật địa chỉ giao hàng cho đơn đấu giá PENDING_PAYMENT
+  router.patch('/orders/:id/shipping-address', requireAuth, async (req: Request, res: Response) => {
+    try {
+      const user = (req as AuthenticatedRequest).user;
+      if (!user) {
+        res.status(401).json({ success: false, error: 'Unauthorized' });
+        return;
+      }
+      const orderId = String(req.params.id || '').trim();
+      const shippingAddress = req.body?.shippingAddress;
+      if (!hasCompleteShippingAddress(shippingAddress)) {
+        res.status(400).json({
+          success: false,
+          code: 'SHIPPING_ADDRESS_REQUIRED',
+          error: 'Địa chỉ giao hàng cần có đầy đủ họ tên, số điện thoại và địa chỉ chi tiết.',
+        });
+        return;
+      }
+
+      const buyerName = String(shippingAddress.fullName || user.email || 'Người mua Nexus');
+      const result = await pool.query(
+        `UPDATE commerce_orders
+         SET shipping_address = $1::jsonb,
+             buyer_name = $2,
+             buyer_email = COALESCE(NULLIF($3, ''), buyer_email),
+             updated_at = NOW()
+         WHERE id = $4
+           AND buyer_id = $5
+           AND UPPER(status) = 'PENDING_PAYMENT'
+           AND order_source = 'AUCTION'
+         RETURNING id, order_code, shipping_address`,
+        [JSON.stringify(shippingAddress), buyerName, user.email || '', orderId, user.sub],
+      );
+
+      if (result.rows.length === 0) {
+        res.status(404).json({
+          success: false,
+          error: 'Không tìm thấy đơn đấu giá đang chờ thanh toán thuộc quyền sở hữu của bạn.',
+        });
+        return;
+      }
+
+      res.status(200).json({
+        success: true,
+        data: {
+          orderId: String(result.rows[0].id),
+          orderCode: String(result.rows[0].order_code),
+          shippingAddress: result.rows[0].shipping_address,
+        },
+      });
+    } catch (err) {
+      console.error('[commerce-service] PATCH /orders/:id/shipping-address error:', err);
+      res.status(500).json({ success: false, error: 'Không thể cập nhật địa chỉ giao hàng.' });
+    }
+  });
 
   // POST /api/v1/orders/from-auction — Tạo đơn duy nhất từ phiên đấu giá thắng cuộc
   router.post('/orders/from-auction', requireAuth, async (req: Request, res: Response) => {
@@ -185,7 +250,7 @@ export function createAuctionOrderRoutes(pool: Pool): Router {
 
       // 1. Idempotency theo auctionId: nếu đã có đơn chưa hủy thì trả về luôn đơn cũ
       const existing = await pool.query(
-        `SELECT o.id, o.order_code, o.total_amount, o.status,
+        `SELECT o.id, o.order_code, o.total_amount, o.status, o.shipping_address,
                 p.payment_link_id, p.checkout_url, p.status AS payment_status, p.qr_code
          FROM commerce_orders o
          LEFT JOIN LATERAL (
@@ -208,6 +273,31 @@ export function createAuctionOrderRoutes(pool: Pool): Router {
         let qrCode: string | undefined = row.qr_code || undefined;
         let paymentStatus: string = String(row.payment_status || 'PENDING').toUpperCase();
         const orderStatus: string = String(row.status || 'PENDING_PAYMENT').toUpperCase();
+
+        // Nếu đơn tự động tạo từ RabbitMQ chưa có địa chỉ giao hàng, cập nhật hoặc yêu cầu Buyer chọn địa chỉ
+        if (orderStatus === 'PENDING_PAYMENT') {
+          if (hasCompleteShippingAddress(shippingAddress)) {
+            const buyerName = String(
+              (shippingAddress as any).fullName || user.email || 'Người mua Nexus',
+            );
+            await pool.query(
+              `UPDATE commerce_orders
+               SET shipping_address = $1::jsonb,
+                   buyer_name = $2,
+                   buyer_email = COALESCE(NULLIF($3, ''), buyer_email),
+                   updated_at = NOW()
+               WHERE id = $4`,
+              [JSON.stringify(shippingAddress), buyerName, user.email || '', row.id],
+            );
+          } else if (!hasCompleteShippingAddress(row.shipping_address)) {
+            res.status(400).json({
+              success: false,
+              code: 'SHIPPING_ADDRESS_REQUIRED',
+              error: 'Vui lòng chọn địa chỉ giao hàng trước khi hoàn tất đơn đấu giá.',
+            });
+            return;
+          }
+        }
 
         // Nếu đơn vẫn đang PENDING_PAYMENT, kiểm tra trạng thái link trên PayOS:
         // - Nếu đã PAID trên PayOS -> cập nhật đơn và trả về PAID

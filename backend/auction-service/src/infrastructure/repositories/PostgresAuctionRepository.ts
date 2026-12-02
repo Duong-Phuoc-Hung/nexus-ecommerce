@@ -268,6 +268,9 @@ export class PostgresAuctionRepository implements IAuctionRepository {
         orderId: record.orderId || undefined,
         status: record.status,
         settledAt: record.settledAt,
+        penalizedBidderIds: Array.isArray((record as any).penalizedBidderIds)
+          ? (record as any).penalizedBidderIds.map(String)
+          : [],
       };
     } catch {
       return this.fallbackSettlements.get(auctionId) || null;
