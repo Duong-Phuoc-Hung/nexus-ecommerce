@@ -2,7 +2,7 @@ import { Pool } from 'pg';
 import { getCommerceDbPool } from '../database/pgPool';
 import { PayOsGateway } from '../clients/PayOsGateway';
 import { HttpCatalogClient } from '../clients/HttpCatalogClient';
-import { generateUuidV7 } from '../utils/uuid';
+import { generateOrderCode, generateUuidV7 } from '../utils/uuid';
 
 export interface AuctionWonEventPayload {
   auctionId: string;
@@ -24,10 +24,7 @@ export const AUCTION_WON_DLQ = 'commerce.auction_won.dlq';
 export const MAX_AUCTION_WON_RETRIES = 3;
 
 function buildAuctionOrderCode(): string {
-  const d = new Date();
-  const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
-  const rand = Math.floor(100000 + Math.random() * 900000);
-  return `ORD-AUC-${ymd}-${rand}`;
+  return generateOrderCode('AUCTION');
 }
 
 /**

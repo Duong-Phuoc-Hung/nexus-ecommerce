@@ -646,7 +646,12 @@ export class CheckoutService {
     }
 
     const attempts = await this.repository.countPayments(order.id);
-    if (attempts >= MAX_PAYMENT_ATTEMPTS && !order.orderCode.startsWith('ORD-AUC-')) {
+    const upperCode = order.orderCode.toUpperCase();
+    if (
+      attempts >= MAX_PAYMENT_ATTEMPTS &&
+      !upperCode.startsWith('NX-ORD-AUC-') &&
+      !upperCode.startsWith('ORD-AUC-')
+    ) {
       throw new CheckoutError(
         409,
         'PAYMENT_ATTEMPTS_EXCEEDED',

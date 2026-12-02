@@ -1,5 +1,20 @@
 import crypto from 'node:crypto';
 
+const ORDER_CODE_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+
+/**
+ * Sinh mã đơn hàng ngắn gọn, không tuần tự:
+ * - Đơn thường: NX-ORD-XXXXXXXX
+ * - Đơn đấu giá: NX-ORD-AUC-XXXXXXXX
+ */
+export function generateOrderCode(type: 'DIRECT' | 'AUCTION' = 'DIRECT'): string {
+  let suffix = '';
+  for (let i = 0; i < 8; i += 1) {
+    suffix += ORDER_CODE_ALPHABET[crypto.randomInt(ORDER_CODE_ALPHABET.length)];
+  }
+  return type === 'AUCTION' ? `NX-ORD-AUC-${suffix}` : `NX-ORD-${suffix}`;
+}
+
 /**
  * Sinh chuỗi UUID v7 chuẩn RFC 9562 (Time-ordered UUID)
  * - 48 bit đầu: Unix timestamp theo mili-giây (sắp xếp được theo thời gian)
