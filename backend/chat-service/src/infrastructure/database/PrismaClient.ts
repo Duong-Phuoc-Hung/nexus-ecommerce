@@ -5,7 +5,9 @@ export class PrismaClientWrapper {
 
   public static getInstance(): PrismaClient {
     if (!PrismaClientWrapper.instance) {
+      const dbUrl = process.env.CHAT_DB_URL || process.env.DATABASE_URL;
       PrismaClientWrapper.instance = new PrismaClient({
+        ...(dbUrl ? { datasources: { db: { url: dbUrl } } } : {}),
         log: process.env.NODE_ENV === 'development' ? ['query', 'error', 'warn'] : ['error'],
       });
     }

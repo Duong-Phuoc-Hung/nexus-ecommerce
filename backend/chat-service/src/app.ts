@@ -62,10 +62,17 @@ export function createApplication(options: { damageAssessor?: IDamageAssessor } 
     messageRepo = new InMemoryChatMessageRepository();
     conversationRepo = new InMemoryConversationRepository(messageRepo);
   } else {
+    const chatDbUrl =
+      process.env.CHAT_DB_URL ||
+      'postgresql://nexus_chat:nexus_password@localhost:5438/nexus_chat_db';
+    const useSsl =
+      process.env.CHAT_DB_SSL === 'true' ||
+      process.env.DB_SSL === 'true' ||
+      /sslmode=(require|verify-ca|verify-full)/i.test(chatDbUrl);
     const pool = new Pool({
-      connectionString:
-        process.env.CHAT_DB_URL ||
-        'postgresql://nexus_chat:nexus_password@localhost:5438/nexus_chat_db',
+      connectionString: chatDbUrl,
+      ...(useSsl ? { ssl: { rejectUnauthorized: false } } : {}),
+      max: Number(process.env.CHAT_DB_POOL_MAX || process.env.DB_POOL_MAX) || 10,
     });
     conversationRepo = new PostgresConversationRepository(pool);
     messageRepo = new PostgresChatMessageRepository(pool);

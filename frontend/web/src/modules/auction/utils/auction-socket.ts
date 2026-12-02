@@ -4,6 +4,7 @@ import { io, type Socket } from 'socket.io-client';
 import { getToken, SESSION_EVENT } from '@/modules/auth/utils/session';
 
 const AUCTION_SOCKET_URL = process.env.NEXT_PUBLIC_AUCTION_WS_URL || 'http://localhost:4004';
+const AUCTION_SOCKET_PATH = process.env.NEXT_PUBLIC_AUCTION_WS_PATH?.trim() || undefined;
 
 let auctionSocket: Socket | null = null;
 let lastBoundToken: string | null = null;
@@ -17,6 +18,7 @@ export function getAuctionSocket(): Socket {
   if (!auctionSocket) {
     lastBoundToken = getToken();
     auctionSocket = io(AUCTION_SOCKET_URL, {
+      ...(AUCTION_SOCKET_PATH ? { path: AUCTION_SOCKET_PATH } : {}),
       transports: ['websocket'],
       upgrade: false,
       autoConnect: true,

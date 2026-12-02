@@ -38,10 +38,12 @@ export function getRedisClient(customConfig?: Partial<RedisConfig>): Redis {
 
   currentConfig = config;
 
+  const isTls = config.url?.startsWith('rediss://');
   const redisOptions: RedisOptions = {
     host: config.host,
     port: config.port,
     password: config.password,
+    ...(isTls ? { tls: {} } : {}),
     connectTimeout: config.timeoutMs,
     commandTimeout: config.timeoutMs,
     maxRetriesPerRequest: 3,
