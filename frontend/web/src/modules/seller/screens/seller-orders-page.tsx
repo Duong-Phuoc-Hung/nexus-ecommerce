@@ -535,6 +535,9 @@ export function SellerOrdersPage() {
                 {getSellerOrderStatusLabel(selectedOrder.status)}
               </span>
               {selectedOrder.status !== 'REFUND_REQUESTED' &&
+                !['CANCELLED', 'REFUNDED', 'COMPLETED'].includes(
+                  String(selectedOrder.status || '').toUpperCase(),
+                ) &&
                 !(selectedOrder as any).disputeInfo && (
                   <button
                     type="button"
@@ -1120,7 +1123,9 @@ export function SellerOrdersPage() {
             </button>
 
             {/* 3. Nút Hủy đơn hàng */}
-            {selectedOrder.status !== 'CANCELLED' && selectedOrder.status !== 'DELIVERED' && (
+            {!['CANCELLED', 'DELIVERED', 'REFUNDED', 'COMPLETED', 'RETURN_PENDING'].includes(
+              String(selectedOrder.status || '').toUpperCase(),
+            ) && (
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
                 <button
                   type="button"
