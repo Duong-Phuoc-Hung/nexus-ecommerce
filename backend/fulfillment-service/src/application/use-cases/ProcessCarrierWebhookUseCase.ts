@@ -1,4 +1,3 @@
-import crypto from 'node:crypto';
 import { IShipmentRepository } from '../../domain/repositories/IShipmentRepository';
 import { CarrierCode, Shipment, ShipmentStatus } from '../../domain/entities/Shipment';
 import { ShipmentNotFoundException } from '../../domain/exceptions/ShipmentNotFoundException';
@@ -6,6 +5,7 @@ import {
   CommerceOrderClient,
   ICommerceOrderClient,
 } from '../../infrastructure/clients/CommerceOrderClient';
+import { generateUuidV7 } from '../../infrastructure/utils/uuid';
 
 export interface CarrierWebhookInput {
   carrier?: string;
@@ -67,7 +67,7 @@ export class ProcessCarrierWebhookUseCase {
             .toUpperCase()}`;
 
         shipment = new Shipment({
-          id: crypto.randomUUID(),
+          id: generateUuidV7(),
           orderId: autoOrderId,
           carrier: carrierCode,
           trackingCode: autoTracking,
