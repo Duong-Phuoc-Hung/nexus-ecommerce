@@ -903,140 +903,213 @@ export function SupportDisputesPage() {
             </div>
           </div>
 
-          {/* FORM BAN HÀNH PHÁN QUYẾT TRỌNG TÀI */}
-          <form
-            onSubmit={handleSubmitVerdict}
-            className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4"
-          >
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800">
-              Ban hành phán quyết Trọng tài sàn (Arbitration Verdict)
-            </h4>
+          {/* FORM BAN HÀNH PHÁN QUYẾT TRỌNG TÀI (CHỈ ĐỌC NẾU HỒ SƠ ĐÃ ĐÓNG RESOLVED/REJECTED) */}
+          {(() => {
+            const isVerdictLocked =
+              selectedDispute?.status === 'RESOLVED' ||
+              selectedDispute?.status === 'REJECTED' ||
+              (Boolean(selectedDispute?.verdict) &&
+                selectedDispute?.verdict?.decision !== 'REQUIRE_RETURN_FIRST');
 
-            {selectedDispute?.verdict && (
-              <div className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900">
-                ✓ <strong>Hồ sơ này đã có phán quyết chính thức:</strong> [
-                {selectedDispute.verdict.decision}] · Ghi chú: {selectedDispute.verdict.note}
-              </div>
-            )}
+            if (isVerdictLocked && selectedDispute?.verdict) {
+              const v = selectedDispute.verdict;
+              return (
+                <div className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-900">
+                      ✓ Phán quyết Trọng tài đã chốt (Đã đóng hồ sơ)
+                    </h4>
+                    <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800 border border-emerald-200">
+                      {v.decision}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 text-xs text-slate-800 md:grid-cols-3 bg-white/80 rounded-lg p-3 border border-emerald-100">
+                    <div>
+                      <span className="block text-[11px] text-slate-500">Quyết định:</span>
+                      <strong className="font-semibold text-slate-900">{v.decision}</strong>
+                    </div>
+                    <div>
+                      <span className="block text-[11px] text-slate-500">
+                        Bên chịu trách nhiệm:
+                      </span>
+                      <strong className="font-semibold text-slate-900">
+                        {v.liableParty || '—'}
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="block text-[11px] text-slate-500">Số tiền hoàn:</span>
+                      <strong className="font-semibold text-emerald-700">
+                        {typeof v.refundAmount === 'number'
+                          ? money(v.refundAmount)
+                          : v.decision === 'REFUND_BUYER'
+                            ? '100% giá trị đơn'
+                            : '0 ₫'}
+                      </strong>
+                    </div>
+                  </div>
+                  <div className="rounded-lg bg-white/80 p-3 border border-emerald-100 text-xs text-slate-800">
+                    <span className="block text-[11px] text-slate-500 mb-0.5">
+                      Căn cứ & Ghi chú phán quyết:
+                    </span>
+                    <p className="font-medium leading-relaxed">{v.note}</p>
+                    {v.issuedAt && (
+                      <p className="mt-1.5 text-[11px] text-slate-500">
+                        Ban hành lúc: {new Date(v.issuedAt).toLocaleString('vi-VN')}
+                        {v.arbitratorId ? ` · Trọng tài: ${v.arbitratorId}` : ''}
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex justify-end pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setModalOpen(false)}
+                      className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-100"
+                    >
+                      Đóng
+                    </button>
+                  </div>
+                </div>
+              );
+            }
 
-            <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Quyết định trọng tài:
-                </label>
-                <select
-                  value={decision}
-                  onChange={(e) => setDecision(e.target.value as any)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-900 outline-none focus:border-sky-500"
-                >
-                  <option value="REFUND_BUYER">REFUND_BUYER — Hoàn tiền cho Người mua</option>
-                  <option value="REJECT_BUYER">REJECT_BUYER — Bác bỏ khiếu nại (Shop thắng)</option>
-                  <option value="REQUIRE_RETURN_FIRST">
-                    REQUIRE_RETURN_FIRST — Buộc trả hàng về kho trước
-                  </option>
-                </select>
-              </div>
+            return (
+              <form
+                onSubmit={handleSubmitVerdict}
+                className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4"
+              >
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                  Ban hành phán quyết Trọng tài sàn (Arbitration Verdict)
+                </h4>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Bên chịu trách nhiệm / chi phí:
-                </label>
-                <select
-                  value={liableParty}
-                  onChange={(e) => setLiableParty(e.target.value as any)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-900 outline-none focus:border-sky-500"
-                >
-                  <option value="SELLER">SELLER — Gian hàng chịu trách nhiệm</option>
-                  <option value="BUYER">BUYER — Người mua chịu phí</option>
-                  <option value="CARRIER">CARRIER — Đơn vị vận chuyển làm hư hại</option>
-                </select>
-              </div>
+                {selectedDispute?.verdict && (
+                  <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                    ⏳ <strong>Đang theo dõi bước trước:</strong> [
+                    {selectedDispute.verdict.decision}] · Ghi chú: {selectedDispute.verdict.note}
+                  </div>
+                )}
 
-              {decision === 'REFUND_BUYER' && (
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Số tiền hoàn (₫):
-                  </label>
-                  <input
-                    type="number"
-                    min={1000}
-                    value={refundAmount}
-                    onChange={(e) => setRefundAmount(e.target.value)}
-                    placeholder="Để trống = hoàn 100% giá trị đơn"
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:border-sky-500"
+                <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Quyết định trọng tài:
+                    </label>
+                    <select
+                      value={decision}
+                      onChange={(e) => setDecision(e.target.value as any)}
+                      className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-900 outline-none focus:border-sky-500"
+                    >
+                      <option value="REFUND_BUYER">REFUND_BUYER — Hoàn tiền cho Người mua</option>
+                      <option value="REJECT_BUYER">
+                        REJECT_BUYER — Bác bỏ khiếu nại (Shop thắng)
+                      </option>
+                      <option value="REQUIRE_RETURN_FIRST">
+                        REQUIRE_RETURN_FIRST — Buộc trả hàng về kho trước
+                      </option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Bên chịu trách nhiệm / chi phí:
+                    </label>
+                    <select
+                      value={liableParty}
+                      onChange={(e) => setLiableParty(e.target.value as any)}
+                      className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-900 outline-none focus:border-sky-500"
+                    >
+                      <option value="SELLER">SELLER — Gian hàng chịu trách nhiệm</option>
+                      <option value="BUYER">BUYER — Người mua chịu phí</option>
+                      <option value="CARRIER">CARRIER — Đơn vị vận chuyển làm hư hại</option>
+                    </select>
+                  </div>
+
+                  {decision === 'REFUND_BUYER' && (
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Số tiền hoàn (₫):
+                      </label>
+                      <input
+                        type="number"
+                        min={1000}
+                        value={refundAmount}
+                        onChange={(e) => setRefundAmount(e.target.value)}
+                        placeholder="Để trống = hoàn 100% giá trị đơn"
+                        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:border-sky-500"
+                      />
+                    </div>
+                  )}
+                </div>
+
+                <div className="mt-4">
+                  <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                    <label className="block text-xs font-semibold text-slate-700">
+                      Căn cứ & Ghi chú phán quyết (lưu vết Audit log):
+                    </label>
+                    <div className="flex flex-wrap gap-1.5">
+                      {[
+                        {
+                          label: 'Hoàn tiền — Hư hỏng vận chuyển',
+                          decision: 'REFUND_BUYER' as const,
+                          liable: 'CARRIER' as const,
+                          note: 'Chấp thuận hoàn tiền 100% cho Người mua do kiện hàng hư hỏng trong quá trình vận chuyển.',
+                        },
+                        {
+                          label: 'Hoàn hàng — Sai mẫu / Lỗi NSX',
+                          decision: 'REQUIRE_RETURN_FIRST' as const,
+                          liable: 'SELLER' as const,
+                          note: 'Yêu cầu Người mua gửi trả hàng về kho Gian hàng trước khi hoàn tiền theo chính sách đổi trả.',
+                        },
+                        {
+                          label: 'Bác bỏ — Shop đóng gói đúng',
+                          decision: 'REJECT_BUYER' as const,
+                          liable: 'BUYER' as const,
+                          note: 'Bác bỏ khiếu nại do Người bán đã cung cấp đầy đủ video đóng gói và chứng cứ hợp lệ.',
+                        },
+                      ].map((preset) => (
+                        <button
+                          key={preset.label}
+                          type="button"
+                          onClick={() => {
+                            setDecision(preset.decision);
+                            setLiableParty(preset.liable);
+                            setVerdictNote(preset.note);
+                          }}
+                          className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600 transition hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700"
+                        >
+                          + {preset.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <textarea
+                    value={verdictNote || ''}
+                    onChange={(e) => setVerdictNote(e.target.value)}
+                    rows={2}
+                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-sky-500 resize-none"
+                    placeholder="Nhập căn cứ chứng cứ đối soát để ra phán quyết..."
+                    required
                   />
                 </div>
-              )}
-            </div>
 
-            <div className="mt-4">
-              <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-                <label className="block text-xs font-semibold text-slate-700">
-                  Căn cứ & Ghi chú phán quyết (lưu vết Audit log):
-                </label>
-                <div className="flex flex-wrap gap-1.5">
-                  {[
-                    {
-                      label: 'Hoàn tiền — Hư hỏng vận chuyển',
-                      decision: 'REFUND_BUYER' as const,
-                      liable: 'CARRIER' as const,
-                      note: 'Chấp thuận hoàn tiền 100% cho Người mua do kiện hàng hư hỏng trong quá trình vận chuyển.',
-                    },
-                    {
-                      label: 'Hoàn hàng — Sai mẫu / Lỗi NSX',
-                      decision: 'REQUIRE_RETURN_FIRST' as const,
-                      liable: 'SELLER' as const,
-                      note: 'Yêu cầu Người mua gửi trả hàng về kho Gian hàng trước khi hoàn tiền theo chính sách đổi trả.',
-                    },
-                    {
-                      label: 'Bác bỏ — Shop đóng gói đúng',
-                      decision: 'REJECT_BUYER' as const,
-                      liable: 'BUYER' as const,
-                      note: 'Bác bỏ khiếu nại do Người bán đã cung cấp đầy đủ video đóng gói và chứng cứ hợp lệ.',
-                    },
-                  ].map((preset) => (
-                    <button
-                      key={preset.label}
-                      type="button"
-                      onClick={() => {
-                        setDecision(preset.decision);
-                        setLiableParty(preset.liable);
-                        setVerdictNote(preset.note);
-                      }}
-                      className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600 transition hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700"
-                    >
-                      + {preset.label}
-                    </button>
-                  ))}
+                <div className="mt-4 flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setModalOpen(false)}
+                    className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-100"
+                  >
+                    Đóng
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isSubmittingVerdict || !(verdictNote || '').trim()}
+                    className="rounded-lg bg-indigo-600 px-5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-50"
+                  >
+                    {isSubmittingVerdict ? 'Đang ban hành…' : 'Xác nhận ban hành phán quyết'}
+                  </button>
                 </div>
-              </div>
-              <textarea
-                value={verdictNote || ''}
-                onChange={(e) => setVerdictNote(e.target.value)}
-                rows={2}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-sky-500 resize-none"
-                placeholder="Nhập căn cứ chứng cứ đối soát để ra phán quyết..."
-                required
-              />
-            </div>
-
-            <div className="mt-4 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-100"
-              >
-                Đóng
-              </button>
-              <button
-                type="submit"
-                disabled={isSubmittingVerdict || !(verdictNote || '').trim()}
-                className="rounded-lg bg-indigo-600 px-5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-50"
-              >
-                {isSubmittingVerdict ? 'Đang ban hành…' : 'Xác nhận ban hành phán quyết'}
-              </button>
-            </div>
-          </form>
+              </form>
+            );
+          })()}
         </DialogContent>
       </Dialog>
 

@@ -1,8 +1,8 @@
-import crypto from 'node:crypto';
 import { Pool } from 'pg';
 import { getCommerceDbPool } from '../database/pgPool';
 import { PayOsGateway } from '../clients/PayOsGateway';
 import { HttpCatalogClient } from '../clients/HttpCatalogClient';
+import { generateUuidV7 } from '../utils/uuid';
 
 export interface AuctionWonEventPayload {
   auctionId: string;
@@ -186,7 +186,7 @@ export class AuctionWonConsumer {
         return { created: false, orderId: String(existing.rows[0].id) };
       }
 
-      const createdOrderId = crypto.randomUUID();
+      const createdOrderId = generateUuidV7();
       const createdOrderCode = buildAuctionOrderCode();
       const nowIso = new Date().toISOString();
       const initialTimeline = [

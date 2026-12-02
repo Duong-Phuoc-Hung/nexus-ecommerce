@@ -81,6 +81,48 @@ export class ExecuteRefundUseCase {
         ? Math.min(input.refundAmount, order.totalAmount)
         : order.refundAmount || order.totalAmount;
 
+    // 1b. Đơn hàng COD không đi qua cổng PayOS Disbursement API -> hoàn tiền nội bộ và gửi thông báo ngay
+    if (String(order.paymentMethod || '').toUpperCase() === 'COD') {
+      const codTxnId =
+        input.idempotencyKey?.trim() ||
+        `rf_cod_${order.id.replace(/[^a-zA-Z0-9_-]/g, '').slice(-12)}_${Date.now().toString(36)}`;
+      order.executeRefund({
+        refundTransactionId: codTxnId,
+        amount,
+        reason: input.reason || 'Hoàn tiền đơn hàng COD theo phán quyết trọng tài',
+        status: 'SUCCESS',
+      });
+      await this.orderRepository.update(order);
+
+      if (this.notificationClient && order.buyerId) {
+        this.notificationClient
+          .sendInAppNotification({
+            recipientId: order.buyerId,
+            channel: 'ORDER_STATUS',
+            title: `Hoàn tiền thành công cho đơn hàng #${order.id}`,
+            body: `Số tiền ${amount.toLocaleString('vi-VN')}₫ cho đơn COD đã được hoàn trả thành công (Mã GD: ${codTxnId}).`,
+            data: {
+              orderId: order.id,
+              refundTransactionId: codTxnId,
+              amount,
+              status: 'REFUNDED',
+            },
+          })
+          .catch((err: any) =>
+            console.warn('[ExecuteRefundUseCase] Lỗi gửi notification COD:', err?.message || err),
+          );
+      }
+
+      return {
+        orderId: order.id,
+        refundTransactionId: codTxnId,
+        amount,
+        status: 'SUCCESS',
+        completedAt: new Date().toISOString(),
+        message: `Đã hoàn tiền đơn COD thành công số tiền ${amount.toLocaleString('vi-VN')} VND cho người mua.`,
+      };
+    }
+
     if (!this.paymentGateway || typeof this.paymentGateway.executeRefund !== 'function') {
       order.executeRefund({
         refundTransactionId: '',

@@ -412,6 +412,7 @@ export class Order {
       this._status !== OrderStatus.PAID &&
       this._status !== OrderStatus.CANCELLED &&
       this._status !== OrderStatus.DELIVERED &&
+      this._status !== OrderStatus.COMPLETED &&
       this._status !== OrderStatus.PROCESSING &&
       this._status !== OrderStatus.SHIPPED &&
       this._status !== OrderStatus.RETURN_PENDING &&
@@ -434,7 +435,9 @@ export class Order {
       this._timeline.push({
         status: 'REFUNDED',
         title:
-          'Hoàn tiền thành công qua cổng thanh toán PayOS (Giải phóng ký quỹ hoàn cho Người mua)',
+          this._paymentMethod === 'COD'
+            ? 'Hoàn tiền thành công cho đơn hàng COD (Giải phóng ký quỹ hoàn cho Người mua)'
+            : 'Hoàn tiền thành công qua cổng thanh toán PayOS (Giải phóng ký quỹ hoàn cho Người mua)',
         timestamp: new Date(),
         note: `Mã hoàn tiền (Refund Txn): ${params.refundTransactionId} · Số tiền: ${params.amount.toLocaleString(
           'vi-VN',

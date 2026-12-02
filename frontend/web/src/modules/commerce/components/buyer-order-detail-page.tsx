@@ -1613,7 +1613,7 @@ export default function BuyerOrderDetailPage({ orderId }: { orderId: string }) {
                 </div>
 
                 {(() => {
-                  const rawTimeline =
+                  const baseTimeline =
                     order.timeline && order.timeline.length > 0
                       ? order.timeline
                       : [
@@ -1624,6 +1624,35 @@ export default function BuyerOrderDetailPage({ orderId }: { orderId: string }) {
                             timestamp: order.createdAt || new Date().toISOString(),
                           },
                         ];
+
+                  const rawTimeline = [...baseTimeline];
+                  const latestVerdict = primaryDisputeCase?.verdict;
+                  const latestDecision = (latestVerdict?.decision || '').toUpperCase();
+                  const lastTimelineTs = rawTimeline.length
+                    ? Date.parse(rawTimeline[rawTimeline.length - 1]?.timestamp || '')
+                    : 0;
+                  const verdictTs = latestVerdict?.issuedAt
+                    ? Date.parse(latestVerdict.issuedAt)
+                    : 0;
+
+                  if (
+                    latestDecision === 'REFUND_BUYER' &&
+                    order.status !== 'REFUNDED' &&
+                    (!verdictTs || !lastTimelineTs || verdictTs >= lastTimelineTs)
+                  ) {
+                    rawTimeline.push({
+                      status: 'APPROVED_REFUND',
+                      title: 'Đã duyệt hoàn tiền (Trọng tài chấp thuận)',
+                      note:
+                        typeof latestVerdict?.refundAmount === 'number'
+                          ? `Mức hoàn được duyệt: ${formatVndAmount(latestVerdict.refundAmount)}.${latestVerdict.note ? ` Căn cứ: ${latestVerdict.note}` : ''}`
+                          : latestVerdict?.note || 'Chờ hệ thống hoàn tất giao dịch hoàn tiền.',
+                      timestamp:
+                        latestVerdict?.issuedAt ||
+                        primaryDisputeCase?.updatedAt ||
+                        new Date().toISOString(),
+                    });
+                  }
 
                   const filtered = rawTimeline.filter((s, i, arr) => {
                     if (i === 0) return true;
