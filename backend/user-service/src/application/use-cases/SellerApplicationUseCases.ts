@@ -314,8 +314,8 @@ export class SellerApplicationService {
 
     const snapshot = validateAndSanitizeShopSnapshot(rawBody, user.email, user.fullName);
     const now = new Date();
-    const appId = `sapp_${now.getTime().toString(36)}_${randomUUID().slice(0, 8)}`;
-    const decisionId = `sdec_${randomUUID().slice(0, 12)}`;
+    const appId = randomUUID();
+    const decisionId = randomUUID();
 
     const app = new SellerApplication({
       id: appId,
@@ -408,7 +408,7 @@ export class SellerApplicationService {
       actorName: user.fullName,
       expectedVersion: expectedVersion ?? prevVersion,
       snapshot,
-      decisionId: `sdec_${randomUUID().slice(0, 12)}`,
+      decisionId: randomUUID(),
     });
 
     const updated = await this.applicationRepository.updateWithVersion(app, prevVersion);
@@ -453,7 +453,7 @@ export class SellerApplicationService {
       actorName: user.fullName,
       expectedVersion,
       reason,
-      decisionId: `sdec_${randomUUID().slice(0, 12)}`,
+      decisionId: randomUUID(),
     });
 
     const updated = await this.applicationRepository.updateWithVersion(app, prevVersion);
@@ -688,7 +688,7 @@ export class SellerApplicationService {
         actorId: user.id,
         actorName: user.fullName,
         expectedVersion: prevVersion,
-        decisionId: `sdec_${randomUUID().slice(0, 12)}`,
+        decisionId: randomUUID(),
       });
 
       const updatedApp = await this.applicationRepository.updateWithVersion(app, prevVersion);
@@ -835,7 +835,7 @@ export class SellerApplicationService {
       actorName: admin.fullName,
       expectedVersion: params.expectedVersion,
       internalNote: params.internalNote,
-      decisionId: `sdec_${randomUUID().slice(0, 12)}`,
+      decisionId: randomUUID(),
     });
 
     const updated = await this.applicationRepository.updateWithVersion(app, prevVersion);
@@ -882,7 +882,7 @@ export class SellerApplicationService {
       expectedVersion: params.expectedVersion,
       publicReason: params.reason,
       internalNote: params.internalNote,
-      decisionId: `sdec_${randomUUID().slice(0, 12)}`,
+      decisionId: randomUUID(),
     });
 
     const updated = await this.applicationRepository.updateWithVersion(app, prevVersion);
@@ -930,7 +930,7 @@ export class SellerApplicationService {
       expectedVersion: params.expectedVersion,
       publicReason: params.reason,
       internalNote: params.internalNote,
-      decisionId: `sdec_${randomUUID().slice(0, 12)}`,
+      decisionId: randomUUID(),
     });
 
     const updated = await this.applicationRepository.updateWithVersion(app, prevVersion);

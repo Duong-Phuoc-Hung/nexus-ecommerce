@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { PrismaClient } from '../database/generated/client';
 import { PrismaClientWrapper } from '../database/PrismaClient';
 import {
@@ -97,7 +98,6 @@ export class PostgresInventoryRepository implements IInventoryRepository {
     });
     const allSamples = [...samples, specSample];
 
-    let productIdCounter = BigInt(1001);
     for (const inv of allSamples) {
       const created = await this.prisma.skuInventory.upsert({
         where: {
@@ -113,7 +113,7 @@ export class PostgresInventoryRepository implements IInventoryRepository {
         },
         create: {
           warehouseId: defaultWarehouse.id,
-          productId: productIdCounter++,
+          productId: crypto.randomUUID(),
           skuCode: inv.sku.toUpperCase(),
           totalQuantity: inv.onHand,
           availableQuantity: inv.available,
@@ -245,7 +245,7 @@ export class PostgresInventoryRepository implements IInventoryRepository {
         : await tx.skuInventory.create({
             data: {
               warehouseId: warehouse.id,
-              productId: BigInt(Math.floor(1000 + Math.random() * 9000)),
+              productId: crypto.randomUUID(),
               skuCode: trimmedSku,
               totalQuantity: inventory.onHand,
               availableQuantity: inventory.available,

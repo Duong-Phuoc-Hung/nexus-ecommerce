@@ -9,6 +9,7 @@ export interface AuctionSettlementRecord {
   orderId?: string | null;
   status: string;
   settledAt?: Date;
+  penalizedBidderIds?: string[];
 }
 
 export interface PersistedSettlement {
@@ -20,6 +21,7 @@ export interface PersistedSettlement {
   orderId: string | null;
   status: 'PENDING_PAYMENT' | 'PAID' | 'TIMEOUT_PENALIZED';
   settledAt: Date;
+  penalizedBidderIds?: string[];
 }
 
 export interface IAuctionRepository {
@@ -41,6 +43,8 @@ export interface IAuctionRepository {
     orderId?: string | null;
     status?: 'PENDING_PAYMENT' | 'PAID' | 'TIMEOUT_PENALIZED';
     settledAt?: Date;
+    forceResetPayment?: boolean;
+    penalizedBidderIds?: string[];
   }): Promise<PersistedSettlement>;
   saveRoomAcl?(
     auctionId: string,

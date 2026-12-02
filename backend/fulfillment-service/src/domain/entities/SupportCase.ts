@@ -66,7 +66,11 @@ export class SupportCase {
     this._type = props.type;
     this._orderId = props.orderId;
     this._orderCode = props.orderCode || props.orderId;
-    this._userId = props.userId || '01a15822-43b8-78c3-a246-16bff78bc6e8';
+    const resolvedUserId = (props.userId || '').trim();
+    if (!resolvedUserId) {
+      throw new Error('userId là bắt buộc khi khởi tạo SupportCase.');
+    }
+    this._userId = resolvedUserId;
     this._customer = props.customer;
     this._reason = props.reason;
     this._priority = props.priority;

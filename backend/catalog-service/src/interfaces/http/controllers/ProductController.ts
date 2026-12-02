@@ -462,6 +462,22 @@ export class ProductController {
         res.status(403).json({ success: false, error: error.message.replace('FORBIDDEN: ', '') });
         return;
       }
+      if (error?.message?.startsWith('CONFLICT:')) {
+        res.status(409).json({
+          success: false,
+          code: 'PRODUCT_IN_ACTIVE_ORDER',
+          error: error.message.replace('CONFLICT: ', ''),
+        });
+        return;
+      }
+      if (error?.message?.startsWith('SERVICE_UNAVAILABLE:')) {
+        res.status(503).json({
+          success: false,
+          code: 'COMMERCE_SERVICE_UNAVAILABLE',
+          error: error.message.replace('SERVICE_UNAVAILABLE: ', ''),
+        });
+        return;
+      }
       res.status(400).json({ success: false, error: error?.message || 'Yêu cầu không hợp lệ.' });
     }
   }
@@ -496,6 +512,22 @@ export class ProductController {
       }
       if (error?.message?.startsWith('FORBIDDEN')) {
         res.status(403).json({ success: false, error: error.message.replace('FORBIDDEN: ', '') });
+        return;
+      }
+      if (error?.message?.startsWith('CONFLICT:')) {
+        res.status(409).json({
+          success: false,
+          code: 'PRODUCT_IN_ACTIVE_ORDER',
+          error: error.message.replace('CONFLICT: ', ''),
+        });
+        return;
+      }
+      if (error?.message?.startsWith('SERVICE_UNAVAILABLE:')) {
+        res.status(503).json({
+          success: false,
+          code: 'COMMERCE_SERVICE_UNAVAILABLE',
+          error: error.message.replace('SERVICE_UNAVAILABLE: ', ''),
+        });
         return;
       }
       res.status(400).json({ success: false, error: error?.message || 'Yêu cầu không hợp lệ.' });
@@ -535,6 +567,22 @@ export class ProductController {
       }
       if (error?.message?.startsWith('FORBIDDEN')) {
         res.status(403).json({ success: false, error: error.message.replace('FORBIDDEN: ', '') });
+        return;
+      }
+      if (error?.message?.startsWith('CONFLICT:')) {
+        res.status(409).json({
+          success: false,
+          code: 'PRODUCT_IN_ACTIVE_ORDER',
+          error: error.message.replace('CONFLICT: ', ''),
+        });
+        return;
+      }
+      if (error?.message?.startsWith('SERVICE_UNAVAILABLE:')) {
+        res.status(503).json({
+          success: false,
+          code: 'COMMERCE_SERVICE_UNAVAILABLE',
+          error: error.message.replace('SERVICE_UNAVAILABLE: ', ''),
+        });
         return;
       }
       res.status(400).json({ success: false, error: error?.message || 'Yêu cầu không hợp lệ.' });

@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { IChatMessageRepository } from '../../domain/repositories/IChatMessageRepository';
 import { IConversationRepository } from '../../domain/repositories/IConversationRepository';
 import { IPolicyRepository } from '../../domain/repositories/IPolicyRepository';
@@ -69,7 +70,7 @@ export class SendMessageUseCase {
     await this.conversationRepo.update(conv);
 
     const userMessage = new ChatMessage({
-      id: `msg_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+      id: crypto.randomUUID(),
       conversationId: conv.id,
       senderId: currentUserId,
       senderRole: input.senderRole,
@@ -124,7 +125,7 @@ export class SendMessageUseCase {
             await this.conversationRepo.update(conv);
 
             aiReply = new ChatMessage({
-              id: `msg_ai_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+              id: crypto.randomUUID(),
               conversationId: conv.id,
               senderId: 'SYSTEM_AI',
               senderRole: 'AI',
@@ -168,7 +169,7 @@ export class SendMessageUseCase {
       await this.conversationRepo.update(conv);
 
       aiReply = new ChatMessage({
-        id: `msg_ai_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+        id: crypto.randomUUID(),
         conversationId: conv.id,
         senderId: 'SYSTEM_AI',
         senderRole: 'AI',

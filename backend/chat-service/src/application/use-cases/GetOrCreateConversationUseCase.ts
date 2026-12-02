@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { IConversationRepository } from '../../domain/repositories/IConversationRepository';
 import { Conversation, ChannelType } from '../../domain/entities/Conversation';
 import { OpenConversationInput } from '../dtos/ChatDtos';
@@ -49,7 +50,7 @@ export class GetOrCreateConversationUseCase {
     }
 
     conv = new Conversation({
-      id: `conv_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+      id: crypto.randomUUID(),
       orderId,
       channelType,
       buyerId,

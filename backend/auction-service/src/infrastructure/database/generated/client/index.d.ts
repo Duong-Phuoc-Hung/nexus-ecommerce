@@ -3388,6 +3388,7 @@ export namespace Prisma {
     paymentDeadline: number
     orderId: number
     status: number
+    penalizedBidderIds: number
     settledAt: number
     createdAt: number
     _all: number
@@ -3434,6 +3435,7 @@ export namespace Prisma {
     paymentDeadline?: true
     orderId?: true
     status?: true
+    penalizedBidderIds?: true
     settledAt?: true
     createdAt?: true
     _all?: true
@@ -3533,6 +3535,7 @@ export namespace Prisma {
     paymentDeadline: Date
     orderId: string | null
     status: string
+    penalizedBidderIds: JsonValue
     settledAt: Date
     createdAt: Date
     _count: AuctionSettlementCountAggregateOutputType | null
@@ -3564,6 +3567,7 @@ export namespace Prisma {
     paymentDeadline?: boolean
     orderId?: boolean
     status?: boolean
+    penalizedBidderIds?: boolean
     settledAt?: boolean
     createdAt?: boolean
     auction?: boolean | AuctionRoomDefaultArgs<ExtArgs>
@@ -3577,6 +3581,7 @@ export namespace Prisma {
     paymentDeadline?: boolean
     orderId?: boolean
     status?: boolean
+    penalizedBidderIds?: boolean
     settledAt?: boolean
     createdAt?: boolean
     auction?: boolean | AuctionRoomDefaultArgs<ExtArgs>
@@ -3590,6 +3595,7 @@ export namespace Prisma {
     paymentDeadline?: boolean
     orderId?: boolean
     status?: boolean
+    penalizedBidderIds?: boolean
     settledAt?: boolean
     createdAt?: boolean
   }
@@ -3614,6 +3620,7 @@ export namespace Prisma {
       paymentDeadline: Date
       orderId: string | null
       status: string
+      penalizedBidderIds: Prisma.JsonValue
       settledAt: Date
       createdAt: Date
     }, ExtArgs["result"]["auctionSettlement"]>
@@ -4017,6 +4024,7 @@ export namespace Prisma {
     readonly paymentDeadline: FieldRef<"AuctionSettlement", 'DateTime'>
     readonly orderId: FieldRef<"AuctionSettlement", 'String'>
     readonly status: FieldRef<"AuctionSettlement", 'String'>
+    readonly penalizedBidderIds: FieldRef<"AuctionSettlement", 'Json'>
     readonly settledAt: FieldRef<"AuctionSettlement", 'DateTime'>
     readonly createdAt: FieldRef<"AuctionSettlement", 'DateTime'>
   }
@@ -5406,6 +5414,7 @@ export namespace Prisma {
     paymentDeadline: 'paymentDeadline',
     orderId: 'orderId',
     status: 'status',
+    penalizedBidderIds: 'penalizedBidderIds',
     settledAt: 'settledAt',
     createdAt: 'createdAt'
   };
@@ -5434,6 +5443,13 @@ export namespace Prisma {
   export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
+  export const JsonNullValueInput: {
+    JsonNull: typeof JsonNull
+  };
+
+  export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
   export const QueryMode: {
     default: 'default',
     insensitive: 'insensitive'
@@ -5448,6 +5464,15 @@ export namespace Prisma {
   };
 
   export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+  export const JsonNullValueFilter: {
+    DbNull: typeof DbNull,
+    JsonNull: typeof JsonNull,
+    AnyNull: typeof AnyNull
+  };
+
+  export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 
 
   /**
@@ -5501,6 +5526,13 @@ export namespace Prisma {
    * Reference to a field of type 'Boolean'
    */
   export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+  /**
+   * Reference to a field of type 'Json'
+   */
+  export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
     
 
 
@@ -5760,6 +5792,7 @@ export namespace Prisma {
     paymentDeadline?: DateTimeFilter<"AuctionSettlement"> | Date | string
     orderId?: StringNullableFilter<"AuctionSettlement"> | string | null
     status?: StringFilter<"AuctionSettlement"> | string
+    penalizedBidderIds?: JsonFilter<"AuctionSettlement">
     settledAt?: DateTimeFilter<"AuctionSettlement"> | Date | string
     createdAt?: DateTimeFilter<"AuctionSettlement"> | Date | string
     auction?: XOR<AuctionRoomRelationFilter, AuctionRoomWhereInput>
@@ -5773,6 +5806,7 @@ export namespace Prisma {
     paymentDeadline?: SortOrder
     orderId?: SortOrderInput | SortOrder
     status?: SortOrder
+    penalizedBidderIds?: SortOrder
     settledAt?: SortOrder
     createdAt?: SortOrder
     auction?: AuctionRoomOrderByWithRelationInput
@@ -5789,6 +5823,7 @@ export namespace Prisma {
     paymentDeadline?: DateTimeFilter<"AuctionSettlement"> | Date | string
     orderId?: StringNullableFilter<"AuctionSettlement"> | string | null
     status?: StringFilter<"AuctionSettlement"> | string
+    penalizedBidderIds?: JsonFilter<"AuctionSettlement">
     settledAt?: DateTimeFilter<"AuctionSettlement"> | Date | string
     createdAt?: DateTimeFilter<"AuctionSettlement"> | Date | string
     auction?: XOR<AuctionRoomRelationFilter, AuctionRoomWhereInput>
@@ -5802,6 +5837,7 @@ export namespace Prisma {
     paymentDeadline?: SortOrder
     orderId?: SortOrderInput | SortOrder
     status?: SortOrder
+    penalizedBidderIds?: SortOrder
     settledAt?: SortOrder
     createdAt?: SortOrder
     _count?: AuctionSettlementCountOrderByAggregateInput
@@ -5822,6 +5858,7 @@ export namespace Prisma {
     paymentDeadline?: DateTimeWithAggregatesFilter<"AuctionSettlement"> | Date | string
     orderId?: StringNullableWithAggregatesFilter<"AuctionSettlement"> | string | null
     status?: StringWithAggregatesFilter<"AuctionSettlement"> | string
+    penalizedBidderIds?: JsonWithAggregatesFilter<"AuctionSettlement">
     settledAt?: DateTimeWithAggregatesFilter<"AuctionSettlement"> | Date | string
     createdAt?: DateTimeWithAggregatesFilter<"AuctionSettlement"> | Date | string
   }
@@ -6135,6 +6172,7 @@ export namespace Prisma {
     paymentDeadline: Date | string
     orderId?: string | null
     status?: string
+    penalizedBidderIds?: JsonNullValueInput | InputJsonValue
     settledAt?: Date | string
     createdAt?: Date | string
     auction: AuctionRoomCreateNestedOneWithoutSettlementInput
@@ -6148,6 +6186,7 @@ export namespace Prisma {
     paymentDeadline: Date | string
     orderId?: string | null
     status?: string
+    penalizedBidderIds?: JsonNullValueInput | InputJsonValue
     settledAt?: Date | string
     createdAt?: Date | string
   }
@@ -6159,6 +6198,7 @@ export namespace Prisma {
     paymentDeadline?: DateTimeFieldUpdateOperationsInput | Date | string
     orderId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    penalizedBidderIds?: JsonNullValueInput | InputJsonValue
     settledAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     auction?: AuctionRoomUpdateOneRequiredWithoutSettlementNestedInput
@@ -6172,6 +6212,7 @@ export namespace Prisma {
     paymentDeadline?: DateTimeFieldUpdateOperationsInput | Date | string
     orderId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    penalizedBidderIds?: JsonNullValueInput | InputJsonValue
     settledAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -6184,6 +6225,7 @@ export namespace Prisma {
     paymentDeadline: Date | string
     orderId?: string | null
     status?: string
+    penalizedBidderIds?: JsonNullValueInput | InputJsonValue
     settledAt?: Date | string
     createdAt?: Date | string
   }
@@ -6195,6 +6237,7 @@ export namespace Prisma {
     paymentDeadline?: DateTimeFieldUpdateOperationsInput | Date | string
     orderId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    penalizedBidderIds?: JsonNullValueInput | InputJsonValue
     settledAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -6207,6 +6250,7 @@ export namespace Prisma {
     paymentDeadline?: DateTimeFieldUpdateOperationsInput | Date | string
     orderId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    penalizedBidderIds?: JsonNullValueInput | InputJsonValue
     settledAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -6615,6 +6659,28 @@ export namespace Prisma {
     _min?: NestedBoolFilter<$PrismaModel>
     _max?: NestedBoolFilter<$PrismaModel>
   }
+  export type JsonFilter<$PrismaModel = never> = 
+    | PatchUndefined<
+        Either<Required<JsonFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+  }
 
   export type AuctionSettlementCountOrderByAggregateInput = {
     id?: SortOrder
@@ -6624,6 +6690,7 @@ export namespace Prisma {
     paymentDeadline?: SortOrder
     orderId?: SortOrder
     status?: SortOrder
+    penalizedBidderIds?: SortOrder
     settledAt?: SortOrder
     createdAt?: SortOrder
   }
@@ -6658,6 +6725,31 @@ export namespace Prisma {
 
   export type AuctionSettlementSumOrderByAggregateInput = {
     winningBidAmount?: SortOrder
+  }
+  export type JsonWithAggregatesFilter<$PrismaModel = never> = 
+    | PatchUndefined<
+        Either<Required<JsonWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonWithAggregatesFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonWithAggregatesFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonWithAggregatesFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedJsonFilter<$PrismaModel>
+    _max?: NestedJsonFilter<$PrismaModel>
   }
 
   export type BigIntFilter<$PrismaModel = never> = {
@@ -7164,6 +7256,28 @@ export namespace Prisma {
     _min?: NestedBoolFilter<$PrismaModel>
     _max?: NestedBoolFilter<$PrismaModel>
   }
+  export type NestedJsonFilter<$PrismaModel = never> = 
+    | PatchUndefined<
+        Either<Required<NestedJsonFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonFilterBase<$PrismaModel>>, 'path'>>,
+        Required<NestedJsonFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<NestedJsonFilterBase<$PrismaModel>>, 'path'>>
+
+  export type NestedJsonFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+  }
 
   export type NestedBigIntFilter<$PrismaModel = never> = {
     equals?: bigint | number | BigIntFieldRefInput<$PrismaModel>
@@ -7254,6 +7368,7 @@ export namespace Prisma {
     paymentDeadline: Date | string
     orderId?: string | null
     status?: string
+    penalizedBidderIds?: JsonNullValueInput | InputJsonValue
     settledAt?: Date | string
     createdAt?: Date | string
   }
@@ -7265,6 +7380,7 @@ export namespace Prisma {
     paymentDeadline: Date | string
     orderId?: string | null
     status?: string
+    penalizedBidderIds?: JsonNullValueInput | InputJsonValue
     settledAt?: Date | string
     createdAt?: Date | string
   }
@@ -7349,6 +7465,7 @@ export namespace Prisma {
     paymentDeadline?: DateTimeFieldUpdateOperationsInput | Date | string
     orderId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    penalizedBidderIds?: JsonNullValueInput | InputJsonValue
     settledAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -7360,6 +7477,7 @@ export namespace Prisma {
     paymentDeadline?: DateTimeFieldUpdateOperationsInput | Date | string
     orderId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    penalizedBidderIds?: JsonNullValueInput | InputJsonValue
     settledAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

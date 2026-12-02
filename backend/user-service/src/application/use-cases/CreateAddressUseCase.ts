@@ -1,6 +1,7 @@
 import { IAddressRepository } from '../../domain/repositories/IAddressRepository';
 import { Address } from '../../domain/entities/Address';
 import { CreateAddressDto, AddressResponseDto } from '../dtos/AddressDto';
+import { generateUuidV7 } from '../../infrastructure/security/auth';
 
 export class AddressLimitReachedException extends Error {
   constructor(message: string = 'Mỗi khách hàng chỉ được lưu tối đa 5 địa chỉ nhận hàng.') {
@@ -68,7 +69,7 @@ export class CreateAddressUseCase {
       const shouldBeDefault = currentCount === 0 || Boolean(dto.isDefault);
 
       const now = new Date();
-      const addressId = `addr_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+      const addressId = generateUuidV7();
 
       const newAddress = new Address({
         id: addressId,
