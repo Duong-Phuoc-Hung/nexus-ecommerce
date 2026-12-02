@@ -31,7 +31,7 @@ END $$;
 UPDATE fulfillment_shipments SET order_id = '01a230fb-590f-7966-b955-3c9c40b41646' WHERE order_id = 'NX-ORD-8021';
 UPDATE fulfillment_shipments SET order_id = '01a230fb-5cf7-787c-b9a8-ebe9183fbbaa' WHERE order_id = 'NX-ORD-8017';
 UPDATE fulfillment_shipments SET order_id = '01a230fb-60df-7e19-8462-7e3a5cda441e' WHERE order_id = 'NX-ORD-8009';
-UPDATE fulfillment_shipments SET order_id = '01a230fb-68af-7158-85f3-3655c8e2709a' WHERE order_id = 'ord_01hqz555abc';
+UPDATE fulfillment_shipments SET order_id = '01a230fb-68af-7158-85f3-3655c8e2709a' WHERE order_id IN ('ord_01hqz555abc', 'NX-ORD-8005');
 UPDATE fulfillment_shipments SET order_id = '01a2314b-ce85-7817-8169-fa3f74b287ed' WHERE order_id = 'NX-ORD-8030';
 UPDATE fulfillment_shipments SET order_id = '01a2314b-d26e-7be7-b06f-ed20923bfa81' WHERE order_id = 'NX-ORD-8031';
 

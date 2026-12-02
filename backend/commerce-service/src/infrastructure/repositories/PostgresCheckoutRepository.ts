@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { Pool } from 'pg';
 import { PrismaClient } from '../database/generated/client';
 import { PrismaClientWrapper } from '../database/PrismaClient';
+import { generateUuidV7 } from '../utils/uuid';
 import {
   ApplyPaymentOutcome,
   CheckoutError,
@@ -304,21 +305,15 @@ export class PostgresCheckoutRepository implements ICheckoutRepository {
         }
       }
 
-      // Sinh mã đơn hàng tuần tự
-      const seqRes = await tx.$queryRaw<
-        Array<{ nextval: bigint }>
-      >`SELECT nextval('commerce_order_code_seq')`;
-      const seqNum = String(seqRes[0]?.nextval || Math.floor(1000 + Math.random() * 9000)).padStart(
-        6,
-        '0',
-      );
+      // Sinh mã đơn hàng ngẫu nhiên 6 chữ số (không tuần tự) theo ngày
+      const randDigits = String(Math.floor(100000 + Math.random() * 900000));
       const nowFormatted = new Date().toISOString().slice(0, 10).replace(/-/g, '');
       const prefix = params.orderType === 'AUCTION' ? 'ORD-AUC' : 'ORD';
-      const orderCode = `${prefix}-${nowFormatted}-${seqNum}`;
+      const orderCode = `${prefix}-${nowFormatted}-${randDigits}`;
 
       const initialStatus = params.paymentMethod === 'COD' ? 'PROCESSING' : 'PENDING_PAYMENT';
       const initialCarrier = params.shippingCarrier || 'GHN';
-      const initialTrackingCode = `${initialCarrier}${seqNum}VN`;
+      const initialTrackingCode = `${initialCarrier}${randDigits}VN`;
       const resolvedBuyerName =
         params.buyerName ||
         (params.shippingAddress as any)?.fullName ||
@@ -330,6 +325,7 @@ export class PostgresCheckoutRepository implements ICheckoutRepository {
 
       const order = await tx.order.create({
         data: {
+          id: generateUuidV7(),
           orderCode,
           buyerId: params.buyerId,
           buyerName: resolvedBuyerName,

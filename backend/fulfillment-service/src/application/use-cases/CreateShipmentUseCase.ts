@@ -1,7 +1,7 @@
-import crypto from 'node:crypto';
 import { IShipmentRepository } from '../../domain/repositories/IShipmentRepository';
 import { CarrierCode, Shipment, ShipmentStatus } from '../../domain/entities/Shipment';
 import { mapShipmentToDto, ShipmentDetailDto } from '../dtos/ShipmentDetailDto';
+import { generateUuidV7 } from '../../infrastructure/utils/uuid';
 
 export interface CreateShipmentInput {
   id?: string;
@@ -67,8 +67,8 @@ export class CreateShipmentUseCase {
       return mapShipmentToDto(existing);
     }
 
-    // 2. Tạo mới id nếu chưa có
-    const id = (input.id || '').trim() || crypto.randomUUID();
+    // 2. Tạo mới id nếu chưa có (chuẩn UUIDv7)
+    const id = (input.id || '').trim() || generateUuidV7();
     const status = this.mapStatus(input.status);
 
     const defaultLocation =
