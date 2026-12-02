@@ -56,9 +56,13 @@ export class ShipmentController {
           (orderId && orderId.trim().toUpperCase().startsWith('ORD')))
       ) {
         const lookupOrderCode = (orderId || query)!.replace(/^[#]/, '').trim();
+        const canonicalOrderId = await this.resolveCanonicalOrderUuid(
+          lookupOrderCode,
+          String(req.headers.authorization || ''),
+        );
         try {
           const autoShipment = await this.createShipmentUseCase.execute({
-            orderId: lookupOrderCode,
+            orderId: canonicalOrderId,
             carrier: carrier || 'GHN',
             shippingAddress: 'Địa chỉ nhận hàng (Theo đơn ' + lookupOrderCode + ')',
             status: 'READY_TO_PICK',
@@ -167,6 +171,40 @@ export class ShipmentController {
       status: 403,
       error: 'Không xác minh được quyền sở hữu vận đơn.',
     };
+  }
+
+  /**
+   * Nếu đầu vào là orderCode (ORD-..., NX-ORD-...), thử tra cứu UUID thật từ commerce-service
+   * để `fulfillment_shipments.order_id` luôn lưu UUIDv7 đồng bộ với `commerce_orders.id`.
+   */
+  private async resolveCanonicalOrderUuid(
+    rawOrderRef: string,
+    authHeader?: string,
+  ): Promise<string> {
+    const clean = String(rawOrderRef || '').trim();
+    const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!clean || uuidRe.test(clean)) return clean;
+
+    const commerceBase = (
+      process.env.COMMERCE_SERVICE_URL ||
+      `http://127.0.0.1:${process.env.COMMERCE_SERVICE_PORT || 4003}`
+    ).replace(/\/$/, '');
+    try {
+      const response = await fetch(`${commerceBase}/api/v1/orders/${encodeURIComponent(clean)}`, {
+        headers: authHeader ? { Authorization: authHeader } : {},
+        signal: AbortSignal.timeout(2000),
+      });
+      if (response.ok) {
+        const body = (await response.json().catch(() => ({}))) as {
+          data?: { id?: string; orderUuid?: string; uuid?: string };
+        };
+        const candidate = body?.data?.orderUuid || body?.data?.uuid || body?.data?.id || '';
+        if (uuidRe.test(candidate)) return candidate;
+      }
+    } catch {
+      // Fallback sang rawOrderRef trong unit test độc lập
+    }
+    return clean;
   }
 
   public async getById(req: Request, res: Response): Promise<void> {
@@ -363,8 +401,12 @@ export class ShipmentController {
           (orderId.startsWith('NX-ORD-AUTO') || process.env.NODE_ENV !== 'production')
         ) {
           // Tự động cấp phát vận đơn Sandbox cho đơn hàng trong môi trường phát triển nếu chưa từng tạo
-          shipment = await this.createShipmentUseCase.execute({
+          const canonicalOrderId = await this.resolveCanonicalOrderUuid(
             orderId,
+            String(req.headers.authorization || ''),
+          );
+          shipment = await this.createShipmentUseCase.execute({
+            orderId: canonicalOrderId,
             carrier: 'GHN',
             shippingAddress: 'Địa chỉ giao hàng mặc định (Sandbox)',
             status: 'READY_TO_PICK',

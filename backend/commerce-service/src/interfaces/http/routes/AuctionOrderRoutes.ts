@@ -1,6 +1,6 @@
-import crypto from 'node:crypto';
 import { ExpiredOrderCleanupWorker } from '../../../infrastructure/workers/ExpiredOrderCleanupWorker';
 import { Request, Response, Router } from 'express';
+import { generateUuidV7 } from '../../../infrastructure/utils/uuid';
 import { Pool } from 'pg';
 import {
   AuthenticatedRequest,
@@ -491,7 +491,7 @@ export function createAuctionOrderRoutes(pool: Pool): Router {
           return;
         }
 
-        createdOrderId = crypto.randomUUID();
+        createdOrderId = generateUuidV7();
         createdOrderCode = buildAuctionOrderCode();
         const buyerName = String(shippingAddress.fullName || user.email || 'Người mua Nexus');
         const initialTimeline = [
