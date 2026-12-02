@@ -21,10 +21,16 @@ export class CancelOrderUseCase {
     }
 
     const previousStatus = order.status;
+    const hasHandedOverToCarrier =
+      previousStatus === OrderStatus.SHIPPED ||
+      order.timeline.some((t) => String(t.status || '').toUpperCase() === 'SHIPPED');
+    if (hasHandedOverToCarrier) {
+      throw new Error('Không thể hủy đơn hàng đã bàn giao cho đơn vị vận chuyển.');
+    }
+
     const stockWasDeducted =
       previousStatus === OrderStatus.PROCESSING ||
       previousStatus === OrderStatus.PAID ||
-      previousStatus === OrderStatus.SHIPPED ||
       order.timeline.some(
         (t) => t.status === 'STOCK_DEDUCTED' || (t.note?.includes('STOCK_DEDUCTED') ?? false),
       );

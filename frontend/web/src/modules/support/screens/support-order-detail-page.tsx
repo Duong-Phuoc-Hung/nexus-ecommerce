@@ -614,147 +614,157 @@ export function SupportOrderDetailPage({ orderId }: { orderId: string }) {
               disputeCase.status === 'REJECTED' ||
               disputeCase.status === 'APPROVED' ||
               disputeCase.decision ||
-              disputeCase.verdict) && (
-              <section
-                className="support-panel"
-                style={{
-                  border:
-                    disputeCase.status === 'REJECTED'
-                      ? '1.5px solid #6366f1'
-                      : disputeCase.status === 'RESOLVED' || disputeCase.status === 'APPROVED'
-                        ? '1.5px solid #10b981'
-                        : '1.5px solid #f59e0b',
-                  background:
-                    disputeCase.status === 'REJECTED'
-                      ? '#f5f3ff'
-                      : disputeCase.status === 'RESOLVED' || disputeCase.status === 'APPROVED'
-                        ? '#ecfdf5'
-                        : '#fffbeb',
-                  padding: '16px 20px',
-                  borderRadius: '8px',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '14px' }}>
-                  <span style={{ fontSize: '1.5rem', lineHeight: 1 }}>⚖️</span>
-                  <div style={{ flex: 1 }}>
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        flexWrap: 'wrap',
-                        gap: '8px',
-                        marginBottom: '6px',
-                      }}
-                    >
-                      <h3
+              disputeCase.verdict) &&
+            (() => {
+              const isOrderClosed = isRefunded || order.status === 'CANCELLED';
+              const isCaseResolved =
+                disputeCase.status === 'RESOLVED' ||
+                disputeCase.status === 'APPROVED' ||
+                isOrderClosed;
+              return (
+                <section
+                  className="support-panel"
+                  style={{
+                    border:
+                      disputeCase.status === 'REJECTED'
+                        ? '1.5px solid #6366f1'
+                        : isCaseResolved
+                          ? '1.5px solid #10b981'
+                          : '1.5px solid #f59e0b',
+                    background:
+                      disputeCase.status === 'REJECTED'
+                        ? '#f5f3ff'
+                        : isCaseResolved
+                          ? '#ecfdf5'
+                          : '#fffbeb',
+                    padding: '16px 20px',
+                    borderRadius: '8px',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '14px' }}>
+                    <span style={{ fontSize: '1.5rem', lineHeight: 1 }}>⚖️</span>
+                    <div style={{ flex: 1 }}>
+                      <div
                         style={{
-                          margin: 0,
-                          fontSize: '0.88rem',
-                          color:
-                            disputeCase.status === 'REJECTED'
-                              ? '#4338ca'
-                              : disputeCase.status === 'RESOLVED' ||
-                                  disputeCase.status === 'APPROVED'
-                                ? '#065f46'
-                                : '#b45309',
-                          fontWeight: 700,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          flexWrap: 'wrap',
+                          gap: '8px',
+                          marginBottom: '6px',
                         }}
                       >
-                        {disputeCase.status === 'REJECTED'
-                          ? 'Biên bản Trọng tài: Đã BÁC BỎ khiếu nại của Người mua (REJECTED)'
-                          : disputeCase.status === 'RESOLVED' || disputeCase.status === 'APPROVED'
-                            ? 'Biên bản Trọng tài: Đã CHẤP THUẬN bồi hoàn cho Người mua (RESOLVED)'
-                            : 'Hồ sơ đang trong quá trình thụ lý Trọng tài tranh chấp (PENDING)'}
-                      </h3>
-                      <span
+                        <h3
+                          style={{
+                            margin: 0,
+                            fontSize: '0.88rem',
+                            color:
+                              disputeCase.status === 'REJECTED'
+                                ? '#4338ca'
+                                : isCaseResolved
+                                  ? '#065f46'
+                                  : '#b45309',
+                            fontWeight: 700,
+                          }}
+                        >
+                          {disputeCase.status === 'REJECTED'
+                            ? 'Biên bản Trọng tài: Đã BÁC BỎ khiếu nại của Người mua (REJECTED)'
+                            : isRefunded
+                              ? 'Biên bản Trọng tài: Đã hoàn tất trả hàng & hoàn tiền (RESOLVED)'
+                              : order.status === 'CANCELLED'
+                                ? 'Biên bản Trọng tài: Đã nhận hàng hoàn & đóng đơn (RESOLVED)'
+                                : isCaseResolved
+                                  ? 'Biên bản Trọng tài: Đã CHẤP THUẬN bồi hoàn cho Người mua (RESOLVED)'
+                                  : 'Hồ sơ đang trong quá trình thụ lý Trọng tài tranh chấp (PENDING)'}
+                        </h3>
+                        <span
+                          style={{
+                            fontSize: '0.7rem',
+                            fontWeight: 700,
+                            padding: '2px 8px',
+                            borderRadius: '12px',
+                            background:
+                              disputeCase.status === 'REJECTED'
+                                ? '#ede9fe'
+                                : isCaseResolved
+                                  ? '#d1fae5'
+                                  : '#fef3c7',
+                            color:
+                              disputeCase.status === 'REJECTED'
+                                ? '#5b21b6'
+                                : isCaseResolved
+                                  ? '#047857'
+                                  : '#92400e',
+                            border: `1px solid ${
+                              disputeCase.status === 'REJECTED'
+                                ? '#c4b5fd'
+                                : isCaseResolved
+                                  ? '#a7f3d0'
+                                  : '#fde68a'
+                            }`,
+                          }}
+                        >
+                          HỒ SƠ #{disputeCase.id || 'CS-ARBITRATION'}
+                        </span>
+                      </div>
+                      <p
                         style={{
-                          fontSize: '0.7rem',
-                          fontWeight: 700,
-                          padding: '2px 8px',
-                          borderRadius: '12px',
-                          background:
-                            disputeCase.status === 'REJECTED'
-                              ? '#ede9fe'
-                              : disputeCase.status === 'RESOLVED' ||
-                                  disputeCase.status === 'APPROVED'
-                                ? '#d1fae5'
-                                : '#fef3c7',
+                          margin: '0 0 10px',
+                          fontSize: '0.78rem',
                           color:
                             disputeCase.status === 'REJECTED'
-                              ? '#5b21b6'
-                              : disputeCase.status === 'RESOLVED' ||
-                                  disputeCase.status === 'APPROVED'
-                                ? '#047857'
-                                : '#92400e',
-                          border: `1px solid ${
-                            disputeCase.status === 'REJECTED'
-                              ? '#c4b5fd'
-                              : disputeCase.status === 'RESOLVED' ||
-                                  disputeCase.status === 'APPROVED'
-                                ? '#a7f3d0'
-                                : '#fde68a'
-                          }`,
+                              ? '#4c1d95'
+                              : isCaseResolved
+                                ? '#064e3b'
+                                : '#78350f',
+                          lineHeight: 1.5,
                         }}
                       >
-                        HỒ SƠ #{disputeCase.id || 'CS-ARBITRATION'}
-                      </span>
-                    </div>
-                    <p
-                      style={{
-                        margin: '0 0 10px',
-                        fontSize: '0.78rem',
-                        color:
-                          disputeCase.status === 'REJECTED'
-                            ? '#4c1d95'
-                            : disputeCase.status === 'RESOLVED' || disputeCase.status === 'APPROVED'
-                              ? '#064e3b'
-                              : '#78350f',
-                        lineHeight: 1.5,
-                      }}
-                    >
-                      <strong>Căn cứ phán quyết:</strong>{' '}
-                      {disputeCase.resolutionNote ||
-                        disputeCase.note ||
-                        disputeCase.verdict?.note ||
-                        'Trọng tài sàn đã hoàn tất phân xử vụ việc theo đúng quy chế sàn.'}
-                    </p>
-                    <div
-                      style={{
-                        fontSize: '0.72rem',
-                        color: '#64748b',
-                        display: 'flex',
-                        gap: '16px',
-                        flexWrap: 'wrap',
-                        borderTop: '1px dashed #cbd5e1',
-                        paddingTop: '8px',
-                      }}
-                    >
-                      <span>
-                        Loại khiếu nại:{' '}
-                        <strong>{disputeCase.type || 'Hàng bị hư hỏng / nứt vỡ'}</strong>
-                      </span>
-                      {disputeCase.resolvedBy && (
+                        <strong>Căn cứ phán quyết:</strong>{' '}
+                        {disputeCase.resolutionNote ||
+                          disputeCase.note ||
+                          disputeCase.verdict?.note ||
+                          'Trọng tài sàn đã hoàn tất phân xử vụ việc theo đúng quy chế sàn.'}
+                      </p>
+                      <div
+                        style={{
+                          fontSize: '0.72rem',
+                          color: '#64748b',
+                          display: 'flex',
+                          gap: '16px',
+                          flexWrap: 'wrap',
+                          borderTop: '1px dashed #cbd5e1',
+                          paddingTop: '8px',
+                        }}
+                      >
                         <span>
-                          Chuyên viên phân xử: <strong>{disputeCase.resolvedBy}</strong>
+                          Loại khiếu nại:{' '}
+                          <strong>{disputeCase.type || 'Hàng bị hư hỏng / nứt vỡ'}</strong>
                         </span>
-                      )}
-                      {disputeCase.updatedAt && (
-                        <span>
-                          Thời điểm phán quyết:{' '}
-                          <strong>{new Date(disputeCase.updatedAt).toLocaleString('vi-VN')}</strong>
-                        </span>
-                      )}
-                      {disputeCase.status === 'REJECTED' && (
-                        <span style={{ color: '#059669', fontWeight: 600 }}>
-                          ✓ Quyền lợi Người bán: Bảo toàn 100% doanh thu & điểm uy tín
-                        </span>
-                      )}
+                        {disputeCase.resolvedBy && (
+                          <span>
+                            Chuyên viên phân xử: <strong>{disputeCase.resolvedBy}</strong>
+                          </span>
+                        )}
+                        {disputeCase.updatedAt && (
+                          <span>
+                            Thời điểm phán quyết:{' '}
+                            <strong>
+                              {new Date(disputeCase.updatedAt).toLocaleString('vi-VN')}
+                            </strong>
+                          </span>
+                        )}
+                        {disputeCase.status === 'REJECTED' && (
+                          <span style={{ color: '#059669', fontWeight: 600 }}>
+                            ✓ Quyền lợi Người bán: Bảo toàn 100% doanh thu & điểm uy tín
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </div>
-                </div>
-              </section>
-            )}
+                </section>
+              );
+            })()}
 
           {/* Thông báo Hoàn tiền PayOS thành công */}
           {isRefunded && (
