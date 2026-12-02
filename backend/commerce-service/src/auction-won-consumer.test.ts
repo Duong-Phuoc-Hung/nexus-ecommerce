@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { AuctionWonConsumer } from './infrastructure/messaging/AuctionWonConsumer';
+import {
+  AuctionWonConsumer,
+  MAX_AUCTION_WON_RETRIES,
+} from './infrastructure/messaging/AuctionWonConsumer';
 
 test('TASK-COM-01: AuctionWonConsumer tự động tạo đơn PENDING_PAYMENT và đảm bảo idempotency', async () => {
   const queries: Array<{ sql: string; params?: any[] }> = [];
@@ -75,4 +78,58 @@ test('TASK-COM-01: AuctionWonConsumer tự động tạo đơn PENDING_PAYMENT v
 
   assert.strictEqual(second.created, false);
   assert.strictEqual(second.orderId, first.orderId);
+});
+
+test('TASK-COM-01 (P2): processBrokerMessage retry tối đa 3 lần rồi mới đẩy DLQ', async () => {
+  const failingPool = {
+    async connect() {
+      throw new Error('DB temporary unavailable');
+    },
+  } as any;
+
+  const consumer = new AuctionWonConsumer(
+    failingPool,
+    { isConfigured: () => false } as any,
+    { findProduct: async () => null } as any,
+    undefined,
+  );
+
+  let acked = 0;
+  let nacked = 0;
+  const requeued: any[] = [];
+  const channel = {
+    ack: () => {
+      acked += 1;
+    },
+    nack: () => {
+      nacked += 1;
+    },
+    sendToQueue: (_q: string, _buf: Buffer, opts: any) => {
+      requeued.push(opts);
+    },
+  };
+
+  const content = Buffer.from(
+    JSON.stringify({
+      auctionId: 'auc_retry_01',
+      winnerId: 'buyer_01',
+      sellerId: 'seller_01',
+      productId: 'prod_01',
+      finalPrice: 1_000_000,
+    }),
+  );
+
+  // Lần đầu (retryCount = 0) -> RETRY với x-retry-count = 1
+  const r1 = await consumer.processBrokerMessage({ content, properties: { headers: {} } }, channel);
+  assert.strictEqual(r1, 'RETRY');
+  assert.strictEqual(acked, 1);
+  assert.strictEqual(requeued[0].headers['x-retry-count'], 1);
+
+  // Khi đã đạt MAX_AUCTION_WON_RETRIES -> đẩy sang DLQ (nack requeue=false)
+  const rFinal = await consumer.processBrokerMessage(
+    { content, properties: { headers: { 'x-retry-count': MAX_AUCTION_WON_RETRIES } } },
+    channel,
+  );
+  assert.strictEqual(rFinal, 'DLQ');
+  assert.strictEqual(nacked, 1);
 });

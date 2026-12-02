@@ -17,6 +17,11 @@ export interface AuctionWonEventPayload {
 }
 
 const DEFAULT_AUCTION_DEADLINE_MS = 48 * 60 * 60 * 1000;
+const EXCHANGE_NAME = 'nexus.events';
+const QUEUE_NAME = 'commerce.auction_won';
+export const AUCTION_WON_DLX = 'nexus.events.dlx';
+export const AUCTION_WON_DLQ = 'commerce.auction_won.dlq';
+export const MAX_AUCTION_WON_RETRIES = 3;
 
 function buildAuctionOrderCode(): string {
   const d = new Date();
@@ -51,31 +56,70 @@ export class AuctionWonConsumer {
       const amqp = await import('amqplib');
       this.connection = await amqp.connect(this.brokerUrl);
       this.channel = await this.connection.createChannel();
-      await this.channel.assertExchange('nexus.events', 'topic', { durable: true });
-      await this.channel.assertQueue('commerce.auction_won', { durable: true });
-      await this.channel.bindQueue('commerce.auction_won', 'nexus.events', 'auction.settled.won');
-      await this.channel.bindQueue('commerce.auction_won', 'nexus.events', 'auction.ended');
+      await this.channel.assertExchange(EXCHANGE_NAME, 'topic', { durable: true });
+      await this.channel.assertExchange(AUCTION_WON_DLX, 'topic', { durable: true });
+      await this.channel.assertQueue(AUCTION_WON_DLQ, { durable: true });
+      await this.channel.bindQueue(AUCTION_WON_DLQ, AUCTION_WON_DLX, AUCTION_WON_DLQ);
+
+      await this.channel.assertQueue(QUEUE_NAME, {
+        durable: true,
+        arguments: {
+          'x-dead-letter-exchange': AUCTION_WON_DLX,
+          'x-dead-letter-routing-key': AUCTION_WON_DLQ,
+        },
+      });
+      await this.channel.bindQueue(QUEUE_NAME, EXCHANGE_NAME, 'auction.settled.won');
+      await this.channel.bindQueue(QUEUE_NAME, EXCHANGE_NAME, 'auction.ended');
 
       await this.channel.consume(
-        'commerce.auction_won',
+        QUEUE_NAME,
         async (msg: any) => {
           if (!msg) return;
-          try {
-            const raw = JSON.parse(msg.content.toString('utf8'));
-            const payload: AuctionWonEventPayload = raw?.payload ?? raw;
-            await this.handleAuctionWonEvent(payload);
-            this.channel.ack(msg);
-          } catch (err) {
-            console.error('[AuctionWonConsumer] Lỗi xử lý message auction_won:', err);
-            this.channel.nack(msg, false, false);
-          }
+          await this.processBrokerMessage(msg, this.channel);
         },
         { noAck: false },
       );
 
-      console.log('[AuctionWonConsumer] Đang lắng nghe queue commerce.auction_won');
+      console.log(
+        '[AuctionWonConsumer] Đang lắng nghe queue commerce.auction_won (có DLQ + retry)',
+      );
     } catch (err: any) {
       console.warn('[AuctionWonConsumer] Không thể kết nối RabbitMQ:', err?.message || err);
+    }
+  }
+
+  public async processBrokerMessage(msg: any, channel: any): Promise<'ACK' | 'RETRY' | 'DLQ'> {
+    try {
+      const raw = JSON.parse(msg.content.toString('utf8'));
+      const payload: AuctionWonEventPayload = raw?.payload ?? raw;
+      await this.handleAuctionWonEvent(payload);
+      channel.ack(msg);
+      return 'ACK';
+    } catch (err) {
+      const headers = msg?.properties?.headers || {};
+      const retryCount = Number(headers['x-retry-count'] || 0);
+      if (retryCount < MAX_AUCTION_WON_RETRIES) {
+        console.warn(
+          `[AuctionWonConsumer] Lỗi xử lý message, retry lần ${retryCount + 1}/${MAX_AUCTION_WON_RETRIES}:`,
+          (err as Error)?.message || err,
+        );
+        channel.ack(msg);
+        channel.sendToQueue(QUEUE_NAME, msg.content, {
+          persistent: true,
+          headers: {
+            ...headers,
+            'x-retry-count': retryCount + 1,
+          },
+        });
+        return 'RETRY';
+      }
+
+      console.error(
+        `[AuctionWonConsumer] Đã vượt quá ${MAX_AUCTION_WON_RETRIES} lần retry, đẩy message sang DLQ (${AUCTION_WON_DLQ}):`,
+        err,
+      );
+      channel.nack(msg, false, false);
+      return 'DLQ';
     }
   }
 

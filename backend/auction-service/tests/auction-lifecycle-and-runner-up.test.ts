@@ -188,6 +188,10 @@ describe('TASK-AUC-01 & Mục 04: AuctionLifecycleWorker + BuyNowUseCase', () =>
       assert.strictEqual(publisher.published[0].eventName, 'auction.settled.won');
       assert.strictEqual(publisher.published[0].payload.winnerId, 'buyer_second');
       assert.strictEqual(publisher.published[0].payload.finalPrice, 2_500_000);
+
+      // Giả lập service restart bằng worker instance mới: danh sách bidder bị phạt vẫn còn trong DB settlement
+      const persisted = await repo.findSettlementByAuctionId(auction.id);
+      assert.deepStrictEqual(persisted?.penalizedBidderIds, ['buyer_first']);
     } finally {
       globalThis.fetch = originalFetch;
     }

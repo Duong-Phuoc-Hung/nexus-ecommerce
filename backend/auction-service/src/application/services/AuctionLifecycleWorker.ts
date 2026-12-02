@@ -19,7 +19,6 @@ import { hydrateAuctionSettlement } from '../use-cases/GetAuctionDetailUseCase';
 export class AuctionLifecycleWorker {
   private timer: NodeJS.Timeout | null = null;
   private running = false;
-  private readonly timedOutBiddersByAuction = new Map<string, Set<string>>();
 
   constructor(
     private readonly auctionRepository: IAuctionRepository,
@@ -123,17 +122,12 @@ export class AuctionLifecycleWorker {
             const previousWinnerId = latestSettlement.winnerId;
             const hydrated = await hydrateAuctionSettlement(auction, this.auctionRepository, now);
             if (hydrated?.paymentStatus === 'TIMEOUT') {
-              if (previousWinnerId) {
-                const penalizedSet =
-                  this.timedOutBiddersByAuction.get(auction.id) ?? new Set<string>();
-                penalizedSet.add(previousWinnerId);
-                this.timedOutBiddersByAuction.set(auction.id, penalizedSet);
-              }
               await this.promoteRunnerUpIfAvailable(
                 auction.id,
                 auction.sellerId,
                 auction.productId,
                 now,
+                previousWinnerId,
               );
               transitioned += 1;
               const updatedSettlement = auctionRuntimeStore.getSettlement(auction.id);
@@ -354,20 +348,59 @@ export class AuctionLifecycleWorker {
   }
 
   /**
-   * Khi người thắng quá hạn thanh toán và bị phạt, tìm người đặt giá cao tiếp theo
-   * chưa từng bị phạt quá hạn để nhường quyền mua và phát lại event `auction.settled.won`.
+   * Khi người thắng quá hạn thanh toán và bị phạt, đọc danh sách bidder đã bị phạt từ DB
+   * (bền vững qua restart), bổ sung người vừa quá hạn, tìm người đặt giá cao tiếp theo
+   * và phát lại event `auction.settled.won`.
    */
   private async promoteRunnerUpIfAvailable(
     auctionId: string,
     sellerId: string,
     productId: string,
     now: Date,
+    previousWinnerId?: string,
   ): Promise<boolean> {
-    if (!this.auctionRepository.findBidsByAuctionId) return false;
-    const rawBids = await this.auctionRepository.findBidsByAuctionId(auctionId).catch(() => []);
-    if (!rawBids || rawBids.length === 0) return false;
+    const persistedSettlement = this.auctionRepository.findSettlementByAuctionId
+      ? await this.auctionRepository.findSettlementByAuctionId(auctionId).catch(() => null)
+      : null;
+    const penalizedSet = new Set<string>(persistedSettlement?.penalizedBidderIds ?? []);
+    if (previousWinnerId) {
+      penalizedSet.add(previousWinnerId);
+    }
+    const penalizedBidderIds = Array.from(penalizedSet);
 
-    const penalized = this.timedOutBiddersByAuction.get(auctionId) ?? new Set<string>();
+    // Lưu bền vững danh sách penalizedBidderIds kể cả khi chưa/không có runner-up
+    const persistPenalizedOnly = async () => {
+      const winnerToKeep = previousWinnerId || persistedSettlement?.winnerId || '';
+      if (!winnerToKeep) return;
+      if (this.auctionRepository.upsertSettlement) {
+        await this.auctionRepository.upsertSettlement({
+          auctionId,
+          winnerId: winnerToKeep,
+          winningBidAmount: persistedSettlement?.winningBidAmount ?? 0,
+          paymentDeadline: persistedSettlement?.paymentDeadline ?? now,
+          status: 'TIMEOUT_PENALIZED',
+          settledAt: persistedSettlement?.settledAt ?? now,
+          penalizedBidderIds,
+        });
+      } else if (this.auctionRepository.saveSettlement && persistedSettlement) {
+        await this.auctionRepository.saveSettlement({
+          ...persistedSettlement,
+          status: 'TIMEOUT_PENALIZED',
+          penalizedBidderIds,
+        });
+      }
+    };
+
+    if (!this.auctionRepository.findBidsByAuctionId) {
+      await persistPenalizedOnly();
+      return false;
+    }
+    const rawBids = await this.auctionRepository.findBidsByAuctionId(auctionId).catch(() => []);
+    if (!rawBids || rawBids.length === 0) {
+      await persistPenalizedOnly();
+      return false;
+    }
+
     const sortedBids = [...rawBids].sort((a, b) => {
       const diff = Number(b.amount) - Number(a.amount);
       if (diff !== 0) return diff;
@@ -376,8 +409,11 @@ export class AuctionLifecycleWorker {
       return ta - tb;
     });
 
-    const runnerUp = sortedBids.find((b) => b.bidderId && !penalized.has(b.bidderId));
-    if (!runnerUp) return false;
+    const runnerUp = sortedBids.find((b) => b.bidderId && !penalizedSet.has(b.bidderId));
+    if (!runnerUp) {
+      await persistPenalizedOnly();
+      return false;
+    }
 
     const nextWinnerId = runnerUp.bidderId;
     const nextPrice = Number(runnerUp.amount);
@@ -395,6 +431,18 @@ export class AuctionLifecycleWorker {
         status: 'PENDING_PAYMENT',
         settledAt: now,
         forceResetPayment: true,
+        penalizedBidderIds,
+      });
+    } else if (this.auctionRepository.saveSettlement) {
+      await this.auctionRepository.saveSettlement({
+        auctionId,
+        winnerId: nextWinnerId,
+        winningBidAmount: nextPrice,
+        paymentDeadline,
+        orderId: null,
+        status: 'PENDING_PAYMENT',
+        settledAt: now,
+        penalizedBidderIds,
       });
     }
 
