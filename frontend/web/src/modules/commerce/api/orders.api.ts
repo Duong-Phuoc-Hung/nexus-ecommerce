@@ -1,5 +1,5 @@
-import { requestApi } from '@/lib/axios/api-client';
-import { ApiError, unwrap, type RequestApi } from '@/lib/axios/http';
+import { requestApi } from '../../../lib/axios/api-client';
+import { ApiError, unwrap, type RequestApi } from '../../../lib/axios/http';
 
 export type OrderListItem = {
   id: string;
@@ -79,7 +79,7 @@ export function isAuctionOrder(
   if (String(order.orderSource || '').toUpperCase() === 'AUCTION') return true;
   if (order.auctionId && String(order.auctionId).trim().length > 0) return true;
   const code = String(order.orderCode || order.id || '').toUpperCase();
-  return code.startsWith('ORD-AUC-');
+  return code.startsWith('NX-ORD-AUC-') || code.startsWith('ORD-AUC-');
 }
 
 export type OrderPage = {
@@ -160,19 +160,39 @@ export function createOrdersApi(request: RequestApi) {
     async executeRefund(id: string, input?: { refundAmount?: number; reason?: string }) {
       const raw = await request<{
         success: boolean;
+        pending?: boolean;
+        code?: string;
         message?: string;
-        data: {
+        data?: {
           orderId: string;
           refundTransactionId: string;
           amount: number;
           status: 'PENDING' | 'SUCCESS' | 'FAILED';
           completedAt: string;
           message: string;
+          needsReconciliation?: boolean;
+          errorCode?: string;
         };
       }>(`/orders/${encodeURIComponent(id)}/refund/execute`, {
         method: 'POST',
         body: input,
       });
+
+      if (
+        raw &&
+        typeof raw === 'object' &&
+        raw.data &&
+        (raw.pending === true ||
+          raw.data.status === 'PENDING' ||
+          raw.data.status === 'SUCCESS' ||
+          raw.data.status === 'FAILED')
+      ) {
+        return {
+          ...raw.data,
+          message: raw.data.message || raw.message || '',
+        };
+      }
+
       return unwrap<{
         orderId: string;
         refundTransactionId: string;
@@ -180,6 +200,8 @@ export function createOrdersApi(request: RequestApi) {
         status: 'PENDING' | 'SUCCESS' | 'FAILED';
         completedAt: string;
         message: string;
+        needsReconciliation?: boolean;
+        errorCode?: string;
       }>(raw);
     },
     async getRefundStatus(id: string) {

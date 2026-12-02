@@ -454,6 +454,7 @@ export class ProductController {
         },
       });
     } catch (error: any) {
+      console.error('[ProductController.update] Error:', error);
       if (error instanceof ProductNotFoundException) {
         res.status(404).json({ success: false, error: error.message });
         return;
@@ -478,7 +479,17 @@ export class ProductController {
         });
         return;
       }
-      res.status(400).json({ success: false, error: error?.message || 'Yêu cầu không hợp lệ.' });
+      const msg = String(error?.message || '');
+      const isPrismaOrInternal =
+        /Invalid `[^`]+` invocation|prisma|postgres|constraint|P20\d\d/i.test(msg);
+      if (isPrismaOrInternal) {
+        res.status(500).json({
+          success: false,
+          error: 'Lỗi cơ sở dữ liệu khi cập nhật sản phẩm. Vui lòng thử lại.',
+        });
+        return;
+      }
+      res.status(400).json({ success: false, error: msg || 'Yêu cầu không hợp lệ.' });
     }
   }
 
@@ -506,6 +517,7 @@ export class ProductController {
         message: `Đã xóa thành công sản phẩm với mã ID '${productId}'.`,
       });
     } catch (error: any) {
+      console.error('[ProductController.update] Error:', error);
       if (error instanceof ProductNotFoundException) {
         res.status(404).json({ success: false, error: error.message });
         return;
@@ -530,7 +542,17 @@ export class ProductController {
         });
         return;
       }
-      res.status(400).json({ success: false, error: error?.message || 'Yêu cầu không hợp lệ.' });
+      const msg = String(error?.message || '');
+      const isPrismaOrInternal =
+        /Invalid `[^`]+` invocation|prisma|postgres|constraint|P20\d\d/i.test(msg);
+      if (isPrismaOrInternal) {
+        res.status(500).json({
+          success: false,
+          error: 'Lỗi cơ sở dữ liệu khi cập nhật sản phẩm. Vui lòng thử lại.',
+        });
+        return;
+      }
+      res.status(400).json({ success: false, error: msg || 'Yêu cầu không hợp lệ.' });
     }
   }
 
@@ -561,6 +583,7 @@ export class ProductController {
         message: `Đã khôi phục thành công sản phẩm với mã ID '${productId}'.`,
       });
     } catch (error: any) {
+      console.error('[ProductController.update] Error:', error);
       if (error instanceof ProductNotFoundException) {
         res.status(404).json({ success: false, error: error.message });
         return;
@@ -585,7 +608,17 @@ export class ProductController {
         });
         return;
       }
-      res.status(400).json({ success: false, error: error?.message || 'Yêu cầu không hợp lệ.' });
+      const msg = String(error?.message || '');
+      const isPrismaOrInternal =
+        /Invalid `[^`]+` invocation|prisma|postgres|constraint|P20\d\d/i.test(msg);
+      if (isPrismaOrInternal) {
+        res.status(500).json({
+          success: false,
+          error: 'Lỗi cơ sở dữ liệu khi cập nhật sản phẩm. Vui lòng thử lại.',
+        });
+        return;
+      }
+      res.status(400).json({ success: false, error: msg || 'Yêu cầu không hợp lệ.' });
     }
   }
 

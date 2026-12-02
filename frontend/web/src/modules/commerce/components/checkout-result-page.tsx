@@ -162,11 +162,11 @@ export function CheckoutResultPage() {
   const displayAmount = statusData?.amountDue ?? statusData?.amount ?? null;
   const effectiveOrderId = statusData?.orderId || orderId;
   const displayOrderCode = statusData?.orderCode ? String(statusData.orderCode) : effectiveOrderId;
+  const upperDisplayCode = String(displayOrderCode || '').toUpperCase();
   const isAuctionOrder =
     Boolean(pendingAuctionId) ||
-    String(displayOrderCode || '')
-      .toUpperCase()
-      .startsWith('ORD-AUC-');
+    upperDisplayCode.startsWith('NX-ORD-AUC-') ||
+    upperDisplayCode.startsWith('ORD-AUC-');
 
   // Nếu từ PayOS trả về và đơn đã PAID -> dọn session + giỏ hàng + đồng bộ phiên đấu giá + chuyển tới trang chi tiết đơn hàng
   useEffect(() => {

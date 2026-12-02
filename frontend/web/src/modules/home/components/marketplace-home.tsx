@@ -74,8 +74,10 @@ export function MarketplaceHome() {
             (item) => item.productId === productId && isAuctionOpenForBidding(item.status),
           ) ?? liveRows.find((item) => item.productId === productId && item.status === 'SCHEDULED');
 
+        const matchedAuctionIds = new Set<string>();
         const mapped = page.items.map((product): MarketplaceProduct => {
           const auction = pickLiveAuction(product.id);
+          if (auction?.id) matchedAuctionIds.add(auction.id);
           const endAt = auction?.endAt ?? nowMs;
           const isScheduled = auction?.status === 'SCHEDULED';
           const isLiveOpen = Boolean(
@@ -109,6 +111,41 @@ export function MarketplaceHome() {
             history: [],
           };
         });
+
+        // Bảo đảm mọi phiên đấu giá ACTIVE / SCHEDULED đều hiển thị trên trang chủ, kể cả khi sản phẩm không nằm trong 24 item đầu của Catalog
+        for (const auction of liveRows) {
+          if (matchedAuctionIds.has(auction.id)) continue;
+          const isScheduled = auction.status === 'SCHEDULED';
+          mapped.push({
+            id: auction.productId || auction.id,
+            auctionId: auction.id,
+            name: auction.title,
+            category: 'tech',
+            categoryName: 'Phiên đấu giá Nexus',
+            image: auction.image || auction.images?.[0] || '/images/nexus-product-placeholder.svg',
+            imageAlt: auction.title,
+            mode: 'auction',
+            status: isScheduled ? 'scheduled' : 'active',
+            price: currentPrice(auction),
+            rating: 5,
+            soldCount: 0,
+            startingPrice: auction.startingPrice,
+            increment: auction.increment,
+            remainingSeconds: Math.max(
+              0,
+              Math.ceil(((isScheduled ? auction.startAt : auction.endAt) - nowMs) / 1000),
+            ),
+            bids: auction.bidCount ?? auction.bids.length,
+            bidCountKnown: auction.bidCount !== null,
+            condition: auction.condition || 'Đang cập nhật',
+            seller: auction.seller || auction.sellerId || 'Người bán Nexus',
+            reputation: 0,
+            location: 'Việt Nam',
+            description: auction.description || '',
+            history: [],
+          });
+        }
+
         setCatalogProducts(mapped);
         setApiError(auctionError);
       } catch (error) {
@@ -197,6 +234,9 @@ export function MarketplaceHome() {
     if (product.mode !== 'auction' || !auctionRows) return [product];
     const nowMs = Date.now();
     const a =
+      (product.auctionId
+        ? auctionRows.find((row) => row.id === product.auctionId && row.endAt > nowMs)
+        : undefined) ??
       auctionRows.find(
         (row) =>
           row.productId === product.id && isAuctionOpenForBidding(row.status) && row.endAt > nowMs,

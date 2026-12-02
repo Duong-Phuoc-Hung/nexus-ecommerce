@@ -204,29 +204,41 @@ export function SupportOrderDetailPage({ orderId }: { orderId: string }) {
             refundAmount: refundNum,
             reason: actionReason.trim(),
           });
-          setOrder((prev) =>
-            prev
-              ? {
-                  ...prev,
-                  status: 'REFUNDED',
-                  refundTransactionId: res.refundTransactionId,
-                  refundAmount: res.amount,
-                  timeline: [
-                    ...prev.timeline,
-                    {
-                      status: 'REFUNDED',
-                      title: 'Hoàn tiền tự động qua PayOS',
-                      timestamp: res.completedAt || new Date().toISOString(),
-                      note: `${res.message} (Mã GD: ${res.refundTransactionId})`,
-                    },
-                  ],
-                }
-              : prev,
-          );
-          showToast(`Đã kích hoạt hoàn tiền PayOS thành công (Mã GD: ${res.refundTransactionId})`);
-          setNotice(
-            `Đã hoàn tiền tự động qua PayOS thành công: ${money(res.amount)} (Mã GD: ${res.refundTransactionId})`,
-          );
+          if (res.status === 'PENDING') {
+            showToast(
+              `Giao dịch hoàn tiền đang chờ đối soát (Mã GD: ${res.refundTransactionId || 'PENDING'})`,
+            );
+            setNotice(
+              res.message ||
+                `Yêu cầu hoàn tiền đang chờ xác nhận từ cổng thanh toán (Mã GD: ${res.refundTransactionId || 'PENDING'}).`,
+            );
+          } else {
+            setOrder((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    status: 'REFUNDED',
+                    refundTransactionId: res.refundTransactionId,
+                    refundAmount: res.amount,
+                    timeline: [
+                      ...prev.timeline,
+                      {
+                        status: 'REFUNDED',
+                        title: 'Hoàn tiền tự động qua PayOS',
+                        timestamp: res.completedAt || new Date().toISOString(),
+                        note: `${res.message} (Mã GD: ${res.refundTransactionId})`,
+                      },
+                    ],
+                  }
+                : prev,
+            );
+            showToast(
+              `Đã kích hoạt hoàn tiền PayOS thành công (Mã GD: ${res.refundTransactionId})`,
+            );
+            setNotice(
+              `Đã hoàn tiền tự động qua PayOS thành công: ${money(res.amount)} (Mã GD: ${res.refundTransactionId})`,
+            );
+          }
         } else {
           const updated = await ordersApi.refund(orderId, actionReason.trim());
           setOrder(updated);

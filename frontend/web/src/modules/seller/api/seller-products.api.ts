@@ -81,8 +81,8 @@ export const sellerProductsApi = {
       if (!Array.isArray(nodes)) return;
       for (const node of nodes) {
         flat.push({
-          id: node.id,
-          name: `${'— '.repeat(depth)}${node.name}`,
+          id: String(node.id),
+          name: node.name,
           rawName: node.name,
           level: depth,
         });
