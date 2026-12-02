@@ -1,5 +1,6 @@
 'use client';
 
+import { displayReference } from '@/lib/display-reference';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { ordersApi, type OrderDetail } from '@/modules/commerce/api/orders.api';
@@ -333,7 +334,7 @@ export function SupportOrderDetailPage({ orderId }: { orderId: string }) {
               <div className="support-panel-heading">
                 <div>
                   <p className="support-eyebrow">MÃ ĐƠN HÀNG</p>
-                  <h2>{order.id}</h2>
+                  <h2>{displayReference(order.orderCode || order.id)}</h2>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <Link
@@ -924,10 +925,10 @@ export function SupportOrderDetailPage({ orderId }: { orderId: string }) {
           </DialogTitle>
           <DialogDescription className="text-xs text-slate-500 mt-1">
             {actionKind === 'cancel'
-              ? `Bạn đang thực hiện hủy đơn hàng ${order?.id}. Vui lòng nhập lý do can thiệp bên dưới:`
+              ? `Bạn đang thực hiện hủy đơn hàng ${displayReference(order?.orderCode || order?.id)}. Vui lòng nhập lý do can thiệp bên dưới:`
               : actionKind === 'refund'
-                ? `Bạn đang phê duyệt hoàn tiền cho đơn hàng ${order?.id}. Vui lòng nhập ghi chú lý do hoàn tiền:`
-                : `Bạn đang hủy / từ chối yêu cầu hoàn tiền cho đơn ${order?.id}. Vui lòng nhập lý do từ chối:`}
+                ? `Bạn đang phê duyệt hoàn tiền cho đơn hàng ${displayReference(order?.orderCode || order?.id)}. Vui lòng nhập ghi chú lý do hoàn tiền:`
+                : `Bạn đang hủy / từ chối yêu cầu hoàn tiền cho đơn ${displayReference(order?.orderCode || order?.id)}. Vui lòng nhập lý do từ chối:`}
           </DialogDescription>
           <form onSubmit={handleConfirmAction} className="mt-4 space-y-4">
             {actionKind === 'refund' && (

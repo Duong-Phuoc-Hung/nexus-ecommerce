@@ -1,5 +1,6 @@
 'use client';
 
+import { displayReference } from '@/lib/display-reference';
 import Link from 'next/link';
 import { QRCodeSVG } from 'qrcode.react';
 import { useCallback, useEffect, useState } from 'react';
@@ -1095,11 +1096,11 @@ export default function BuyerOrderDetailPage({ orderId }: { orderId: string }) {
                 </p>
                 <div className="mt-1 flex flex-wrap items-center gap-2.5">
                   <h1 className="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">
-                    Đơn hàng #{order.id}
+                    Đơn hàng #{displayReference(order.orderCode || order.id)}
                   </h1>
                   <button
                     type="button"
-                    onClick={() => copyToClipboard(order.id, 'orderId')}
+                    onClick={() => copyToClipboard(order.orderCode || order.id, 'orderId')}
                     title="Sao chép mã đơn"
                     className="inline-flex items-center gap-1 rounded-lg border border-line bg-white px-2.5 py-1 text-xs text-stone-600 hover:bg-stone-50 transition"
                   >
@@ -1767,7 +1768,7 @@ export default function BuyerOrderDetailPage({ orderId }: { orderId: string }) {
                                         : 'border-line/70 bg-white text-stone-600 shadow-2xs'
                                     }`}
                                   >
-                                    {s.note}
+                                    {displayReference(s.note)}
                                   </p>
                                 )}
                               </div>
@@ -2173,7 +2174,7 @@ export default function BuyerOrderDetailPage({ orderId }: { orderId: string }) {
                         {confirmedCases.length > 0 && (
                           <div className="space-y-2.5">
                             <span className="block text-[11px] font-bold uppercase tracking-wider text-stone-500">
-                              Hồ sơ hỗ trợ của đơn #{order.id}
+                              Hồ sơ hỗ trợ của đơn #{displayReference(order.orderCode || order.id)}
                             </span>
                             {confirmedCases.map((c) => (
                               <div
@@ -2308,7 +2309,8 @@ export default function BuyerOrderDetailPage({ orderId }: { orderId: string }) {
         <DialogContent className="max-h-[90dvh] overflow-y-auto rounded-2xl p-6 sm:max-w-lg">
           <DialogTitle>Thanh toán VietQR PayOS</DialogTitle>
           <DialogDescription>
-            Quét mã bằng ứng dụng ngân hàng để thanh toán đơn {order?.orderCode || order?.id}.
+            Quét mã bằng ứng dụng ngân hàng để thanh toán đơn{' '}
+            {displayReference(order?.orderCode || order?.id)}.
           </DialogDescription>
           {auctionQr?.qrCode && (
             <div className="mx-auto rounded-xl border border-stone-200 bg-white p-4">
@@ -2326,7 +2328,7 @@ export default function BuyerOrderDetailPage({ orderId }: { orderId: string }) {
           {auctionQr && (
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
               {[
-                ['Mã đơn hàng', order?.orderCode],
+                ['Mã đơn hàng', displayReference(order?.orderCode || order?.id)],
                 [
                   'Ngân hàng nhận',
                   auctionQr.bin === '970416' ? 'ACB' : auctionQr.bin && `BIN ${auctionQr.bin}`,
@@ -2369,7 +2371,7 @@ export default function BuyerOrderDetailPage({ orderId }: { orderId: string }) {
       >
         <DialogContent className="max-w-lg p-6">
           <DialogTitle className="text-lg font-bold text-stone-900">
-            Xác nhận hủy đơn hàng #{order?.id}?
+            Xác nhận hủy đơn hàng #{displayReference(order?.orderCode || order?.id)}?
           </DialogTitle>
           <DialogDescription className="mt-2 text-xs leading-relaxed text-muted">
             {isPaid ? (
@@ -2497,8 +2499,10 @@ export default function BuyerOrderDetailPage({ orderId }: { orderId: string }) {
           </DialogTitle>
           <DialogDescription className="mt-2 text-xs leading-relaxed text-muted">
             Bạn xác nhận đã nhận kiện hàng cho đơn{' '}
-            <strong className="font-mono text-stone-900">#{order?.id}</strong> và đã kiểm tra ngoại
-            quan cơ bản.
+            <strong className="font-mono text-stone-900">
+              #{displayReference(order?.orderCode || order?.id)}
+            </strong>{' '}
+            và đã kiểm tra ngoại quan cơ bản.
           </DialogDescription>
 
           <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs text-emerald-950 leading-relaxed">
@@ -2575,7 +2579,7 @@ export default function BuyerOrderDetailPage({ orderId }: { orderId: string }) {
                 <div className="flex justify-between gap-2">
                   <span className="text-muted">Mã đơn hàng:</span>
                   <strong className="font-mono text-stone-900">
-                    {order.orderCode || order.id}
+                    {displayReference(order.orderCode || order.id)}
                   </strong>
                 </div>
                 <div className="flex justify-between gap-2">

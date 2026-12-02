@@ -1,5 +1,6 @@
 'use client';
 
+import { displayReference } from '@/lib/display-reference';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -302,7 +303,7 @@ export function CheckoutResultPage() {
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-muted">Mã đơn hàng:</span>
                     <strong className="font-mono font-bold text-stone-900">
-                      #{displayOrderCode}
+                      #{displayReference(displayOrderCode)}
                     </strong>
                   </div>
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { displayReference } from '@/lib/display-reference';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { chatApi } from '@/modules/chat/api/chat.api';
@@ -516,7 +517,7 @@ export function SupportChatPage() {
                           whiteSpace: 'nowrap',
                         }}
                       >
-                        Mã đơn: <strong>{item.orderCode}</strong>
+                        Mã đơn: <strong>{displayReference(item.orderCode)}</strong>
                         {item.supportCaseId && ` · Case: ${item.supportCaseId}`}
                       </div>
 
@@ -593,8 +594,10 @@ export function SupportChatPage() {
                     </div>
                     <div style={{ fontSize: '12px', color: '#64748b', marginTop: '2px' }}>
                       Đơn hàng:{' '}
-                      <strong style={{ color: '#0f172a' }}>{activeThread.orderCode}</strong> · Mã sự
-                      cố: <strong>{activeThread.supportCaseId || 'Chưa có hồ sơ'}</strong>
+                      <strong style={{ color: '#0f172a' }}>
+                        {displayReference(activeThread.orderCode)}
+                      </strong>{' '}
+                      · Mã sự cố: <strong>{activeThread.supportCaseId || 'Chưa có hồ sơ'}</strong>
                     </div>
                   </div>
 

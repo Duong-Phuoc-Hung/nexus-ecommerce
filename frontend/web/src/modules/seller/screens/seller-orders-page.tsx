@@ -1,5 +1,6 @@
 'use client';
 
+import { displayReference } from '@/lib/display-reference';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useSession } from '@/modules/auth/hooks/use-session';
@@ -506,7 +507,7 @@ export function SellerOrdersPage() {
           >
             <div>
               <p className="seller-eyebrow">CHI TIẾT ĐƠN HÀNG · HỆ THỐNG</p>
-              <h2>Mã đơn: {selectedOrder.id}</h2>
+              <h2>Mã đơn: {displayReference(selectedOrder.orderCode || selectedOrder.id)}</h2>
             </div>
             <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
               <span className={`seller-status ${statusClass(selectedOrder.status)}`}>
@@ -1135,7 +1136,8 @@ export function SellerOrdersPage() {
                   <div className="font-bold text-slate-800 mt-0.5">{printOrder.buyer}</div>
                   <div className="text-slate-600 mt-0.5">{printOrder.email}</div>
                   <div className="text-slate-500 mt-0.5">
-                    Địa chỉ giao theo hồ sơ đơn: {printOrder.id}
+                    Địa chỉ giao theo hồ sơ đơn:{' '}
+                    {displayReference(printOrder.orderCode || printOrder.id)}
                   </div>
                 </div>
               </div>
@@ -1212,8 +1214,9 @@ export function SellerOrdersPage() {
             <span>📹</span> Nộp Bằng Chứng Đóng Gói Đối Soát (Task FE-05)
           </DialogTitle>
           <DialogDescription className="text-xs text-slate-500">
-            Mã đơn đối soát: <strong>{selectedOrder?.id}</strong> · Khách hàng:{' '}
-            <strong>{selectedOrder?.buyer}</strong>
+            Mã đơn đối soát:{' '}
+            <strong>{displayReference(selectedOrder?.orderCode || selectedOrder?.id)}</strong> ·
+            Khách hàng: <strong>{selectedOrder?.buyer}</strong>
           </DialogDescription>
 
           {evidenceSuccess ? (

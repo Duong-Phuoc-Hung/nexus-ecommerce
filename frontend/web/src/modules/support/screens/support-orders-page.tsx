@@ -1,5 +1,6 @@
 'use client';
 
+import { displayReference } from '@/lib/display-reference';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
@@ -142,7 +143,7 @@ export function SupportOrdersPage() {
                 {(orders || []).map((order) => (
                   <tr key={order.id}>
                     <td>
-                      <strong>{order.id}</strong>
+                      <strong>{displayReference(order.orderCode || order.id)}</strong>
                     </td>
                     <td>
                       {order.buyer}

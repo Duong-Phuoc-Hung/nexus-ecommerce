@@ -1,5 +1,6 @@
 'use client';
 
+import { displayReference } from '@/lib/display-reference';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Check, Copy, ExternalLink, RefreshCw, AlertTriangle } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
@@ -302,8 +303,8 @@ export function PaymentQrCard({ orderId, amount, onCancelOrder }: PaymentQrCardP
               <span>Xác nhận hủy đơn hàng này?</span>
             </DialogTitle>
             <DialogDescription className="text-xs text-muted leading-relaxed pt-2">
-              Nếu bạn chưa thực hiện chuyển khoản, đơn hàng #{orderId} sẽ được chuyển về trạng thái
-              đã hủy và giải phóng sản phẩm tồn kho.
+              Nếu bạn chưa thực hiện chuyển khoản, đơn hàng #{displayReference(orderId)} sẽ được
+              chuyển về trạng thái đã hủy và giải phóng sản phẩm tồn kho.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="mt-4 gap-2">

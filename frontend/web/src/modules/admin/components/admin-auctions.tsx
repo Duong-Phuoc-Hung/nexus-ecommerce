@@ -1,5 +1,6 @@
 'use client';
 
+import { displayReference } from '@/lib/display-reference';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight, Calendar, Clock3, Gavel, Plus, RefreshCw, Search, X } from 'lucide-react';
@@ -42,7 +43,7 @@ function settlementLabel(auction: Auction): { text: string; tone: string } {
   if (auction.settlement?.orderId) {
     const pay = auction.settlement.paymentStatus ? ` · ${auction.settlement.paymentStatus}` : '';
     return {
-      text: `Đơn ${auction.settlement.orderId.slice(0, 10)}${pay}`,
+      text: `Đơn ${displayReference(auction.settlement.orderCode || auction.settlement.orderId)}${pay}`,
       tone: 'text-emerald-800 font-medium',
     };
   }
@@ -450,7 +451,7 @@ export function AdminAuctions() {
                                 {row.title}
                               </Link>
                               <p className="mt-0.5 truncate font-mono text-xs text-stone-500">
-                                {row.id}
+                                {displayReference(row.id)}
                               </p>
                             </div>
                           </div>
@@ -517,7 +518,7 @@ export function AdminAuctions() {
                       {row.title}
                     </Link>
                     <p className="mt-0.5 font-mono text-xs text-stone-500">
-                      {row.id} · {row.seller}
+                      {displayReference(row.id)} · {row.seller}
                     </p>
                   </div>
                   <div className="flex items-center justify-between gap-3 pt-1">

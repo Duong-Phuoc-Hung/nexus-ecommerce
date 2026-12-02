@@ -1,5 +1,6 @@
 'use client';
 
+import { displayReference } from '@/lib/display-reference';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
@@ -543,7 +544,7 @@ export function SupportDisputesPage() {
                           href={`/support/orders/${encodeURIComponent(item.orderId || item.orderCode || item.order)}`}
                           className="font-semibold text-blue-600 hover:underline"
                         >
-                          {item.orderCode || item.order || item.orderId}
+                          {displayReference(item.orderCode || item.order || item.orderId)}
                         </Link>
                       </td>
                       <td>
@@ -667,7 +668,7 @@ export function SupportDisputesPage() {
               target="_blank"
               title="Mở hồ sơ đơn hàng ở tab mới"
             >
-              {selectedDispute?.orderCode || selectedDispute?.order} ↗
+              {displayReference(selectedDispute?.orderCode || selectedDispute?.order)} ↗
             </Link>{' '}
             · Khách hàng:{' '}
             <Link

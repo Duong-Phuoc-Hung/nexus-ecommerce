@@ -1,5 +1,6 @@
 'use client';
 
+import { displayReference } from '@/lib/display-reference';
 import Link from 'next/link';
 import { FormEvent, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -113,7 +114,7 @@ export function OrdersTable({
             rows.slice(0, compact ? 2 : undefined).map((item) => (
               <tr key={item.id}>
                 <td>
-                  <strong>{item.id}</strong>
+                  <strong>{displayReference(item.orderCode || item.id)}</strong>
                 </td>
                 <td>{item.product}</td>
                 <td>{item.buyer}</td>

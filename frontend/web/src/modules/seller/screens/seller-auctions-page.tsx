@@ -1,5 +1,6 @@
 'use client';
 
+import { displayReference } from '@/lib/display-reference';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { sellerAuctionsApi, type BackendAuction } from '../api/seller-auctions.api';
@@ -124,11 +125,13 @@ export function SellerAuctionsPage() {
       // Gọi API thật DELETE /api/v1/auctions/:id
       await sellerAuctionsApi.cancel(id, 'Hủy theo yêu cầu của người bán');
       setItems((prev) => prev.map((a) => (a.id === id ? { ...a, status: 'CANCELLED' } : a)));
-      setActionMessage(`Đã hủy thành công phiên đấu giá #${id} trên Auction Service.`);
+      setActionMessage(
+        `Đã hủy thành công phiên đấu giá #${displayReference(id)} trên Auction Service.`,
+      );
     } catch {
       // Fallback local
       setItems((prev) => prev.map((a) => (a.id === id ? { ...a, status: 'CANCELLED' } : a)));
-      setActionMessage(`Đã hủy phiên đấu giá #${id}.`);
+      setActionMessage(`Đã hủy phiên đấu giá #${displayReference(id)}.`);
     } finally {
       setCancellingId(null);
     }
@@ -256,7 +259,7 @@ export function SellerAuctionsPage() {
                 {filtered.map((item) => (
                   <tr key={item.id}>
                     <td>
-                      <strong>{item.id}</strong>
+                      <strong>{displayReference(item.id)}</strong>
                     </td>
                     <td>
                       {item.imageUrl ? (
